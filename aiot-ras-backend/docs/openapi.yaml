@@ -1,0 +1,1068 @@
+openapi: 3.0.3
+info:
+  title: AIoT RAS API
+  version: 1.0.0
+  description: >-
+    Kontrak API v1 AIoT RAS. Respons sukses mempertahankan struktur yang
+    digunakan endpoint lama. Semua tanggal-waktu baru memakai ISO 8601 UTC.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Pengembangan lokal
+tags:
+  - name: Health
+  - name: Auth
+  - name: Monitoring
+  - name: Admin
+  - name: Device
+paths:
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Cek API dan koneksi basis data
+      responses:
+        '200':
+          description: API dan basis data siap
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, time]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  time: { type: string, format: date-time, example: '2026-11-26T08:00:00Z' }
+              example: { status: ok, time: '2026-11-26T08:00:00Z' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/login:
+    post:
+      tags: [Auth]
+      summary: Masuk dan menerima token Sanctum
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { email: '<email-pengguna>', password: '<kata-sandi>' }
+      responses:
+        '200':
+          description: Token dan profil pengguna
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, user]
+                properties:
+                  token: { type: string, description: Token dikembalikan saat login; simpan secara aman. }
+                  user: { $ref: '#/components/schemas/User' }
+              example:
+                token: '<token-dari-respons-login>'
+                user: { id: 1, name: '<nama>', email: '<email>', role: petugas, is_active: true, email_verified_at: null, created_at: '2026-11-26T08:00:00Z', updated_at: '2026-11-26T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/logout:
+    post:
+      tags: [Auth]
+      summary: Cabut token yang sedang digunakan
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Token aktif dicabut
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+              example: { message: 'Berhasil logout.' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/me:
+    get:
+      tags: [Auth]
+      summary: Profil pengguna aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Profil pengguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds:
+    get:
+      tags: [Monitoring]
+      summary: Daftar kolam
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PerPage' }
+        - name: active
+          in: query
+          schema: { type: boolean }
+          description: Bila true, tampilkan kolam aktif saja.
+      responses:
+        '200':
+          description: Koleksi kolam
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds/{pond}:
+    get:
+      tags: [Monitoring]
+      summary: Detail kolam
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PondId' }
+      responses:
+        '200':
+          description: Kolam
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds/{pond}/readings/latest:
+    get:
+      tags: [Monitoring]
+      summary: Pembacaan terbaru beserta evaluasi parameter
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/PondId' }]
+      responses:
+        '200':
+          description: Pembacaan terbaru
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LatestReading' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds/{pond}/readings:
+    get:
+      tags: [Monitoring]
+      summary: Riwayat pembacaan dengan paginasi
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PondId' }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PerPage' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - name: parameter
+          in: query
+          schema: { $ref: '#/components/schemas/SensorParameter' }
+      responses:
+        '200':
+          description: Koleksi pembacaan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadingCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds/{pond}/readings/series:
+    get:
+      tags: [Monitoring]
+      summary: Data agregat grafik
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PondId' }
+        - name: parameter
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/SensorParameter' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - name: bucket
+          in: query
+          schema: { type: string, enum: [hour, day], default: hour }
+      responses:
+        '200':
+          description: Seri agregat dan status tiap titik
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SeriesResponse' }
+              example:
+                pond_id: 1
+                parameter: ph
+                bucket: hour
+                data: [{ bucket_start: '2026-11-26T08:00:00Z', avg: 7.2, min: 7.1, max: 7.3, count: 3, status: normal }]
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/ponds/{pond}/summary:
+    get:
+      tags: [Monitoring]
+      summary: Ringkasan kondisi kolam
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/PondId' }]
+      responses:
+        '200':
+          description: Ringkasan kolam dan pembacaan terbaru
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondSummary' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/thresholds:
+    get:
+      tags: [Monitoring]
+      summary: Daftar konfigurasi ambang batas
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Koleksi ambang batas yang tersimpan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/alerts:
+    get:
+      tags: [Monitoring]
+      summary: Daftar peringatan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PerPage' }
+        - name: pond_id
+          in: query
+          schema: { type: integer }
+        - name: active
+          in: query
+          schema: { type: boolean }
+          description: true untuk belum selesai, false untuk selesai.
+      responses:
+        '200':
+          description: Koleksi peringatan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/alerts/recent:
+    get:
+      tags: [Monitoring]
+      summary: Ringkasan peringatan belum dibaca untuk polling web
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Ringkasan untuk lonceng dan toast
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unread_count, worst_level, alerts]
+                properties:
+                  unread_count: { type: integer, example: 1 }
+                  worst_level: { type: string, nullable: true, enum: [danger, warning, null] }
+                  alerts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        pond_id: { type: integer }
+                        pond_name: { type: string }
+                        level: { type: string, enum: [danger, warning] }
+                        message: { type: string }
+                        triggered_at: { type: string, format: date-time }
+                        time: { type: string }
+                        relative: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/alerts/{alert}/read:
+    patch:
+      tags: [Monitoring]
+      summary: Tandai peringatan telah dibaca
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: alert
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Peringatan yang diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/users:
+    get:
+      tags: [Admin]
+      summary: Daftar pengguna
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PerPage' }
+        - name: role
+          in: query
+          schema: { type: string, enum: [admin, petugas] }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Koleksi pengguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      tags: [Admin]
+      summary: Buat pengguna
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserWrite' }
+      responses:
+        '201':
+          description: Pengguna dibuat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/users/{user}:
+    parameters:
+      - name: user
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [Admin]
+      summary: Detail pengguna
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Pengguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    put:
+      tags: [Admin]
+      summary: Ganti data pengguna
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserWrite' }
+      responses:
+        '200':
+          description: Pengguna diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    patch:
+      tags: [Admin]
+      summary: Perbarui data pengguna
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserWrite' }
+      responses:
+        '200':
+          description: Pengguna diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      tags: [Admin]
+      summary: Hapus pengguna
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Pengguna dihapus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/ponds:
+    get:
+      tags: [Admin]
+      summary: Daftar kolam untuk admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Koleksi kolam
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      tags: [Admin]
+      summary: Buat kolam
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PondWrite' }
+      responses:
+        '201':
+          description: Kolam dibuat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/ponds/{pond}:
+    parameters: [{ $ref: '#/components/parameters/PondId' }]
+    get:
+      tags: [Admin]
+      summary: Detail kolam untuk admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Kolam dan perangkat terkait
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    put:
+      tags: [Admin]
+      summary: Ganti data kolam
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PondWrite' }
+      responses:
+        '200':
+          description: Kolam diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    patch:
+      tags: [Admin]
+      summary: Perbarui data kolam
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PondWrite' }
+      responses:
+        '200':
+          description: Kolam diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PondEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      tags: [Admin]
+      summary: Hapus kolam
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Kolam dihapus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/devices:
+    get:
+      tags: [Admin]
+      summary: Daftar perangkat
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Koleksi perangkat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      tags: [Admin]
+      summary: Daftarkan perangkat
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceWrite' }
+      responses:
+        '201':
+          description: Perangkat dibuat; kunci perangkat ditampilkan sekali oleh server.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/devices/{device}:
+    parameters:
+      - name: device
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [Admin]
+      summary: Detail perangkat
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Perangkat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    put:
+      tags: [Admin]
+      summary: Ganti data perangkat
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceWrite' }
+      responses:
+        '200':
+          description: Perangkat diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    patch:
+      tags: [Admin]
+      summary: Perbarui data perangkat
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceWrite' }
+      responses:
+        '200':
+          description: Perangkat diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      tags: [Admin]
+      summary: Hapus perangkat
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Perangkat dihapus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/devices/{device}/rotate-key:
+    post:
+      tags: [Admin]
+      summary: Putar kunci API perangkat
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: device
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Kunci baru dibuat dan dikirim sekali kepada admin.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, device_id, plain_api_key]
+                properties:
+                  message: { type: string }
+                  device_id: { type: integer }
+                  plain_api_key: { type: string, description: Nilai rahasia hanya ada pada respons aktual; jangan dicatat dalam contoh. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/thresholds:
+    get:
+      tags: [Admin]
+      summary: Daftar ambang batas admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Koleksi ambang batas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdCollection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      tags: [Admin]
+      summary: Simpan ambang batas parameter
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThresholdWrite' }
+      responses:
+        '200':
+          description: Ambang batas tersimpan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/thresholds/{parameter}:
+    parameters:
+      - name: parameter
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/SensorParameter' }
+    get:
+      tags: [Admin]
+      summary: Ambang batas satu parameter
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Ambang batas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    put:
+      tags: [Admin]
+      summary: Ganti ambang batas parameter
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThresholdWrite' }
+      responses:
+        '200':
+          description: Ambang batas diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    patch:
+      tags: [Admin]
+      summary: Perbarui ambang batas parameter
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThresholdWrite' }
+      responses:
+        '200':
+          description: Ambang batas diperbarui
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThresholdEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      tags: [Admin]
+      summary: Hapus ambang batas parameter
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Ambang batas dihapus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/device/readings:
+    post:
+      tags: [Device]
+      summary: Kirim pembacaan dari perangkat
+      security: [{ deviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceReadingWrite' }
+            example: { ph: 7.2, temperature: 28.0, ammonia: 0.02, turbidity: 15.0, dissolved_oxygen: 6.5, water_level: 85.0, recorded_at: '2026-11-26T08:00:00Z' }
+      responses:
+        '201':
+          description: Pembacaan diterima dan diproses
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceReadingResponse' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '500': { $ref: '#/components/responses/ServerError' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+    deviceKey:
+      type: apiKey
+      in: header
+      name: X-Device-Key
+  parameters:
+    PondId:
+      name: pond
+      in: path
+      required: true
+      schema: { type: integer }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PerPage:
+      name: per_page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
+    From:
+      name: from
+      in: query
+      description: Batas waktu awal ISO 8601.
+      schema: { type: string, format: date-time }
+    To:
+      name: to
+      in: query
+      description: Batas waktu akhir ISO 8601.
+      schema: { type: string, format: date-time }
+  schemas:
+    SensorParameter:
+      type: string
+      enum: [ph, temperature, ammonia, turbidity, dissolved_oxygen, water_level]
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [admin, petugas] }
+        is_active: { type: boolean }
+        email_verified_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+    UserWrite:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+        role: { type: string, enum: [admin, petugas] }
+        is_active: { type: boolean }
+    Pond:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        location: { type: string, nullable: true }
+        is_active: { type: boolean }
+        overall_status: { type: string, nullable: true }
+        active_alerts_count: { type: integer }
+        device_offline: { type: boolean }
+        last_reading_at: { type: string, format: date-time, nullable: true }
+        latest_reading: { type: object, nullable: true }
+        control_mode: { type: string, nullable: true }
+        devices_count: { type: integer, nullable: true }
+        devices: { type: array, items: { $ref: '#/components/schemas/Device' } }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+    PondWrite:
+      type: object
+      required: [name, location]
+      properties:
+        name: { type: string }
+        location: { type: string }
+        is_active: { type: boolean }
+        control_mode: { type: string }
+    Device:
+      type: object
+      properties:
+        id: { type: integer }
+        pond_id: { type: integer }
+        name: { type: string }
+        is_active: { type: boolean }
+        is_online: { type: boolean }
+        last_seen_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+    DeviceWrite:
+      type: object
+      required: [pond_id, name]
+      properties:
+        pond_id: { type: integer }
+        name: { type: string }
+        is_active: { type: boolean }
+    Threshold:
+      type: object
+      properties:
+        id: { type: integer }
+        parameter: { $ref: '#/components/schemas/SensorParameter' }
+        label: { type: string }
+        unit: { type: string }
+        decimals: { type: integer }
+        normal_min: { type: number, nullable: true, description: Nilai berasal dari konfigurasi basis data. }
+        normal_max: { type: number, nullable: true, description: Nilai berasal dari konfigurasi basis data. }
+        danger_min: { type: number, nullable: true, description: Nilai berasal dari konfigurasi basis data. }
+        danger_max: { type: number, nullable: true, description: Nilai berasal dari konfigurasi basis data. }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+    ThresholdWrite:
+      type: object
+      required: [parameter]
+      properties:
+        parameter: { $ref: '#/components/schemas/SensorParameter' }
+        normal_min: { type: number, nullable: true }
+        normal_max: { type: number, nullable: true }
+        danger_min: { type: number, nullable: true }
+        danger_max: { type: number, nullable: true }
+    Alert:
+      type: object
+      properties:
+        id: { type: integer }
+        pond_id: { type: integer }
+        parameter: { $ref: '#/components/schemas/SensorParameter' }
+        level: { type: string, enum: [warning, danger] }
+        direction: { type: string, nullable: true }
+        value: { type: number, nullable: true }
+        message: { type: string }
+        triggered_at: { type: string, format: date-time, nullable: true }
+        resolved_at: { type: string, format: date-time, nullable: true }
+        read_at: { type: string, format: date-time, nullable: true }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+    SensorReading:
+      type: object
+      properties:
+        id: { type: integer }
+        pond_id: { type: integer }
+        device_id: { type: integer, nullable: true }
+        recorded_at: { type: string, format: date-time }
+        ph: { type: number, nullable: true }
+        temperature: { type: number, nullable: true }
+        ammonia: { type: number, nullable: true }
+        turbidity: { type: number, nullable: true }
+        water_level: { type: number, nullable: true }
+        dissolved_oxygen: { type: number, nullable: true }
+        created_at: { type: string, format: date-time, nullable: true }
+    LatestReading:
+      type: object
+      properties:
+        pond_id: { type: integer }
+        pond_name: { type: string }
+        reading_id: { type: integer, nullable: true }
+        recorded_at: { type: string, format: date-time, nullable: true }
+        device_offline: { type: boolean }
+        device: { type: object, nullable: true }
+        parameters: { type: object, additionalProperties: { type: object } }
+    SeriesPoint:
+      type: object
+      properties:
+        bucket_start: { type: string, format: date-time }
+        avg: { type: number }
+        min: { type: number }
+        max: { type: number }
+        count: { type: integer }
+        status: { type: string, enum: [normal, warning, danger] }
+    SeriesResponse:
+      type: object
+      properties:
+        pond_id: { type: integer }
+        parameter: { $ref: '#/components/schemas/SensorParameter' }
+        bucket: { type: string, enum: [hour, day] }
+        data: { type: array, items: { $ref: '#/components/schemas/SeriesPoint' } }
+    PondSummary:
+      type: object
+      description: Ringkasan dari PondMonitoringService.
+      additionalProperties: true
+    DeviceReadingWrite:
+      type: object
+      minProperties: 1
+      properties:
+        ph: { type: number, nullable: true }
+        temperature: { type: number, nullable: true }
+        ammonia: { type: number, nullable: true }
+        turbidity: { type: number, nullable: true }
+        dissolved_oxygen: { type: number, nullable: true }
+        water_level: { type: number, nullable: true }
+        recorded_at: { type: string, format: date-time }
+    DeviceReadingResponse:
+      type: object
+      description: Pembacaan tersimpan beserta hasil evaluasi parameter dan peringatan.
+      additionalProperties: true
+    Message:
+      type: object
+      properties:
+        message: { type: string }
+    UserEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/User' } } }
+    PondEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Pond' } } }
+    DeviceEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Device' } } }
+    ThresholdEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Threshold' } } }
+    AlertEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Alert' } } }
+    PaginationMeta:
+      type: object
+      properties:
+        current_page: { type: integer }
+        from: { type: integer, nullable: true }
+        last_page: { type: integer }
+        per_page: { type: integer }
+        to: { type: integer, nullable: true }
+        total: { type: integer }
+    PaginationLinks:
+      type: object
+      properties:
+        first: { type: string, nullable: true }
+        last: { type: string, nullable: true }
+        prev: { type: string, nullable: true }
+        next: { type: string, nullable: true }
+    UserCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/User' } }, meta: { $ref: '#/components/schemas/PaginationMeta' }, links: { $ref: '#/components/schemas/PaginationLinks' } } }
+    PondCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Pond' } }, meta: { type: object }, links: { type: object } } }
+    DeviceCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Device' } }, meta: { type: object }, links: { type: object } } }
+    ThresholdCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Threshold' } } } }
+    AlertCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Alert' } }, meta: { $ref: '#/components/schemas/PaginationMeta' }, links: { $ref: '#/components/schemas/PaginationLinks' } } }
+    ReadingCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/SensorReading' } }, meta: { $ref: '#/components/schemas/PaginationMeta' }, links: { $ref: '#/components/schemas/PaginationLinks' } } }
+    ApiError:
+      type: object
+      required: [message, code]
+      properties:
+        message: { type: string }
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+        code: { type: string, enum: [validation_error, unauthenticated, forbidden, not_found, throttled, server_error] }
+  responses:
+    Unauthenticated:
+      description: Kredensial tidak ada atau tidak berlaku
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Unauthenticated.', code: unauthenticated }
+    Forbidden:
+      description: Pengguna tidak memiliki peran yang diperlukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Akses ditolak.', code: forbidden }
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Resource tidak ditemukan.', code: not_found }
+    ValidationError:
+      description: Data atau parameter tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Data yang dikirim tidak valid.', errors: { parameter: ['Parameter tidak valid.'] }, code: validation_error }
+    Throttled:
+      description: Batas permintaan tercapai
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Terlalu banyak permintaan.', code: throttled }
+    ServerError:
+      description: Kesalahan server; produksi tidak mengirim jejak tumpukan
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { message: 'Terjadi kesalahan pada server.', code: server_error }

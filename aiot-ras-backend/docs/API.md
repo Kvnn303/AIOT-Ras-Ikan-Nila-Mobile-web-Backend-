@@ -1,0 +1,108 @@
+# Panduan API AIoT RAS
+
+Spesifikasi lengkap endpoint v1 ada di [`openapi.yaml`](openapi.yaml). Respons sukses API v1 mempertahankan struktur yang digunakan endpoint lama. Timestamp dikirim sebagai ISO 8601; health mengembalikan waktu UTC berakhiran `Z`. Jangan memasukkan token atau kunci perangkat ke source control atau log.
+
+## URL dasar
+
+| Lingkungan | URL dasar |
+|---|---|
+| Lokal | `http://127.0.0.1:8000` |
+| Staging | `https://<host-staging>` (ganti dengan host deployment) |
+| Produksi | `https://<host-produksi>` (ganti dengan host deployment) |
+
+Endpoint health publik: `GET /api/v1/health`.
+
+## Autentikasi pengguna dengan Sanctum
+
+1. Kirim `POST /api/v1/login` dengan email dan kata sandi akun pengguna.
+2. Ambil `token` dari respons, simpan di penyimpanan rahasia klien, lalu kirim header `Authorization: Bearer <token>` pada rute terlindungi.
+3. `POST /api/v1/logout` mencabut token yang sedang digunakan. `GET /api/v1/me` mengembalikan profil akun.
+4. Masa berlaku token ditentukan oleh `SANCTUM_EXPIRATION` dalam menit. Tetapkan nilainya di environment deployment.
+
+Contoh PowerShell Windows; nilai kredensial dibaca saat dijalankan, tidak disimpan di berkas:
+
+```powershell
+$email = Read-Host 'Email'
+$securePassword = Read-Host 'Kata sandi' -AsSecureString
+$password = [System.Net.NetworkCredential]::new('', $securePassword).Password
+$body = @{ email = $email; password = $password } | ConvertTo-Json -Compress
+$login = curl.exe --silent --show-error -X POST `
+  -H 'Accept: application/json' -H 'Content-Type: application/json' `
+  --data-raw $body http://127.0.0.1:8000/api/v1/login | ConvertFrom-Json
+$token = $login.token
+$ponds = curl.exe --silent --show-error `
+  -H 'Accept: application/json' -H "Authorization: Bearer $token" `
+  http://127.0.0.1:8000/api/v1/ponds
+$password = $null
+$securePassword.Dispose()
+```
+
+`GET /api/v1/ponds/{pond}/readings/series` menerima `parameter`, opsional `from` dan `to` berformat ISO 8601, serta `bucket=hour|day`.
+
+```powershell
+curl.exe --get --silent --show-error `
+  -H "Authorization: Bearer $token" -H 'Accept: application/json' `
+  --data-urlencode 'parameter=ph' `
+  --data-urlencode 'from=<waktu-UTC-awal-ISO8601>' `
+  --data-urlencode 'bucket=hour' `
+  'http://127.0.0.1:8000/api/v1/ponds/<pond-id>/readings/series'
+```
+
+## Autentikasi perangkat
+
+Admin membuat perangkat lewat API admin. Kunci perangkat yang diberikan saat pembuatan/rotasi harus disimpan aman. Ingest menggunakan `POST /api/v1/device/readings` dan header `X-Device-Key`; jangan masukkan nilai kunci ke dokumentasi atau log.
+
+```powershell
+$env:AIOT_DEVICE_KEY = Read-Host 'Kunci perangkat'
+$reading = @{ ph = 7.2; temperature = 28.0; ammonia = 0.02; turbidity = 15.0; dissolved_oxygen = 6.5; water_level = 85.0 } | ConvertTo-Json -Compress
+curl.exe --silent --show-error -X POST `
+  -H 'Accept: application/json' -H 'Content-Type: application/json' `
+  -H "X-Device-Key: $env:AIOT_DEVICE_KEY" --data-raw $reading `
+  http://127.0.0.1:8000/api/v1/device/readings
+Remove-Item Env:AIOT_DEVICE_KEY
+```
+
+Parameter sensor opsional pada payload ingest: `ph`, `temperature`, `ammonia`, `turbidity`, `dissolved_oxygen`, `water_level`, dan `recorded_at`. Kirim minimal satu nilai sensor. Contoh nilai di atas hanya data ilustrasi, bukan batas aman.
+
+## Paginasi dan filter
+
+Rute daftar yang dipaginasi menerima `page` dan `per_page` (rentang yang diterima 1–100). Resource paginasi memakai `data`, `meta`, dan `links`. Filter disampaikan sebagai query string, misalnya `active`, `pond_id`, `role`, `search`, `parameter`, `from`, dan `to`, sesuai operasi dalam OpenAPI.
+
+## Format galat
+
+```json
+{
+  "message": "Data yang dikirim tidak valid.",
+  "errors": { "parameter": ["Nilai tidak valid."] },
+  "code": "validation_error"
+}
+```
+
+`errors` hanya ada pada galat validasi. Kode: `validation_error`, `unauthenticated`, `forbidden`, `not_found`, `throttled`, dan `server_error`. Produksi tidak mengirim jejak tumpukan.
+
+## Batas laju
+
+- Login: `AIOT_LOGIN_RATE_LIMIT` per menit untuk kombinasi IP dan email.
+- API pengguna: `AIOT_API_RATE_LIMIT` per menit per pengguna.
+- Ingest: `AIOT_DEVICE_RATE_LIMIT` per menit per perangkat.
+
+Nilai saat ini diset melalui environment/config backend; respons batas laju memakai HTTP 429 dan kode `throttled`.
+
+## Flutter (Dio)
+
+Set `BaseOptions.baseUrl` ke host deployment ditambah `/api/v1`. Kirim `Accept: application/json`. Tambahkan `Authorization: Bearer <token>` melalui interceptor saat token tersedia. Untuk ingest perangkat, kirim `X-Device-Key` hanya dari komponen perangkat yang berwenang. Tangani status HTTP 401/403/404/422/429/500 dan baca `message`, `errors`, serta `code`.
+
+## Web (fetch, sesi dan CSRF)
+
+Web Laravel di origin yang sama memakai cookie sesi Sanctum. `fetch` same-origin mengirim cookie secara default; jangan taruh token Sanctum di `localStorage`.
+
+```js
+const response = await fetch('/api/v1/ponds', {
+  credentials: 'same-origin',
+  headers: { Accept: 'application/json' },
+});
+```
+
+Untuk request yang mengubah data, ambil cookie `XSRF-TOKEN` setelah sesi login, decode nilainya, lalu kirim sebagai header `X-XSRF-TOKEN`. Sertakan `Accept: application/json` dan `credentials: 'same-origin'`. Request tanpa CSRF token yang sah ditolak.
+
+Polling lonceng memakai `GET /api/v1/alerts/recent` dengan sesi web yang sama.

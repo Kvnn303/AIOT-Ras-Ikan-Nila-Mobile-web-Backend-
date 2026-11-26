@@ -1,0 +1,298 @@
+import '../../features/alerts/data/alert_model.dart';
+import '../../features/alerts/data/alert_repository.dart';
+import '../../features/auth/data/auth_repository.dart';
+import '../../features/auth/data/user_model.dart';
+import '../../features/pond/data/pond_model.dart';
+import '../../features/pond/data/pond_repository.dart';
+import '../../features/readings/data/reading_model.dart';
+import '../../features/readings/data/reading_repository.dart';
+import '../../features/readings/data/threshold_model.dart';
+
+class MockAuthRepository implements AuthRepository {
+  UserModel _currentUser = const UserModel(
+    id: 2,
+    name: 'Petugas RAS (Demo)',
+    email: 'petugas@ras.local',
+    role: 'petugas',
+    isActive: true,
+  );
+
+  @override
+  Future<({String token, UserModel user})> login(String email, String password) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (email == 'petugas@ras.local' && password == 'password') {
+      return (token: 'mock-token-petugas', user: _currentUser);
+    }
+    if (email == 'admin@ras.local' && password == 'password') {
+      _currentUser = const UserModel(
+        id: 1,
+        name: 'Admin RAS (Demo)',
+        email: 'admin@ras.local',
+        role: 'admin',
+        isActive: true,
+      );
+      return (token: 'mock-token-admin', user: _currentUser);
+    }
+    throw Exception('Email atau password salah.');
+  }
+
+  @override
+  Future<void> logout() async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+
+  @override
+  Future<UserModel?> me() async {
+    return _currentUser;
+  }
+}
+
+class MockPondRepository implements PondRepository {
+  @override
+  Future<List<PondModel>> listPonds() async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return [
+      const PondModel(
+        id: 1,
+        name: 'Kolam Simulasi',
+        location: 'Laboratorium IoT',
+        isActive: true,
+        overallStatus: 'normal',
+        activeAlertsCount: 0,
+        deviceOffline: false,
+        lastReadingAt: '2026-11-15T14:22:40+00:00',
+        latestReading: PondLatestReading(
+          recordedAt: '2026-11-15T14:22:40+00:00',
+          parameters: {
+            'ph': PondParameterLatest(value: 7.15, unit: 'pH', status: 'normal'),
+            'temperature': PondParameterLatest(
+              value: 28.4,
+              unit: '°C',
+              status: 'normal',
+            ),
+            'ammonia': PondParameterLatest(
+              value: 0.025,
+              unit: 'mg/L',
+              status: 'normal',
+            ),
+            'turbidity': PondParameterLatest(
+              value: 22.5,
+              unit: 'NTU',
+              status: 'normal',
+            ),
+            'dissolved_oxygen': PondParameterLatest(
+              value: 6.2,
+              unit: 'mg/L',
+              status: 'normal',
+            ),
+            'water_level': PondParameterLatest(
+              value: 82.0,
+              unit: '%',
+              status: 'normal',
+            ),
+          },
+        ),
+      ),
+      const PondModel(
+        id: 2,
+        name: 'Kolam Demo RAS 1',
+        location: 'Fasilitas Riset Akuakultur Blok A',
+        isActive: true,
+        overallStatus: 'warning',
+        activeAlertsCount: 1,
+        deviceOffline: true,
+        lastReadingAt: '2026-11-15T10:05:00+00:00',
+        latestReading: PondLatestReading(
+          recordedAt: '2026-11-15T10:05:00+00:00',
+          parameters: {
+            'ph': PondParameterLatest(value: 6.2, unit: 'pH', status: 'warning'),
+            'temperature': PondParameterLatest(
+              value: 29.1,
+              unit: '°C',
+              status: 'normal',
+            ),
+            'ammonia': PondParameterLatest(
+              value: 0.030,
+              unit: 'mg/L',
+              status: 'normal',
+            ),
+            'turbidity': PondParameterLatest(
+              value: 31.0,
+              unit: 'NTU',
+              status: 'normal',
+            ),
+            'dissolved_oxygen': PondParameterLatest(
+              value: 5.4,
+              unit: 'mg/L',
+              status: 'normal',
+            ),
+            'water_level': PondParameterLatest(
+              value: 78.0,
+              unit: '%',
+              status: 'normal',
+            ),
+          },
+        ),
+      ),
+    ];
+  }
+}
+
+class MockReadingRepository implements ReadingRepository {
+  @override
+  Future<LatestReadingResponse> getLatest(int pondId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return LatestReadingResponse(
+      pondId: pondId,
+      pondName: pondId == 1 ? 'Kolam Simulasi' : 'Kolam Demo RAS 1',
+      readingId: 52,
+      recordedAt: '2026-11-15T14:22:40+00:00',
+      deviceOffline: pondId != 1,
+      parameters: {
+        'ph': const ParameterReading(value: 7.15, label: 'pH', unit: 'pH', status: 'normal'),
+        'temperature': const ParameterReading(value: 28.4, label: 'Suhu', unit: '°C', status: 'normal'),
+        'ammonia': const ParameterReading(value: 0.025, label: 'Amonia', unit: 'mg/L', status: 'normal'),
+        'turbidity': const ParameterReading(value: 22.5, label: 'Kekeruhan', unit: 'NTU', status: 'normal'),
+        'water_level': const ParameterReading(value: 82.0, label: 'Level Air', unit: '%', status: 'normal'),
+        'dissolved_oxygen': const ParameterReading(value: 6.2, label: 'Oksigen Terlarut (DO)', unit: 'mg/L', status: 'normal'),
+      },
+    );
+  }
+
+  @override
+  Future<({List<SensorReadingModel> data, int lastPage, int currentPage})> getReadings(
+    int pondId, {
+    String? from,
+    String? to,
+    String? parameter,
+    int perPage = 15,
+    int page = 1,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final list = List.generate(
+      15,
+      (i) => SensorReadingModel(
+        id: 100 - i,
+        pondId: pondId,
+        recordedAt: DateTime.now().subtract(Duration(hours: i)).toIso8601String(),
+        ph: 7.0 + (i % 5) * 0.1,
+        temperature: 28.0 + (i % 4) * 0.2,
+        ammonia: 0.02 + (i % 3) * 0.005,
+        turbidity: 20.0 + (i % 6) * 1.5,
+        waterLevel: 80.0 + (i % 5) * 2.0,
+        dissolvedOxygen: 6.0 + (i % 4) * 0.3,
+      ),
+    );
+    return (data: list, lastPage: 3, currentPage: page);
+  }
+
+  @override
+  Future<SeriesResponse> getSeries(
+    int pondId, {
+    required String parameter,
+    String? from,
+    String? to,
+    required String bucket,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final count = bucket == 'hour' ? 24 : 7;
+    final points = List.generate(count, (i) {
+      final dt = bucket == 'hour'
+          ? DateTime.now().subtract(Duration(hours: count - 1 - i))
+          : DateTime.now().subtract(Duration(days: count - 1 - i));
+      return SeriesPoint(
+        bucketStart: dt.toIso8601String(),
+        avg: 7.1 + (i % 5) * 0.05,
+        min: 6.8 + (i % 3) * 0.1,
+        max: 7.5 + (i % 4) * 0.08,
+        count: 1,
+      );
+    });
+    return SeriesResponse(
+      pondId: pondId,
+      parameter: parameter,
+      bucket: bucket,
+      data: points,
+    );
+  }
+
+  @override
+  Future<List<ThresholdModel>> getThresholds() async {
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    return const [
+      ThresholdModel(id: 1, parameter: 'ph', label: 'pH', unit: 'pH', normalMin: 6.5, normalMax: 8.5, dangerMin: 6.0, dangerMax: 9.0),
+      ThresholdModel(id: 2, parameter: 'temperature', label: 'Suhu', unit: '°C', normalMin: 25.0, normalMax: 32.0, dangerMin: 22.0, dangerMax: 35.0),
+      ThresholdModel(id: 3, parameter: 'ammonia', label: 'Amonia', unit: 'mg/L', normalMin: null, normalMax: 0.05, dangerMin: null, dangerMax: 0.20),
+      ThresholdModel(id: 4, parameter: 'turbidity', label: 'Kekeruhan', unit: 'NTU', normalMin: null, normalMax: 50.0, dangerMin: null, dangerMax: 100.0),
+      ThresholdModel(id: 5, parameter: 'water_level', label: 'Level Air', unit: '%', normalMin: 70.0, normalMax: null, dangerMin: 50.0, dangerMax: null),
+      ThresholdModel(id: 6, parameter: 'dissolved_oxygen', label: 'Oksigen Terlarut (DO)', unit: 'mg/L', normalMin: 5.0, normalMax: null, dangerMin: 3.0, dangerMax: null),
+    ];
+  }
+}
+
+class MockAlertRepository implements AlertRepository {
+  final List<AlertModel> _alerts = [
+    AlertModel(
+      id: 1,
+      pondId: 1,
+      parameter: 'ph',
+      level: 'warning',
+      direction: 'low',
+      value: 6.2,
+      message: 'pH terlalu rendah (6.20)',
+      triggeredAt: DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
+      isActive: true,
+    ),
+    AlertModel(
+      id: 2,
+      pondId: 1,
+      parameter: 'temperature',
+      level: 'danger',
+      direction: 'high',
+      value: 36.5,
+      message: 'Suhu terlalu tinggi (36.50)',
+      triggeredAt: DateTime.now().subtract(const Duration(hours: 5)).toIso8601String(),
+      resolvedAt: DateTime.now().subtract(const Duration(hours: 1)).toIso8601String(),
+      readAt: DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
+      isActive: false,
+    ),
+  ];
+
+  @override
+  Future<({List<AlertModel> data, int lastPage, int currentPage, int total})> listAlerts({
+    int? pondId,
+    bool? activeOnly,
+    int perPage = 15,
+    int page = 1,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    var filtered = _alerts;
+    if (pondId != null) filtered = filtered.where((a) => a.pondId == pondId).toList();
+    if (activeOnly == true) filtered = filtered.where((a) => a.isActive).toList();
+    return (data: filtered, lastPage: 1, currentPage: 1, total: filtered.length);
+  }
+
+  @override
+  Future<AlertModel> markAsRead(int alertId) async {
+    final idx = _alerts.indexWhere((a) => a.id == alertId);
+    if (idx != -1) {
+      final a = _alerts[idx];
+      final updated = AlertModel(
+        id: a.id,
+        pondId: a.pondId,
+        parameter: a.parameter,
+        level: a.level,
+        direction: a.direction,
+        value: a.value,
+        message: a.message,
+        triggeredAt: a.triggeredAt,
+        resolvedAt: a.resolvedAt,
+        readAt: DateTime.now().toIso8601String(),
+        isActive: a.isActive,
+      );
+      _alerts[idx] = updated;
+      return updated;
+    }
+    throw Exception('Peringatan tidak ditemukan.');
+  }
+}

@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature\Web;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AuthWebTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // ----------------------------------------------------------------
+    // Halaman Login
+    // ----------------------------------------------------------------
+
+    public function test_login_page_is_accessible_as_guest(): void
+    {
+        $response = $this->get('/login');
+        $response->assertStatus(200);
+        $response->assertSee('Masuk');
+    }
+
+    public function test_guest_is_redirected_to_login_from_dashboard(): void
+    {
+        $this->get('/dashboard')->assertRedirect('/login');
+    }
+
+    public function test_guest_is_redirected_to_login_from_ponds(): void
+    {
+        $this->get('/ponds')->assertRedirect('/login');
+    }
+
+    public function test_guest_is_redirected_to_login_from_history(): void
+    {
+        $this->get('/history')->assertRedirect('/login');
+    }
+
+    public function test_guest_is_redirected_to_login_from_alerts(): void
+    {
+        $this->get('/alerts')->assertRedirect('/login');
+    }
+
+    // ----------------------------------------------------------------
+    // Login berhasil
+    // ----------------------------------------------------------------
+
+    public function test_petugas_can_login_and_is_redirected_to_dashboard(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'petugas@ras.local',
+            'password' => 'password123',
+            'role' => User::ROLE_PETUGAS,
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'petugas@ras.local',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_admin_can_login_and_is_redirected_to_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@ras.local',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'admin@ras.local',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    // ----------------------------------------------------------------
+    // Login gagal
+    // ----------------------------------------------------------------
+
+    public function test_login_fails_with_wrong_password(): void
+    {
+        User::factory()->create([
+            'email' => 'petugas@ras.local',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'petugas@ras.local',
+            'password' => 'salah',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_login_fails_with_inactive_account(): void
+    {
+        User::factory()->create([
+            'email' => 'inactive@ras.local',
+            'password' => 'password123',
+            'is_active' => false,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'inactive@ras.local',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_login_fails_with_missing_fields(): void
+    {
+        $response = $this->post('/login', []);
+        $response->assertSessionHasErrors(['email', 'password']);
+        $this->assertGuest();
+    }
+
+    // ----------------------------------------------------------------
+    // Logout
+    // ----------------------------------------------------------------
+
+    public function test_authenticated_user_can_logout(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    // ----------------------------------------------------------------
+    // Throttle login (5 kali gagal per menit)
+    // ----------------------------------------------------------------
+
+    public function test_login_throttled_after_5_failed_attempts(): void
+    {
+        User::factory()->create(['email' => 'x@ras.local', 'password' => 'pass']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => 'x@ras.local', 'password' => 'salah']);
+        }
+
+        $response = $this->post('/login', ['email' => 'x@ras.local', 'password' => 'salah']);
+        $response->assertStatus(429);
+    }
+}

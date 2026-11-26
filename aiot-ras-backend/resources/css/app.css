@@ -1,0 +1,268 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+:root {
+  /* DESIGN.md Bagian 2 & 7 - Terang (Light Mode) */
+  --bg: #F4F8F9;
+  --surface: #FFFFFF;
+  --surface-alt: #E9F1F3;
+  --border: #D5E2E5;
+  --text: #0F2A2E;
+  --muted: #4A6468;
+  --text-muted: #4A6468;
+  --primary: #0B6E78;
+  --primary-contrast: #FFFFFF;
+  --primary-tint: #E2EEEF;
+  --normal: #157A43;
+  --warning: #8A5A00;
+  --danger: #B3261E;
+  --offline: #5F6F73;
+
+  --normal-bg: #DDF3E6;
+  --normal-on: #0F5C33;
+  --warning-bg: #FFF1CC;
+  --warning-on: #6B4500;
+  --danger-bg: #FDE3E1;
+  --danger-on: #8C1D18;
+  --offline-bg: #E7EDEE;
+  --offline-on: #44575B;
+
+  --chart-normal-band: rgba(21, 122, 67, 0.12);
+  --chart-line: #0B6E78;
+  --chart-warning-fill: #E0A100;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1rem;
+  --radius-btn: 0.75rem;
+}
+
+:root[data-theme="dark"],
+.dark {
+  /* DESIGN.md Bagian 2 & 7 - Gelap (Dark Mode) */
+  --bg: #0B1A1D;
+  --surface: #12272B;
+  --surface-alt: #183338;
+  --border: #254249;
+  --text: #E6F1F2;
+  --muted: #9DB5B9;
+  --text-muted: #9DB5B9;
+  --primary: #4FC3CF;
+  --primary-contrast: #06282C;
+  --primary-tint: #1C4045;
+  --normal: #4CC38A;
+  --warning: #F2B84B;
+  --danger: #FF8A80;
+  --offline: #8FA3A7;
+
+  --normal-bg: #123D2A;
+  --normal-on: #8FE3B4;
+  --warning-bg: #4A3600;
+  --warning-on: #F6CB72;
+  --danger-bg: #4D1B18;
+  --danger-on: #FFB4AB;
+  --offline-bg: #263438;
+  --offline-on: #B8C7CA;
+
+  --chart-normal-band: rgba(76, 195, 138, 0.15);
+  --chart-line: #4FC3CF;
+  --chart-warning-fill: #F2B84B;
+}
+
+@theme {
+  --font-sans: var(--font-sans);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-text-muted: var(--text-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-primary-tint: var(--primary-tint);
+
+  --color-normal: var(--normal);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-offline: var(--offline);
+
+  --color-normal-bg: var(--normal-bg);
+  --color-normal-on: var(--normal-on);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-on: var(--warning-on);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-on: var(--danger-on);
+  --color-offline-bg: var(--offline-bg);
+  --color-offline-on: var(--offline-on);
+
+  --color-chart-line: var(--chart-line);
+  --color-chart-warning-fill: var(--chart-warning-fill);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+/* Ubin parameter menyesuaikan lebar kartu, bukan lebar layar,
+   agar label tidak meluber menimpa ubin sebelah pada kartu sempit.
+   Dua kolom di kartu sempit (DESIGN.md 6.2: grid 2 x 3), tiga kolom bila lega. */
+.pond-card {
+  container-type: inline-size;
+}
+
+.pond-param-grid {
+  display: grid;
+  gap: 0.375rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 320px) {
+  .pond-param-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tabel menjadi kartu bertumpuk di bawah 640 px agar tidak ada gulir horizontal. */
+@media (max-width: 639px) {
+  .table-stack {
+    display: block;
+    width: 100%;
+  }
+
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table-stack tbody {
+    display: block;
+  }
+
+  .table-stack tr {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table-stack td {
+    display: block;
+    width: 100%;
+    padding: 0.125rem 0;
+    text-align: left;
+  }
+
+  .table-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .table-stack td[data-label='Aksi'] {
+    margin-top: 0.5rem;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Placeholder kolom login lebih pudar dari teks yang diketik.
+   text-muted (6.34:1 di atas surface) tetap memenuhi WCAG AA 4.5:1.
+   opacity 1 menahan bawaan peramban yang meredupkan placeholder. */
+.login-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Diagram alur halaman publik: warna hanya dari token DESIGN.md. */
+.flow-node {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.flow-node-accent {
+  fill: var(--primary-tint);
+  stroke: var(--primary);
+  stroke-width: 1;
+}
+
+.flow-badge {
+  fill: var(--primary-tint);
+}
+
+.flow-connector {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.flow-arrow {
+  fill: var(--muted);
+}
+
+.flow-step {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.flow-number {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  fill: var(--primary);
+}
+
+/* Gerak: gulir halus hanya bila pengguna tidak meminta pengurangan animasi. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
