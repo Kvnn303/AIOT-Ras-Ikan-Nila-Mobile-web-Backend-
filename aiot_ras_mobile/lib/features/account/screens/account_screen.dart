@@ -7,6 +7,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../theme/app_theme.dart';
+import '../../auth/screens/login_screen.dart';
 import 'notification_settings_screen.dart';
 
 class AccountScreen extends ConsumerWidget {
@@ -247,9 +248,14 @@ class AccountScreen extends ConsumerWidget {
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: t.dangerColor),
-              onPressed: () {
+              onPressed: () async {
                 Navigator.pop(ctx);
-                ref.read(authProvider.notifier).logout();
+                await ref.read(authProvider.notifier).logout();
+                if (!context.mounted) return;
+                Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                  MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                  (_) => false,
+                );
               },
               child: const Text(AppStrings.confirm),
             ),

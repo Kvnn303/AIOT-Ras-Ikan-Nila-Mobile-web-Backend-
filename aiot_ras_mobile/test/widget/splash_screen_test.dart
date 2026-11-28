@@ -82,7 +82,7 @@ class _FakeApiClient extends ApiClient {
   Future<void> saveToken(String t) async => token = t;
 
   @override
-  Future<void> clearToken() async => token = null;
+  Future<void> clearToken({bool keepGuard = false}) async => token = null;
 }
 
 void main() {

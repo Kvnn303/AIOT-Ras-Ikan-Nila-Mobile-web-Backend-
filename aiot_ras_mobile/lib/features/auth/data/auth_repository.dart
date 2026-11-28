@@ -19,8 +19,9 @@ class AuthRepositoryImpl implements AuthRepository {
     String email,
     String password,
   ) async {
+    // POST /api/v1/login
     final data = await _client.post(
-      '/login',
+      'login',
       body: {'email': email, 'password': password},
     ) as Map<String, dynamic>;
     final token = data['token'] as String;
@@ -31,8 +32,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    // POST /api/v1/logout
     try {
-      await _client.post('/logout', body: {}, requiresAuth: true);
+      await _client.post('logout', body: {}, requiresAuth: true);
     } finally {
       await _client.clearToken();
     }
@@ -40,9 +42,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel?> me() async {
-    // Biarkan exception (401, NetworkException, dsb.) naik ke pemanggil
-    // agar checkSession() dapat membedakan sesi habis vs. server mati.
-    final data = await _client.get('/me') as Map<String, dynamic>;
+    // GET /api/v1/me — biarkan exception naik agar checkSession() membedakan 401 vs jaringan.
+    final data = await _client.get('me') as Map<String, dynamic>;
     return UserModel.fromJson(
       data['data'] != null
           ? data['data'] as Map<String, dynamic>

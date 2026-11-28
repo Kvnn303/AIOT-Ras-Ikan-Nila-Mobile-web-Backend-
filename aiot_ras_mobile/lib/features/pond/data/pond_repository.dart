@@ -14,7 +14,8 @@ class PondRepositoryImpl implements PondRepository {
 
   @override
   Future<List<PondModel>> listPonds() async {
-    final data = await _client.get('/ponds') as Map<String, dynamic>;
+    // GET /api/v1/ponds
+    final data = await _client.get('ponds') as Map<String, dynamic>;
     final list = data['data'] as List<dynamic>;
     return list
         .map((e) => PondModel.fromJson(e as Map<String, dynamic>))

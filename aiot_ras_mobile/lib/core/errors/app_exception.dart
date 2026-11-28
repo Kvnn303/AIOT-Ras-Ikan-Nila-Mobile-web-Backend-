@@ -2,55 +2,85 @@
 library;
 
 sealed class AppException implements Exception {
-  const AppException(this.message);
+  const AppException(this.message, {this.code});
   final String message;
+  final String? code;
 
   @override
   String toString() => message;
 }
 
-/// 401 — token tidak valid / kedaluwarsa.
+/// 401 — token tidak valid / kedaluwarsa (atau kredensial login salah).
 class UnauthorizedException extends AppException {
-  const UnauthorizedException()
-    : super('Sesi habis. Silakan masuk kembali.');
+  const UnauthorizedException([
+    super.message = 'Sesi berakhir, silakan masuk lagi',
+    String? code,
+  ]) : super(code: code ?? 'unauthenticated');
 }
 
 /// 403 — tidak punya izin.
 class ForbiddenException extends AppException {
-  const ForbiddenException() : super('Akses ditolak.');
+  const ForbiddenException([
+    super.message = 'Anda tidak punya akses',
+    String? code,
+  ]) : super(code: code ?? 'forbidden');
+}
+
+/// 404 — resource tidak ditemukan.
+class NotFoundException extends AppException {
+  const NotFoundException([
+    super.message = 'Data tidak ditemukan',
+    String? code,
+  ]) : super(code: code ?? 'not_found');
 }
 
 /// 422 — validasi gagal dari server.
 class ValidationException extends AppException {
-  const ValidationException(super.message, {this.errors});
+  const ValidationException(
+    super.message, {
+    this.errors,
+    super.code = 'validation_error',
+  });
   final Map<String, List<String>>? errors;
 }
 
 /// 429 — terlalu banyak permintaan.
 class TooManyRequestsException extends AppException {
-  const TooManyRequestsException()
-    : super('Terlalu banyak percobaan. Coba lagi nanti.');
+  const TooManyRequestsException({
+    this.retryAfter,
+    String message = 'Terlalu banyak percobaan, coba lagi sebentar',
+    String? code,
+  }) : super(message, code: code ?? 'throttled');
+
+  final Duration? retryAfter;
 }
 
 /// Galat jaringan / tidak ada koneksi.
 class NetworkException extends AppException {
-  const NetworkException()
-    : super('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+  const NetworkException([
+    super.message = 'Tidak dapat terhubung ke server',
+  ]);
 }
 
 /// Timeout.
 class TimeoutException extends AppException {
-  const TimeoutException() : super('Waktu permintaan habis. Coba lagi.');
+  const TimeoutException([
+    super.message = 'Tidak dapat terhubung ke server',
+  ]);
 }
 
 /// Galat server 5xx.
 class ServerException extends AppException {
-  const ServerException([String? detail])
-    : super(detail ?? 'Terjadi kesalahan pada server.');
+  const ServerException([
+    super.message = 'Server bermasalah, coba lagi',
+    String? code,
+  ]) : super(code: code ?? 'server_error');
 }
 
 /// Galat tak terduga lainnya.
 class UnknownException extends AppException {
-  const UnknownException([String? detail])
-    : super(detail ?? 'Terjadi kesalahan yang tidak diketahui.');
+  const UnknownException([
+    super.message = 'Terjadi kesalahan yang tidak diketahui.',
+    String? code,
+  ]) : super(code: code);
 }

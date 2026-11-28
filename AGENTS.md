@@ -7,12 +7,14 @@ Bahasa balasan ke pengguna: **Bahasa Indonesia**. Nama kode (tabel, variabel, ro
 Sistem monitoring dan kontrol kualitas air kolam terpal ikan nila (RAS).
 Folder induk: `C:\laragon\www\aiot ras`
 - `aiot-ras-backend`: Laravel 13, PHP 8.4, MySQL `aiot_ras`, Sanctum (API), session (web).
-- `aiot_ras_mobile`: Flutter, Petugas Kolam, tampilan data sensor saja (tanpa kontrol).
+- `aiot_ras_mobile`: Flutter. Petugas Kolam = tampilan data sensor saja (view-only). Admin Sistem = menu "Kelola" (CRUD kolam, perangkat, ambang, pengguna) lewat /api/v1. Tanpa kontrol aktuator.
 - Web admin: bagian dari backend (Blade + Tailwind + Alpine + Chart.js, tanpa CDN).
 
 ## 2. Pembaruan yang MENGGANTIKAN CLAUDE.md jika berbeda
 - Parameter ada **6**: pH, suhu, amonia, kekeruhan, oksigen terlarut (DO), level air.
-- Mobile = hanya tampil data untuk Petugas Kolam. Admin mengelola lewat **web**.
+- Mobile (REVISI, tugas kuliah): Petugas = hanya tampil data. Admin = tampil data + CRUD lewat menu "Kelola" yang memakai endpoint /api/v1/admin/* dan /api/v1/users yang sudah ada.
+  Web admin tetap ada (dasbor + CRUD + Swagger). Backend tidak boleh diubah hanya untuk mobile tanpa persetujuan.
+- Login: email+kata sandi dan Google SSO (hanya akun yang sudah terdaftar dan aktif; tanpa pendaftaran otomatis).
 - Kontrol aktuator manual **ditunda** (tahap 2B). Jangan dibangun kecuali diminta.
 - Tahap 2 (kamera, YOLO, rekomendasi AI) **jangan dikerjakan**.
 - Aturan kontrol otomatis (`AutoControlDecider`) **jangan diubah** tanpa persetujuan.
@@ -53,6 +55,8 @@ Jangan menulis "berjalan" atau "lolos" untuk hal yang belum dijalankan.
 - [x] Backend API + 70 test
 - [x] Mobile Flutter (analyze bersih, 15 test; belum diverifikasi penuh di Chrome)
 - [x] Web 4A: login, layout, dasbor, kolam, riwayat, peringatan (111 test)
-- [ ] 4A.1: selaraskan tema web ke token DESIGN.md (app.css masih memakai #0d9488/#16a34a)
-- [ ] 4B: CRUD admin web (kolam, perangkat + putar kunci, ambang batas, pengguna)
+- [x] 4A.1 tema web, 4B CRUD admin web, Welcome, logo, API v1 + OpenAPI + Swagger lokal (243 test backend)
+- [ ] 7B: mobile memakai /api/v1 + galat seragam
+- [ ] 8A/8B: Google SSO (backend+web, lalu mobile)
+- [ ] 9A: mobile CRUD Admin (menu Kelola)
 - [ ] Kontrol aktuator (2B), firmware ESP32, APK Android, Tahap 2

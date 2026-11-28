@@ -31,8 +31,9 @@ class ReadingRepositoryImpl implements ReadingRepository {
 
   @override
   Future<LatestReadingResponse> getLatest(int pondId) async {
+    // GET /api/v1/ponds/{pond}/readings/latest
     final data = await _client.get(
-      '/ponds/$pondId/readings/latest',
+      'ponds/$pondId/readings/latest',
     ) as Map<String, dynamic>;
     return LatestReadingResponse.fromJson(data);
   }
@@ -54,8 +55,9 @@ class ReadingRepositoryImpl implements ReadingRepository {
     if (from != null) q['from'] = from;
     if (to != null) q['to'] = to;
     if (parameter != null) q['parameter'] = parameter;
+    // GET /api/v1/ponds/{pond}/readings
     final data = await _client.get(
-      '/ponds/$pondId/readings',
+      'ponds/$pondId/readings',
       queryParameters: q,
     ) as Map<String, dynamic>;
     final list = (data['data'] as List<dynamic>)
@@ -83,8 +85,9 @@ class ReadingRepositoryImpl implements ReadingRepository {
     };
     if (from != null) q['from'] = from;
     if (to != null) q['to'] = to;
+    // GET /api/v1/ponds/{pond}/readings/series
     final data = await _client.get(
-      '/ponds/$pondId/readings/series',
+      'ponds/$pondId/readings/series',
       queryParameters: q,
     ) as Map<String, dynamic>;
     return SeriesResponse.fromJson(data);
@@ -92,7 +95,8 @@ class ReadingRepositoryImpl implements ReadingRepository {
 
   @override
   Future<List<ThresholdModel>> getThresholds() async {
-    final data = await _client.get('/thresholds') as Map<String, dynamic>;
+    // GET /api/v1/thresholds
+    final data = await _client.get('thresholds') as Map<String, dynamic>;
     final list = data['data'] as List<dynamic>;
     return list
         .map((e) => ThresholdModel.fromJson(e as Map<String, dynamic>))

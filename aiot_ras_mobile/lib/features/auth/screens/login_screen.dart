@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/screens/main_nav_screen.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../theme/app_theme.dart';
 
@@ -32,7 +33,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    await ref.read(authProvider.notifier).login(email, password);
+    final ok = await ref.read(authProvider.notifier).login(email, password);
+    if (ok && mounted) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const MainNavScreen()),
+        (_) => false,
+      );
+    }
   }
 
   @override
@@ -40,6 +47,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authProvider);
     final theme = Theme.of(context);
     final displayError = authState.error ?? widget.initialMessage;
+    final emailError = authState.fieldErrors?['email']?.firstOrNull;
+    final passwordError = authState.fieldErrors?['password']?.firstOrNull;
 
     return Scaffold(
       body: Center(
@@ -122,6 +131,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: InputDecoration(
                           labelText: AppStrings.emailLabel,
                           hintText: AppStrings.emailHint,
+                          errorText: emailError,
                           prefixIcon: const Icon(Icons.email_outlined),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
@@ -151,6 +161,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: InputDecoration(
                           labelText: AppStrings.passwordLabel,
                           hintText: AppStrings.passwordHint,
+                          errorText: passwordError,
                           prefixIcon: const Icon(Icons.lock_outlined),
                           suffixIcon: IconButton(
                             icon: Icon(

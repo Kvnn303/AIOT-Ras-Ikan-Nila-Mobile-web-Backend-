@@ -54,6 +54,10 @@ ios/Pods/
 *.iml
 .idea/
 
+# Artefak gambar kegagalan test golden (dibuat otomatis, jangan di-commit)
+aiot_ras_mobile/test/failures/
+aiot_ras_mobile/test/goldens/failures/
+
 # === OS / Editor / Sementara ===
 Thumbs.db
 .DS_Store

@@ -5,11 +5,38 @@ library;
 class AppConstants {
   AppConstants._();
 
+  static const String apiPrefix = '/api/v1';
+
   // ignore: do_not_use_environment
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000/api',
+    defaultValue: 'http://127.0.0.1:8000',
   );
+
+  /// Menormalkan basis URL dari `--dart-define=API_BASE_URL`:
+  /// - Menghapus slash berlebih di akhir
+  /// - Menerima nilai lama yang berakhiran `/api` atau `/api/v1`
+  /// - Menambahkan [apiPrefix] (`/api/v1`) dari satu konstanta
+  static String normalizeApiBaseUrl(String raw) {
+    var trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return 'http://127.0.0.1:8000$apiPrefix';
+    }
+    while (trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    if (trimmed.endsWith('/api/v1')) {
+      trimmed = trimmed.substring(0, trimmed.length - '/api/v1'.length);
+    } else if (trimmed.endsWith('/api')) {
+      trimmed = trimmed.substring(0, trimmed.length - '/api'.length);
+    }
+    while (trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    return '$trimmed$apiPrefix';
+  }
+
+  static String get resolvedApiBaseUrl => normalizeApiBaseUrl(apiBaseUrl);
 
   // ignore: do_not_use_environment
   static const bool useMock = bool.fromEnvironment(

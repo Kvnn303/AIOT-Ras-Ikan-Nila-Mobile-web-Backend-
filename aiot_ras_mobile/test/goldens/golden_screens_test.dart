@@ -177,8 +177,10 @@ void main() {
 
   group('Golden: AlertsScreen', () {
     Widget buildAlerts({required ThemeMode themeMode}) {
+      final frozenNow = DateTime(2026, 11, 25, 10);
+      final frozenNowUtc = frozenNow.toUtc();
       final sampleAlerts = [
-        const AlertModel(
+        AlertModel(
           id: 1,
           pondId: 1,
           parameter: 'ph',
@@ -186,10 +188,12 @@ void main() {
           direction: 'low',
           value: 5.8,
           message: 'pH terlalu rendah (5.80)',
-          triggeredAt: '2026-11-24T06:30:00Z',
+          triggeredAt: frozenNowUtc
+              .subtract(const Duration(hours: 20, minutes: 30))
+              .toIso8601String(),
           isActive: true,
         ),
-        const AlertModel(
+        AlertModel(
           id: 2,
           pondId: 1,
           parameter: 'do',
@@ -197,10 +201,12 @@ void main() {
           direction: 'low',
           value: 3.5,
           message: 'Oksigen terlarut mendekati ambang bawah (3.50 mg/L)',
-          triggeredAt: '2026-11-24T05:15:00Z',
+          triggeredAt: frozenNowUtc
+              .subtract(const Duration(hours: 21, minutes: 45))
+              .toIso8601String(),
           isActive: true,
         ),
-        const AlertModel(
+        AlertModel(
           id: 3,
           pondId: 1,
           parameter: 'temperature',
@@ -208,8 +214,12 @@ void main() {
           direction: 'high',
           value: 31.2,
           message: 'Suhu air tinggi (31.20 °C)',
-          triggeredAt: '2026-11-23T14:00:00Z',
-          resolvedAt: '2026-11-23T15:00:00Z',
+          triggeredAt: frozenNowUtc
+              .subtract(const Duration(hours: 37))
+              .toIso8601String(),
+          resolvedAt: frozenNowUtc
+              .subtract(const Duration(hours: 36))
+              .toIso8601String(),
           isActive: false,
         ),
       ];
@@ -232,7 +242,9 @@ void main() {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: themeMode,
-          home: const AlertsScreen(),
+          // Sekarang dan timestamp uji dibekukan bersama agar label waktu
+          // relatif deterministik saat golden dijalankan pada tanggal lain.
+          home: AlertsScreen(nowProvider: () => frozenNow),
         ),
       );
     }

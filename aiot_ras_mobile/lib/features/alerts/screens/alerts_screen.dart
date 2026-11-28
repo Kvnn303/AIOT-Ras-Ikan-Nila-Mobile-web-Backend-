@@ -26,7 +26,11 @@ import '../data/alert_model.dart';
 /// - Ketuk item membuka Detail Kolam dan menandai dibaca
 /// - Peringatan terselesaikan ("Pulih") beraksen hijau
 class AlertsScreen extends ConsumerWidget {
-  const AlertsScreen({super.key});
+  const AlertsScreen({super.key, this.nowProvider});
+
+  /// Sumber waktu untuk label hari ("Hari ini", "Kemarin").
+  /// Dapat diganti pada test golden agar hasilnya tidak bergantung tanggal nyata.
+  final DateTime Function()? nowProvider;
 
   static const AlertFilter _filter = AlertFilter();
 
@@ -132,6 +136,7 @@ class AlertsScreen extends ConsumerWidget {
                         children: _buildGroupedByDay(
                           context: context,
                           alerts: result.data,
+                          nowWib: nowProvider?.call() ?? DateFormatter.nowWib(),
                           onMarkAsRead: markAsRead,
                           onTap: openPondDetail,
                         ),
@@ -164,6 +169,7 @@ class AlertsScreen extends ConsumerWidget {
   static List<Widget> _buildGroupedByDay({
     required BuildContext context,
     required List<AlertModel> alerts,
+    required DateTime nowWib,
     required Future<void> Function(AlertModel) onMarkAsRead,
     required void Function(AlertModel) onTap,
   }) {
@@ -178,7 +184,7 @@ class AlertsScreen extends ConsumerWidget {
     int dayIndex = 0;
 
     for (final entry in byDay.entries) {
-      final dayLabel = _dayLabel(entry.key);
+      final dayLabel = _dayLabel(entry.key, nowWib);
       final dayAlerts = entry.value;
 
       final danger = dayAlerts
@@ -274,7 +280,7 @@ class AlertsScreen extends ConsumerWidget {
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 
-  static String _dayLabel(String dayKey) {
+  static String _dayLabel(String dayKey, DateTime nowWib) {
     if (dayKey == 'other') return 'Lainnya';
     try {
       final parts = dayKey.split('-');
@@ -283,7 +289,6 @@ class AlertsScreen extends ConsumerWidget {
         int.parse(parts[1]),
         int.parse(parts[2]),
       );
-      final nowWib = DateFormatter.nowWib();
       final today = DateTime(nowWib.year, nowWib.month, nowWib.day);
       final yesterday = today.subtract(const Duration(days: 1));
 

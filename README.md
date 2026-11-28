@@ -47,8 +47,10 @@ cd aiot_ras_mobile
 flutter pub get
 flutter analyze --no-pub
 flutter test --no-pub
-flutter run -d chrome
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
+
+(`API_BASE_URL` menunjuk ke host tanpa `/api`; klien mobile menambahkan `/api/v1` otomatis.)
 
 ## Akun Demo (Hanya untuk Pengembangan Lokal)
 

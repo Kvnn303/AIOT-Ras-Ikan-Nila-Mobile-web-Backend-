@@ -33,8 +33,9 @@ class AlertRepositoryImpl implements AlertRepository {
     };
     if (pondId != null) q['pond_id'] = pondId;
     if (activeOnly != null) q['active'] = activeOnly ? 1 : 0;
+    // GET /api/v1/alerts
     final data = await _client.get(
-      '/alerts',
+      'alerts',
       queryParameters: q,
     ) as Map<String, dynamic>;
     final list = (data['data'] as List<dynamic>)
@@ -50,7 +51,8 @@ class AlertRepositoryImpl implements AlertRepository {
 
   @override
   Future<AlertModel> markAsRead(int alertId) async {
-    final data = await _client.patch('/alerts/$alertId/read') as Map<String, dynamic>;
+    // PATCH /api/v1/alerts/{alert}/read
+    final data = await _client.patch('alerts/$alertId/read') as Map<String, dynamic>;
     return AlertModel.fromJson(data['data'] as Map<String, dynamic>);
   }
 }

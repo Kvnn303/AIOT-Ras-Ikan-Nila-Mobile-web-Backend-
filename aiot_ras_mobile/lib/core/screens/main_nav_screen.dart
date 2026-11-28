@@ -13,6 +13,7 @@ import '../../features/pond/screens/home_screen.dart';
 import '../../features/readings/screens/history_screen.dart';
 import '../../shared/widgets/alert_banner.dart';
 import '../constants/app_strings.dart';
+import '../errors/app_exception.dart';
 import '../providers/app_providers.dart';
 
 /// Navigasi utama + spanduk peringatan dalam aplikasi (DESIGN.md 6.9).
@@ -29,6 +30,7 @@ class MainNavScreen extends ConsumerStatefulWidget {
 class _MainNavScreenState extends ConsumerState<MainNavScreen>
     with WidgetsBindingObserver {
   static const Duration pollInterval = Duration(seconds: 30);
+  static const Duration maxBackoffInterval = Duration(seconds: 240);
   static const Duration warningBannerDuration = Duration(seconds: 8);
 
   int _currentIndex = 0;
@@ -44,10 +46,14 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
   Timer? _pollTimer;
   Timer? _bannerTimer;
   Timer? _clearBannerTimer; // H-7: simpan agar bisa dibatalkan
+  Duration _currentPollDelay = pollInterval;
+  bool _isForeground = true;
+  bool _stoppedByAuth = false;
   AlertModel? _banner;
   bool _bannerIsResolved = false;
   int _bannerExtra = 0;
   bool _bannerVisible = false;
+  bool _polling = false;
 
   @override
   void initState() {
@@ -65,7 +71,6 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
       );
     });
 
-    _startPolling();
     _pollAlerts();
   }
 
@@ -82,17 +87,21 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _startPolling();
-      _pollAlerts();
+      _isForeground = true;
+      if (!_stoppedByAuth) {
+        _pollAlerts();
+      }
     } else {
       // Latar belakang: tidak ada polling (DESIGN.md 6.9).
+      _isForeground = false;
       _stopPolling();
     }
   }
 
-  void _startPolling() {
+  void _scheduleNextPoll([Duration? delay]) {
     _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(pollInterval, (_) => _pollAlerts());
+    if (!mounted || !_isForeground || _stoppedByAuth) return;
+    _pollTimer = Timer(delay ?? _currentPollDelay, _pollAlerts);
   }
 
   void _stopPolling() {
@@ -100,7 +109,23 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
     _pollTimer = null;
   }
 
+  Duration _nextBackoffDelay(Duration? retryAfter) {
+    if (retryAfter != null && retryAfter > Duration.zero) {
+      final clamped =
+          retryAfter > maxBackoffInterval ? maxBackoffInterval : retryAfter;
+      return clamped;
+    }
+    final doubledSeconds = _currentPollDelay.inSeconds * 2;
+    final capped = doubledSeconds > maxBackoffInterval.inSeconds
+        ? maxBackoffInterval.inSeconds
+        : doubledSeconds;
+    return Duration(seconds: capped);
+  }
+
   Future<void> _pollAlerts() async {
+    if (_polling || _stoppedByAuth || !_isForeground || !mounted) return;
+    _pollTimer?.cancel();
+    _polling = true;
     try {
       final activeResult = await ref
           .read(alertRepositoryProvider)
@@ -112,6 +137,9 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
           .listAlerts(activeOnly: false, perPage: 20);
       if (!mounted) return;
 
+      // Reset ke 30 detik saat polling berhasil.
+      _currentPollDelay = pollInterval;
+
       // Lencana tab ikut diperbarui dari sumber yang sama.
       ref.invalidate(unreadAlertCountProvider);
 
@@ -119,8 +147,22 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
             activeAlerts: activeResult.data,
             resolvedAlerts: resolvedResult.data,
           );
+      _scheduleNextPoll(pollInterval);
+    } on UnauthorizedException {
+      if (!mounted) return;
+      _stoppedByAuth = true;
+      _stopPolling();
+      ref.read(authProvider.notifier).handleUnauthorized();
+    } on TooManyRequestsException catch (e) {
+      if (!mounted) return;
+      final nextDelay = _nextBackoffDelay(e.retryAfter);
+      _currentPollDelay = nextDelay;
+      _scheduleNextPoll(nextDelay);
     } catch (_) {
-      // Gagal sesaat tidak boleh mengganggu; polling berikutnya mencoba lagi.
+      // Gagal sesaat tidak boleh mengganggu; coba lagi sesuai interval aktif.
+      _scheduleNextPoll();
+    } finally {
+      _polling = false;
     }
   }
 

@@ -13,12 +13,16 @@ class AppStrings {
   static const String close = 'Tutup';
   static const String loading = 'Memuat...';
   static const String noData = 'Belum ada data';
-  static const String unknownError = 'Terjadi kesalahan tidak terduga.';
-  static const String sessionExpired = 'Sesi habis. Silakan masuk kembali.';
-  static const String accessDenied = 'Akses ditolak.';
-  static const String rateLimit = 'Terlalu banyak permintaan. Coba beberapa saat lagi.';
-  static const String networkError = 'Gagal terhubung ke server. Periksa koneksi internet.';
-  static const String timeoutError = 'Waktu permintaan habis. Silakan coba lagi.';
+  static const String unknownError = 'Terjadi kesalahan yang tidak diketahui.';
+  static const String sessionExpired = 'Sesi berakhir, silakan masuk lagi';
+  static const String invalidCredentials = 'Email atau kata sandi salah.';
+  static const String accessDenied = 'Anda tidak punya akses';
+  static const String notFoundError = 'Data tidak ditemukan';
+  static const String validationError = 'Data yang dikirim tidak valid.';
+  static const String rateLimit = 'Terlalu banyak percobaan, coba lagi sebentar';
+  static const String serverError = 'Server bermasalah, coba lagi';
+  static const String networkError = 'Tidak dapat terhubung ke server';
+  static const String timeoutError = 'Tidak dapat terhubung ke server';
 
   // Navigasi Bawah
   static const String navHome = 'Beranda';

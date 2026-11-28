@@ -1,17 +1,30 @@
-# aiot_ras_mobile
+# AIoT RAS Mobile (Flutter)
 
-A new Flutter project.
+Aplikasi mobile/web untuk **Petugas Kolam** dalam memantau kualitas air kolam terpal ikan nila (*view-only*: daftar kolam, detail parameter, grafik riwayat, peringatan, dan pengaturan notifikasi dalam aplikasi).
 
-## Getting Started
+## Konfigurasi Basis URL (`API_BASE_URL`)
 
-This project is a starting point for a Flutter application.
+Gunakan `--dart-define=API_BASE_URL=<host>` menunjuk ke **host backend tanpa `/api`** (nilai default: `http://127.0.0.1:8000`). Klien HTTP menambahkan prefiks `/api/v1` secara otomatis.
 
-A few resources to get you started if this is your first Flutter project:
+> Nilai lama yang masih berakhiran `/api` tetap dinormalisasi oleh aplikasi agar tidak merusak build yang sudah ada.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Menjalankan di Chrome
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+cd aiot_ras_mobile
+flutter pub get
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000
+```
+
+Atau jalankan dalam mode data simulasi (tanpa server backend):
+
+```powershell
+flutter run -d chrome --dart-define=USE_MOCK=true
+```
+
+## Pengujian dan Analisis
+
+```powershell
+flutter analyze --no-pub
+flutter test --no-pub
+```

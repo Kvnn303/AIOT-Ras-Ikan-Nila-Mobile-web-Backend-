@@ -13,10 +13,15 @@ import '../../core/network/api_client.dart';
 import '../../features/alerts/data/alert_repository.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/data/user_model.dart';
+import '../../features/auth/screens/login_screen.dart';
 import '../../features/pond/data/pond_repository.dart';
 import '../../features/readings/data/reading_repository.dart';
 
 // ── Core providers ────────────────────────────────────────────────────────────
+
+final rootNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
+  (_) => GlobalKey<NavigatorState>(),
+);
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((_) {
   if (kIsWeb) {
@@ -29,7 +34,10 @@ final secureStorageProvider = Provider<FlutterSecureStorage>((_) {
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   final storage = ref.watch(secureStorageProvider);
-  return ApiClient(storage: storage);
+  return ApiClient(
+    storage: storage,
+    onUnauthorized: () => ref.read(authProvider.notifier).handleUnauthorized(),
+  );
 });
 
 // ── Repository providers ──────────────────────────────────────────────────────
@@ -64,11 +72,19 @@ enum SessionStatus {
 }
 
 class AuthState {
-  const AuthState({this.user, this.token, this.isLoading = false, this.error});
+  const AuthState({
+    this.user,
+    this.token,
+    this.isLoading = false,
+    this.error,
+    this.fieldErrors,
+  });
+
   final UserModel? user;
   final String? token;
   final bool isLoading;
   final String? error;
+  final Map<String, List<String>>? fieldErrors;
 
   bool get isAuthenticated => token != null && token!.isNotEmpty;
 
@@ -77,19 +93,26 @@ class AuthState {
     String? token,
     bool? isLoading,
     String? error,
+    Map<String, List<String>>? fieldErrors,
     bool clearUser = false,
     bool clearToken = false,
     bool clearError = false,
+    bool clearFieldErrors = false,
   }) =>
       AuthState(
         user: clearUser ? null : (user ?? this.user),
         token: clearToken ? null : (token ?? this.token),
         isLoading: isLoading ?? this.isLoading,
         error: clearError ? null : (error ?? this.error),
+        fieldErrors:
+            clearFieldErrors ? null : (fieldErrors ?? this.fieldErrors),
       );
 }
 
 class AuthNotifier extends Notifier<AuthState> {
+  bool _isCheckingSession = false;
+  bool _unauthorizedNavigated = false;
+
   @override
   AuthState build() => const AuthState();
 
@@ -114,16 +137,17 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Memeriksa keabsahan sesi ke backend saat layar pembuka (splash).
   /// Sesuai DESIGN.md 6.11: batas waktu maksimal 8 detik.
   Future<SessionStatus> checkSession() async {
-    final client = ref.read(apiClientProvider);
-    final token = await client.readToken();
-    if (token == null || token.isEmpty) {
-      state = const AuthState();
-      return SessionStatus.unauthenticated;
-    }
-
+    _isCheckingSession = true;
     try {
+      final client = ref.read(apiClientProvider);
+      final token = await client.readToken();
+      if (token == null || token.isEmpty) {
+        state = const AuthState();
+        return SessionStatus.unauthenticated;
+      }
+
       final repo = ref.read(authRepositoryProvider);
-      // Validasi token ke endpoint /me; me() kini membiarkan exception naik.
+      // Validasi token ke endpoint /api/v1/me.
       final user = await repo.me();
       if (user != null) {
         final storage = ref.read(secureStorageProvider);
@@ -131,34 +155,36 @@ class AuthNotifier extends Notifier<AuthState> {
           key: AppConstants.userKey,
           value: jsonEncode(user.toJson()),
         );
+        _unauthorizedNavigated = false;
         state = AuthState(token: token, user: user);
         return SessionStatus.authenticated;
       }
-      // me() mengembalikan null hanya pada mock — anggap tidak terautentikasi.
       state = const AuthState();
       return SessionStatus.unauthenticated;
     } on UnauthorizedException {
-      // 401: token tidak valid / kedaluwarsa
       await logout();
-      state = AuthState(error: AppStrings.sessionExpiredSplash);
+      state = const AuthState(error: AppStrings.sessionExpiredSplash);
       return SessionStatus.expired;
     } on NetworkException {
-      // Tidak dapat terhubung ke server
       state = state.copyWith(error: AppStrings.serverUnreachableSplash);
       return SessionStatus.serverUnreachable;
     } on TimeoutException {
-      // Waktu permintaan habis
       state = state.copyWith(error: AppStrings.serverUnreachableSplash);
       return SessionStatus.serverUnreachable;
     } catch (_) {
-      // Galat tak terduga lain — anggap server tidak terjangkau
       state = state.copyWith(error: AppStrings.serverUnreachableSplash);
       return SessionStatus.serverUnreachable;
+    } finally {
+      _isCheckingSession = false;
     }
   }
 
   Future<bool> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearFieldErrors: true,
+    );
     try {
       final repo = ref.read(authRepositoryProvider);
       final result = await repo.login(email, password);
@@ -167,12 +193,51 @@ class AuthNotifier extends Notifier<AuthState> {
         key: AppConstants.userKey,
         value: jsonEncode(result.user.toJson()),
       );
+      _unauthorizedNavigated = false;
       state = AuthState(token: result.token, user: result.user);
       return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } on ValidationException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.message,
+        fieldErrors: e.errors,
+      );
+      return false;
+    } on AppException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.message,
+        clearFieldErrors: true,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        error: AppStrings.unknownError,
+        clearFieldErrors: true,
+      );
       return false;
     }
+  }
+
+  /// Menangani 401 pada sesi aktif satu kali saja (mencegah loop redirect).
+  void handleUnauthorized() {
+    if (_unauthorizedNavigated) return;
+    if (_isCheckingSession && !state.isAuthenticated) return;
+
+    final nav = ref.read(rootNavigatorKeyProvider).currentState;
+    if (nav == null) return;
+
+    _unauthorizedNavigated = true;
+    state = const AuthState(error: AppStrings.sessionExpired);
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => const LoginScreen(
+          initialMessage: AppStrings.sessionExpired,
+        ),
+      ),
+      (_) => false,
+    );
   }
 
   Future<void> logout() async {
