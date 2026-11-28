@@ -297,4 +297,22 @@ class ApiClient {
       throw _mapError(e, isLoginRequest: false);
     }
   }
+
+  Future<dynamic> delete(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    bool requiresAuth = true,
+  }) async {
+    final normalized = _normalizePath(path);
+    try {
+      final response = await _dio.delete<dynamic>(
+        normalized,
+        queryParameters: queryParameters,
+        options: Options(extra: {_extraRequiresAuth: requiresAuth}),
+      );
+      return response.data;
+    } catch (e) {
+      throw _mapError(e, isLoginRequest: false);
+    }
+  }
 }

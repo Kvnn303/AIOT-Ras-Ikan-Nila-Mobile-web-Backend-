@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/account/screens/account_screen.dart';
+import '../../features/admin/screens/admin_menu_screen.dart';
 import '../../features/alerts/alert_providers.dart';
 import '../../features/alerts/data/alert_model.dart';
 import '../../features/alerts/notification_settings_provider.dart';
@@ -34,13 +35,6 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
   static const Duration warningBannerDuration = Duration(seconds: 8);
 
   int _currentIndex = 0;
-
-  final _screens = const [
-    HomeScreen(),
-    HistoryScreen(),
-    AlertsScreen(),
-    AccountScreen(),
-  ];
 
   StreamSubscription<InAppNotificationEvent>? _notificationSub;
   Timer? _pollTimer;
@@ -204,6 +198,15 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = ref.watch(authProvider).user?.role == 'admin';
+    final screens = <Widget>[
+      const HomeScreen(),
+      const HistoryScreen(),
+      const AlertsScreen(),
+      const AccountScreen(),
+      if (isAdmin) const AdminMenuScreen(),
+    ];
+    final selectedIndex = _currentIndex < screens.length ? _currentIndex : 0;
     final unreadAlertsAsync = ref.watch(unreadAlertCountProvider);
     final unreadCount = unreadAlertsAsync.value ?? 0;
     final badgeLabel = unreadCount > 99 ? '99+' : '$unreadCount';
@@ -213,7 +216,7 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
     return Scaffold(
       body: Stack(
         children: [
-          IndexedStack(index: _currentIndex, children: _screens),
+          IndexedStack(index: selectedIndex, children: screens),
           Positioned(
             top: 0,
             left: 0,
@@ -252,7 +255,7 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
+        selectedIndex: selectedIndex,
         onDestinationSelected: (idx) {
           setState(() {
             _currentIndex = idx;
@@ -287,6 +290,12 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
             selectedIcon: Icon(Icons.person),
             label: AppStrings.navAccount,
           ),
+          if (isAdmin)
+            const NavigationDestination(
+              icon: Icon(Icons.admin_panel_settings_outlined),
+              selectedIcon: Icon(Icons.admin_panel_settings),
+              label: 'Kelola',
+            ),
         ],
       ),
     );
