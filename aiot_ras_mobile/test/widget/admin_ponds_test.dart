@@ -5,6 +5,8 @@ import 'package:aiot_ras_mobile/core/mock/mock_repositories.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/core/screens/main_nav_screen.dart';
 import 'package:aiot_ras_mobile/features/admin/data/admin_pond_repository.dart';
+import 'package:aiot_ras_mobile/features/admin/data/admin_user_model.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_user_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_pond_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/screens/admin_menu_screen.dart';
 import 'package:aiot_ras_mobile/features/admin/screens/admin_ponds_screen.dart';
@@ -340,10 +342,13 @@ void main() {
     expect(find.text('Anda tidak punya akses'), findsOneWidget);
   });
 
-  testWidgets('menu admin mengaktifkan Kolam dan Perangkat', (tester) async {
+  testWidgets('menu admin mengaktifkan semua kategori Kelola', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authProvider.overrideWith(() => _RoleAuthNotifier('admin'))],
+        overrides: [
+          authProvider.overrideWith(() => _RoleAuthNotifier('admin')),
+          adminUserListProvider.overrideWith((ref) async => <AdminUser>[]),
+        ],
         child: MaterialApp(theme: AppTheme.light(), home: const AdminMenuScreen()),
       ),
     );
@@ -352,7 +357,16 @@ void main() {
     expect(find.text('Perangkat'), findsOneWidget);
     expect(find.text('Ambang Batas'), findsOneWidget);
     expect(find.text('Pengguna'), findsOneWidget);
-    expect(find.text('Segera'), findsOneWidget);
+    final userMenu = find.byKey(const Key('admin-menu-users'));
+    expect(userMenu, findsOneWidget);
+    expect(
+      find.descendant(of: userMenu, matching: find.byType(InkWell)),
+      findsOneWidget,
+    );
+    expect(find.text('Segera'), findsNothing);
+    await tester.tap(userMenu);
+    await tester.pumpAndSettle();
+    expect(find.text('Kelola Pengguna'), findsOneWidget);
   });
 
   testWidgets('daftar mendukung pencarian dan filter aktif/nonaktif', (tester) async {

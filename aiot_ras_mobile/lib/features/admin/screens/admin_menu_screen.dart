@@ -6,6 +6,7 @@ import 'admin_access_denied_screen.dart';
 import 'admin_devices_screen.dart';
 import 'admin_ponds_screen.dart';
 import 'admin_thresholds_screen.dart';
+import 'admin_users_screen.dart';
 
 class AdminMenuScreen extends ConsumerWidget {
   const AdminMenuScreen({super.key});
@@ -51,10 +52,15 @@ class AdminMenuScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const _AdminMenuCard(
+          _AdminMenuCard(
+            key: const Key('admin-menu-users'),
             icon: Icons.people_outline,
             title: 'Pengguna',
-            disabled: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AdminUsersScreen(),
+              ),
+            ),
           ),
         ],
       ),
@@ -67,14 +73,12 @@ class _AdminMenuCard extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    this.disabled = false,
-    this.onTap,
+    required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final bool disabled;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -83,36 +87,23 @@ class _AdminMenuCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Icon(icon, size: 24, color: disabled ? colors.onSurfaceVariant : colors.primary),
+          Icon(icon, size: 24, color: colors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Text(title, style: Theme.of(context).textTheme.titleMedium),
           ),
-          if (disabled)
-            Chip(
-              label: const Text('Segera'),
-              avatar: const Icon(Icons.schedule, size: 16),
-            )
-          else
-            Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
         ],
       ),
     );
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: disabled
-          ? Semantics(
-              button: true,
-              enabled: false,
-              label: '$title, segera',
-              child: ExcludeSemantics(child: content),
-            )
-          : InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(16),
-              child: content,
-            ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: content,
+      ),
     );
   }
 }
