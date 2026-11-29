@@ -53,7 +53,7 @@ class GoogleAuthService
         $user = User::query()->where('google_id', $sub)->first()
             ?? User::query()->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->first();
 
-        if (! $user || ! $user->is_active) {
+        if (! $user || ! $user->is_active || ($user->google_id !== null && ! hash_equals((string) $user->google_id, $sub))) {
             $this->record($user?->id, $email, $method, 'denied', $ip, $userAgent);
             throw new GoogleAuthRejected;
         }

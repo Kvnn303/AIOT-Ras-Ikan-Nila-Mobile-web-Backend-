@@ -53,6 +53,27 @@ class GoogleLoginTest extends TestCase
             ->assertJson(['message' => 'Akun Google ini tidak diizinkan masuk.', 'code' => 'unauthenticated']);
     }
 
+    public function test_email_match_with_a_different_linked_google_id_is_rejected_and_recorded(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'member@example.test',
+            'google_id' => 'previous-google-subject',
+        ]);
+        $this->verifier->claims = $this->claims();
+
+        $this->postJson('/api/v1/auth/google', ['id_token' => 'fake-id-token'])
+            ->assertUnauthorized()
+            ->assertJson(['message' => 'Akun Google ini tidak diizinkan masuk.', 'code' => 'unauthenticated']);
+
+        $this->assertSame('previous-google-subject', $user->fresh()->google_id);
+        $this->assertDatabaseHas('auth_events', [
+            'user_id' => $user->id,
+            'email_hash' => hash('sha256', 'member@example.test'),
+            'method' => 'api_google',
+            'outcome' => 'denied',
+        ]);
+    }
+
     public static function invalidClaims(): array
     {
         return [

@@ -8,6 +8,7 @@ use App\Services\GoogleAuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
@@ -34,7 +35,8 @@ class GoogleAuthController extends Controller
             return redirect()->route('login')->withErrors([
                 'email' => 'Akun Google ini tidak diizinkan masuk.',
             ]);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('google_oauth_failed', ['exception' => $exception::class]);
             $this->googleAuthService->recordRejectedAttempt('web_google', $request->ip(), $request->userAgent());
 
             return redirect()->route('login')->withErrors([

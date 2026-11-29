@@ -4,6 +4,7 @@ namespace Tests\Feature\Web;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
@@ -67,6 +68,49 @@ class GoogleLoginTest extends TestCase
             'email' => 'Akun Google ini tidak diizinkan masuk.',
         ]);
         $this->assertGuest();
+    }
+
+    public function test_google_callback_rejects_email_match_with_a_different_linked_google_id(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'member@example.test',
+            'google_id' => 'previous-google-subject',
+        ]);
+        $socialUser = Mockery::mock(SocialiteUser::class);
+        $socialUser->shouldReceive('getId')->andReturn('google-subject-web');
+        $socialUser->shouldReceive('getEmail')->andReturn('member@example.test');
+        $socialUser->shouldReceive('getRaw')->andReturn(['sub' => 'google-subject-web', 'email_verified' => true]);
+        $provider = Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->once()->andReturn($socialUser);
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+
+        $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors([
+            'email' => 'Akun Google ini tidak diizinkan masuk.',
+        ]);
+        $this->assertGuest();
+        $this->assertSame('previous-google-subject', $user->fresh()->google_id);
+        $this->assertDatabaseHas('auth_events', [
+            'user_id' => $user->id,
+            'method' => 'web_google',
+            'outcome' => 'denied',
+        ]);
+    }
+
+    public function test_google_callback_logs_only_exception_class_and_never_token_or_code(): void
+    {
+        $error = new \RuntimeException('private-oauth-code private-id-token');
+        $provider = Mockery::mock(Provider::class);
+        $provider->shouldReceive('user')->once()->andThrow($error);
+        Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+        Log::shouldReceive('warning')->once()->with('google_oauth_failed', [
+            'exception' => \RuntimeException::class,
+        ]);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'Akun Google ini tidak diizinkan masuk.'])
+            ->assertDontSee('private-oauth-code')
+            ->assertDontSee('private-id-token');
     }
 
     public function test_password_login_can_be_disabled_for_web(): void
