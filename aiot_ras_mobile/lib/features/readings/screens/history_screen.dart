@@ -43,7 +43,9 @@ enum TimeRange {
 }
 
 class HistoryScreen extends ConsumerStatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({super.key, this.nowProvider});
+
+  final DateTime Function()? nowProvider;
 
   @override
   ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
@@ -85,7 +87,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   void _recomputeWindow() {
-    final now = DateTime.now().toUtc();
+    final now = (widget.nowProvider?.call() ?? DateTime.now()).toUtc();
     final from = now.subtract(_selectedRange.span);
     // Bulatkan ke menit agar kunci provider tidak berubah tiap detik.
     final rounded = DateTime.utc(
@@ -744,6 +746,7 @@ class _ChartCard extends StatelessWidget {
     final viewMin = minX ?? firstX;
     final viewMax = maxX ?? lastX;
     final span = math.max(1.0, viewMax - viewMin);
+    final axisTicks = axisLabelTicks(viewMin, viewMax);
 
     final normalMin = threshold?.normalMin;
     final normalMax = threshold?.normalMax;
@@ -910,14 +913,9 @@ class _ChartCard extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 28,
-              interval: span / 4,
+              interval: span / 6,
               getTitlesWidget: (value, _) {
-                if (value < viewMin - 1 || value > viewMax + 1) {
-                  return const SizedBox.shrink();
-                }
-                // fl_chart menggeser label batas ke dalam; sembunyikan tick
-                // berikutnya yang terlalu dekat agar label tidak bertumpuk.
-                if (hideAxisLabel(value, viewMin, viewMax)) {
+                if (!axisTicks.contains(value)) {
                   return const SizedBox.shrink();
                 }
                 final label = switch (range) {

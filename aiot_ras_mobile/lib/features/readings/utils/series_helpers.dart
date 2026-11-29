@@ -186,3 +186,17 @@ bool hideAxisLabel(
   final distance = math.min((value - min).abs(), (max - value).abs());
   return distance < span * edgeFraction;
 }
+
+/// Memilih batas dan dua tick terdekat ke sepertiga rentang untuk sumbu X.
+/// Tick berada pada kelipatan interval absolut seperti fl_chart; jarak pusat
+/// label minimal seperempat rentang sehingga perubahan jam tidak menumpuk.
+List<double> axisLabelTicks(double min, double max) {
+  if (!min.isFinite || !max.isFinite || max <= min) return [min, max];
+
+  final span = max - min;
+  final interval = span / 6;
+  double nearestTick(double fraction) =>
+      ((min + span * fraction) / interval).round() * interval;
+
+  return [min, nearestTick(1 / 3), nearestTick(2 / 3), max];
+}

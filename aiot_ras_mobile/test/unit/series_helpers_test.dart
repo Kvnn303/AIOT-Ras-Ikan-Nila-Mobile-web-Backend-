@@ -170,10 +170,8 @@ void main() {
     void expectReadable(double spanMillis, DateTime from, String label) {
       final min = from.millisecondsSinceEpoch.toDouble();
       final max = min + spanMillis;
-      final ticks = axisTicks(min, max, spanMillis / 4);
-      final visible = ticks
-          .where((value) => !hideAxisLabel(value, min, max))
-          .toList();
+      final availableTicks = axisTicks(min, max, spanMillis / 6);
+      final visible = axisLabelTicks(min, max);
 
       expect(
         visible.length,
@@ -182,6 +180,11 @@ void main() {
       );
       expect(visible.first, min, reason: 'label batas awal tetap tampil');
       expect(visible.last, max, reason: 'label batas akhir tetap tampil');
+      expect(
+        visible.every(availableTicks.contains),
+        isTrue,
+        reason: '$label: label terpilih harus berada pada tick fl_chart',
+      );
 
       final positions = [
         for (final value in visible) (value - min) / spanMillis * plotWidth,
@@ -189,7 +192,7 @@ void main() {
       for (var i = 1; i < positions.length; i++) {
         expect(
           positions[i] - positions[i - 1],
-          greaterThanOrEqualTo(56),
+          greaterThanOrEqualTo(70),
           reason: '$label: jarak label ${i - 1}→$i terlalu dekat',
         );
       }
@@ -201,6 +204,19 @@ void main() {
         DateTime.utc(2026, 11, 21, 5, 30),
         '24 jam',
       );
+    });
+
+    test('posisi tick stabil pada jam yang labelnya berbeda lebar', () {
+      for (final from in [
+        DateTime.utc(2026, 11, 25, 2, 7),
+        DateTime.utc(2026, 11, 25, 16, 59),
+      ]) {
+        expectReadable(
+          const Duration(hours: 20).inMilliseconds.toDouble(),
+          from,
+          from.toIso8601String(),
+        );
+      }
     });
 
     test('7 hari: label tidak bertumpuk di tepi dan berjarak cukup', () {

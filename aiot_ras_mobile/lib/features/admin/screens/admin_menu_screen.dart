@@ -5,6 +5,7 @@ import '../../../core/providers/app_providers.dart';
 import 'admin_access_denied_screen.dart';
 import 'admin_devices_screen.dart';
 import 'admin_ponds_screen.dart';
+import 'admin_thresholds_screen.dart';
 
 class AdminMenuScreen extends ConsumerWidget {
   const AdminMenuScreen({super.key});
@@ -40,10 +41,15 @@ class AdminMenuScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const _AdminMenuCard(
+          _AdminMenuCard(
+            key: const Key('admin-menu-thresholds'),
             icon: Icons.tune_outlined,
             title: 'Ambang Batas',
-            disabled: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AdminThresholdsScreen(),
+              ),
+            ),
           ),
           const _AdminMenuCard(
             icon: Icons.people_outline,

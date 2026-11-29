@@ -8,8 +8,8 @@ final adminDeviceRepositoryProvider = Provider<AdminDeviceRepository>((ref) {
   return AdminDeviceRepositoryImpl(ref.watch(apiClientProvider));
 });
 
-final adminDeviceListProvider = FutureProvider.autoDispose<List<AdminDevice>>((
-  ref,
-) {
-  return ref.watch(adminDeviceRepositoryProvider).listDevices();
-});
+final adminDeviceListProvider =
+    FutureProvider.autoDispose<List<AdminDevice>>(
+      (ref) => ref.watch(adminDeviceRepositoryProvider).listDevices(),
+      retry: (retryCount, error) => null,
+    );

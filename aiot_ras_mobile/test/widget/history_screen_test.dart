@@ -79,6 +79,11 @@ class _FakeReadingRepository implements ReadingRepository {
 
 SeriesPoint _point(int minutesAgo, double avg, String status) {
   final at = DateTime.now().toUtc().subtract(Duration(minutes: minutesAgo));
+  return _pointAt(at, 0, avg, status);
+}
+
+SeriesPoint _pointAt(DateTime now, int minutesAgo, double avg, String status) {
+  final at = now.toUtc().subtract(Duration(minutes: minutesAgo));
   return SeriesPoint(
     bucketStart: at.toIso8601String(),
     avg: avg,
@@ -98,6 +103,7 @@ void main() {
     WidgetTester tester,
     List<SeriesPoint> points, {
     List<ThresholdModel>? thresholds,
+    DateTime Function()? nowProvider,
   }) async {
     tester.view.physicalSize = const Size(360, 2600);
     tester.view.devicePixelRatio = 1;
@@ -115,7 +121,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
-          home: const HistoryScreen(),
+          home: HistoryScreen(nowProvider: nowProvider),
         ),
       ),
     );
@@ -340,35 +346,44 @@ void main() {
     testWidgets('label sumbu X berjumlah 4–6 dan tidak bertumpuk', (
       tester,
     ) async {
-      await pumpHistory(tester, [
-        for (var i = 20; i >= 0; i--)
-          _point(i * 60, 7.0 + (i % 3) * 0.1, 'normal'),
-      ]);
-
-      final axisLabels = find.descendant(
-        of: find.byType(LineChart),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Text &&
-              RegExp(r'^\d{2}:\d{2}$').hasMatch(widget.data ?? ''),
-        ),
-      );
-      final labels = axisLabels.evaluate().toList();
-      expect(labels.length, inInclusiveRange(4, 6));
-
-      final rects = [
-        for (final element in labels)
-          tester.getRect(find.byWidget(element.widget)),
-      ]..sort((a, b) => a.left.compareTo(b.left));
-      for (var i = 1; i < rects.length; i++) {
-        expect(
-          rects[i].left,
-          greaterThanOrEqualTo(rects[i - 1].right),
-          reason: 'label ${i - 1} dan $i bertumpuk',
+      final times = [
+        DateTime.utc(2026, 11, 25, 2, 7), // 09.07 WIB
+        DateTime.utc(2026, 11, 25, 16, 59), // 23.59 WIB
+      ];
+      for (final now in times) {
+        await pumpHistory(
+          tester,
+          [
+            for (var i = 20; i >= 0; i--)
+              _pointAt(now, i * 60, 7.0 + (i % 3) * 0.1, 'normal'),
+          ],
+          nowProvider: () => now,
         );
-      }
 
-      await tester.pumpWidget(const SizedBox.shrink());
+        final axisLabels = find.descendant(
+          of: find.byType(LineChart),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Text &&
+                RegExp(r'^\d{2}:\d{2}$').hasMatch(widget.data ?? ''),
+          ),
+        );
+        final labels = axisLabels.evaluate().toList();
+        expect(labels.length, inInclusiveRange(4, 6));
+
+        final rects = [
+          for (final element in labels)
+            tester.getRect(find.byWidget(element.widget)),
+        ]..sort((a, b) => a.left.compareTo(b.left));
+        for (var i = 1; i < rects.length; i++) {
+          expect(
+            rects[i].left,
+            greaterThanOrEqualTo(rects[i - 1].right),
+            reason: 'pada $now, label ${i - 1} dan $i bertumpuk',
+          );
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     testWidgets('jendela waktu tidak berubah saat widget dibangun ulang', (

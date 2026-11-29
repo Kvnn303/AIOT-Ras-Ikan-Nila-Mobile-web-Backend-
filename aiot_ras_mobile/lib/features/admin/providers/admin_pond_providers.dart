@@ -8,6 +8,7 @@ final adminPondRepositoryProvider = Provider<AdminPondRepository>((ref) {
   return AdminPondRepositoryImpl(ref.watch(apiClientProvider));
 });
 
-final adminPondListProvider = FutureProvider.autoDispose<List<PondModel>>((ref) {
-  return ref.watch(adminPondRepositoryProvider).listPonds();
-});
+final adminPondListProvider = FutureProvider.autoDispose<List<PondModel>>(
+  (ref) => ref.watch(adminPondRepositoryProvider).listPonds(),
+  retry: (retryCount, error) => null,
+);

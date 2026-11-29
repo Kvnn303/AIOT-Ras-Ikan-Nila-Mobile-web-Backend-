@@ -165,7 +165,6 @@ void main() {
         adminDeviceRepositoryProvider.overrideWithValue(repository),
         adminPondListProvider.overrideWith((ref) async => _ponds),
       ],
-      retry: (retryCount, error) => null,
     );
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());

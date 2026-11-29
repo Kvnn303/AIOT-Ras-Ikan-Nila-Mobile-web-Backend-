@@ -1,4 +1,3 @@
-import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/features/pond/data/pond_model.dart';
 import 'package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart';
 import 'package:aiot_ras_mobile/features/readings/data/reading_model.dart';

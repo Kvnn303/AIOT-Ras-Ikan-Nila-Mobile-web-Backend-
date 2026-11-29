@@ -352,7 +352,7 @@ void main() {
     expect(find.text('Perangkat'), findsOneWidget);
     expect(find.text('Ambang Batas'), findsOneWidget);
     expect(find.text('Pengguna'), findsOneWidget);
-    expect(find.text('Segera'), findsNWidgets(2));
+    expect(find.text('Segera'), findsOneWidget);
   });
 
   testWidgets('daftar mendukung pencarian dan filter aktif/nonaktif', (tester) async {
