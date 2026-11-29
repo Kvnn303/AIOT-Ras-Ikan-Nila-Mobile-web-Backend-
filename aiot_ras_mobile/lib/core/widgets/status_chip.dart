@@ -45,14 +45,17 @@ class StatusChip extends StatelessWidget {
           children: [
             Icon(icon, size: iconSize, color: color),
             SizedBox(width: large ? 6 : 4),
-            Text(
-              text,
-              style: (large
-                      ? Theme.of(context).textTheme.titleSmall
-                      : Theme.of(context).textTheme.labelMedium)
-                  ?.copyWith(color: color),
-              maxLines: 1,
-              softWrap: false,
+            Flexible(
+              child: Text(
+                text,
+                style: (large
+                        ? Theme.of(context).textTheme.titleSmall
+                        : Theme.of(context).textTheme.labelMedium)
+                    ?.copyWith(color: color),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

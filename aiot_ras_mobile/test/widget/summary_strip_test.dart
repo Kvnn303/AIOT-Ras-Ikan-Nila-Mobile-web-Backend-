@@ -51,6 +51,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       for (final level in SummaryStrip.levels) {
         expect(find.byKey(Key('summary-tile-$level')), findsOneWidget);
@@ -64,6 +65,30 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('summary-count-danger'))).data,
         '0',
       );
+    });
+
+    testWidgets('reduce motion menampilkan angka ringkasan tanpa animasi', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: SummaryStrip(
+                summary: StatusSummary.fromLevels(['normal', 'normal']),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.widget<Text>(find.byKey(const Key('summary-count-normal'))).data,
+        '2',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 }

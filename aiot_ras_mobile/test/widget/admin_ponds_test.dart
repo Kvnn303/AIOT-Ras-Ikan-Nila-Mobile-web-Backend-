@@ -257,6 +257,78 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('navigasi dan halaman utama responsif pada lebar 360–480 px', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final width in [360.0, 375.0, 390.0, 412.0, 480.0]) {
+      for (final role in ['petugas', 'admin']) {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        final notifications = _NoOpNotificationService();
+        addTearDown(notifications.dispose);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authProvider.overrideWith(() => _RoleAuthNotifier(role)),
+              pondRepositoryProvider.overrideWithValue(MockPondRepository()),
+              readingRepositoryProvider.overrideWithValue(
+                MockReadingRepository(),
+              ),
+              alertRepositoryProvider.overrideWithValue(
+                _EmptyAlertRepository(),
+              ),
+              pondListProvider.overrideWith((ref) async => <PondModel>[]),
+              thresholdsProvider.overrideWith((ref) async => <ThresholdModel>[]),
+              unreadAlertCountProvider.overrideWith((ref) async => 0),
+              notificationServiceProvider.overrideWithValue(notifications),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: width == 480 ? ThemeMode.dark : ThemeMode.light,
+              home: const MainNavScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final navigation = tester.widget<NavigationBar>(
+          find.byType(NavigationBar),
+        );
+        expect(navigation.destinations.length, role == 'admin' ? 5 : 4);
+        expect(tester.getSize(find.byType(NavigationBar)).height, 64);
+
+        final labels = [
+          'Beranda',
+          'Riwayat',
+          'Peringatan',
+          'Akun',
+          if (role == 'admin') 'Kelola',
+        ];
+        for (final label in labels) {
+          final destinationLabel = find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(label),
+          );
+          expect(destinationLabel, findsOneWidget);
+          await tester.tap(destinationLabel);
+          await tester.pumpAndSettle();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '$role, $width px, $label',
+          );
+        }
+
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    }
+  });
+
   testWidgets('petugas yang membuka layar Kelola ditolak', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -268,7 +340,7 @@ void main() {
     expect(find.text('Anda tidak punya akses'), findsOneWidget);
   });
 
-  testWidgets('menu admin mengaktifkan Kolam dan menandai menu lain Segera', (tester) async {
+  testWidgets('menu admin mengaktifkan Kolam dan Perangkat', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authProvider.overrideWith(() => _RoleAuthNotifier('admin'))],
@@ -280,7 +352,7 @@ void main() {
     expect(find.text('Perangkat'), findsOneWidget);
     expect(find.text('Ambang Batas'), findsOneWidget);
     expect(find.text('Pengguna'), findsOneWidget);
-    expect(find.text('Segera'), findsNWidgets(3));
+    expect(find.text('Segera'), findsNWidgets(2));
   });
 
   testWidgets('daftar mendukung pencarian dan filter aktif/nonaktif', (tester) async {

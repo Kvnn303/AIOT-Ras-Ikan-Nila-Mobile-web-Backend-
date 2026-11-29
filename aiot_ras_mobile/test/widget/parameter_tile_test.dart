@@ -115,5 +115,40 @@ void main() {
       expect(semantics.label, contains('belum ada data'));
       handle.dispose();
     });
+
+    testWidgets('perubahan nilai sensor menampilkan nilai lama/baru tanpa interpolasi', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          ParameterTile(
+            meta: ph,
+            latest: PondParameterLatest(value: 6.5, unit: 'pH', status: 'normal'),
+            offline: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(
+        wrap(
+          ParameterTile(
+            meta: ph,
+            latest: PondParameterLatest(value: 8.0, unit: 'pH', status: 'normal'),
+            offline: false,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final renderedValues = tester
+          .widgetList<Text>(find.byKey(const Key('parameter-tile-value-ph')))
+          .map((text) => text.data)
+          .toSet();
+      expect(renderedValues, everyElement(anyOf('6,5', '8')));
+
+      await tester.pumpAndSettle();
+      expect(find.text('8'), findsOneWidget);
+    });
   });
 }

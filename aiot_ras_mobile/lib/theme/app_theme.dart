@@ -408,7 +408,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         indicatorColor: t.primaryTint,
         elevation: 0,
-        height: 68,
+        height: 64,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);

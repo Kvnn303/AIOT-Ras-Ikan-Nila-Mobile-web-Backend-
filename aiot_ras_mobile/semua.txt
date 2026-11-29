@@ -1,0 +1,943 @@
+﻿Resolving dependencies...
+Downloading packages...
+  code_assets 1.2.1 (2.2.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  cupertino_ui 1.1.6 (1.1.7 available)
+  fl_chart 1.3.1 (1.3.2 available)
+  hooks 2.0.2 (2.2.0 available)
+  jni 1.1.2 (1.2.1 available)
+  jni_flutter 1.0.4+1 (1.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.0 (1.11.1 available)
+  meta 1.18.3 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  record_use 0.6.0 (1.1.1 available)
+  test_api 0.7.12 (0.7.15 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+14 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart
+00:00 +0: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (setUpAll)
+00:00 +0 ~1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (setUpAll)
+00:00 +0 ~2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (setUpAll)
+00:00 +0 ~3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (setUpAll)
+00:00 +0 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (setUpAll)
+00:00 +0 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:01 +1 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:01 +2 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:01 +3 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:01 +4 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +5 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +6 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +7 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +8 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +9 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +10 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +11 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +12 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +13 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +14 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +15 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +16 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +17 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +18 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +19 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +20 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +21 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +22 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +23 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +24 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +25 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +26 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +27 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +28 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +29 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +30 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +31 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +32 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +33 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +34 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +35 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:03 +36 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:04 +37 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:04 +38 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:04 +39 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+00:04 +40 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_light
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:04 +41 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: SplashScreen splash_dark
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:04 +42 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +43 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +44 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +45 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +46 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +47 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+00:05 +48 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_light
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:05 +49 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: NotificationSettingsScreen notification_settings_dark
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:06 +50 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/unit/notification_service_test.dart: (setUpAll)
+00:06 +50 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +51 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +52 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +53 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +54 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +55 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +56 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +57 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +58 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +59 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +60 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +61 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +62 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +63 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +64 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +65 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +66 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +67 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +68 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +69 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +70 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +71 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+00:06 +72 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_light
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:06 +73 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: Golden: AlertsScreen alerts_center_dark
+Error: google_fonts was unable to load font Inter-Regular because the following exception occurred:
+Exception: GoogleFonts.config.allowRuntimeFetching is false but font Inter-Regular was not found in the application assets. Ensure Inter-Regular.ttf exists in a folder that is included in your pubspec's assets.
+
+There is likely something wrong with your test. Please see https://github.com/flutter/packages/blob/main/packages/google_fonts/example/test for examples of how to test with google_fonts.
+If troubleshooting doesn't solve the problem, please file an issue at https://github.com/flutter/flutter/issues/new/choose.
+
+00:07 +74 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/goldens/golden_screens_test.dart: (tearDownAll)
+00:08 +74 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: (setUpAll)
+00:08 +74 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: daftar menampilkan perangkat, kolam, status, dan waktu WIB
+00:11 +75 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: daftar menampilkan perangkat, kolam, status, dan waktu WIB
+00:11 +76 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: petugas tidak mendapat tab Kelola di navigasi bawah
+00:12 +77 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: petugas tidak mendapat tab Kelola di navigasi bawah
+00:12 +78 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: petugas tidak mendapat tab Kelola di navigasi bawah
+00:12 +79 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: petugas tidak mendapat tab Kelola di navigasi bawah
+00:12 +80 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/app_logo_test.dart: Widget Tests: AppLogo layar login memuat logo ukuran besar
+00:12 +81 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi
+00:13 +82 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi
+00:13 +83 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi
+00:13 +84 ~4: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi
+ΓòÉΓòÉΓòí EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK Γò₧ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'admin-device-error'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/admin_devices_test.dart:214:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/admin_devices_test.dart line 214
+The test description was:
+  galat memuat dapat dicoba lagi
+ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+00:13 +84 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: admin mendapat tab Kelola di navigasi bawah
+00:13 +84 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi [E]
+  Test failed. See exception logs above.
+  The test description was: galat memuat dapat dicoba lagi
+  
+00:14 +85 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: form memvalidasi kolom dan menampilkan galat 422 per kolom
+00:16 +86 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:16 +87 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:17 +88 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:17 +89 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:19 +89 ~4 -1: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: kunci create dan rotasi tampil sekali lalu hilang dari UI dan state
+ΓòÉΓòÉΓòí EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK Γò₧ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'device-rotate-1'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/admin_devices_test.dart:324:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/admin_devices_test.dart line 324
+The test description was:
+  kunci create dan rotasi tampil sekali lalu hilang dari UI dan state
+ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+00:19 +89 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:19 +89 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: kunci create dan rotasi tampil sekali lalu hilang dari UI dan state [E]
+  Test failed. See exception logs above.
+  The test description was: kunci create dan rotasi tampil sekali lalu hilang dari UI dan state
+  
+00:19 +90 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:20 +91 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:20 +92 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:21 +93 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:22 +94 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:23 +95 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:23 +96 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:24 +97 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:24 +98 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:25 +99 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:25 +100 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:26 +101 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:26 +102 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: navigasi dan halaman utama responsif pada lebar 360ΓÇô480 px
+00:26 +103 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:26 +104 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +105 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +106 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +107 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +108 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +109 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat saat email dan password dikosongkan
+00:27 +110 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: daftar mendukung pencarian dan filter aktif/nonaktif
+00:28 +111 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: daftar mendukung pencarian dan filter aktif/nonaktif
+00:28 +112 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: daftar mendukung pencarian dan filter aktif/nonaktif
+00:28 +113 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/home_screen_test.dart: Widget Tests: Beranda stagger selesai dan status kolam tetap mengikuti data
+00:29 +114 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login menampilkan galat kata sandi kurang dari 6 karakter
+00:29 +115 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: tarik untuk menyegarkan memuat ulang daftar kolam
+00:29 +116 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/home_screen_test.dart: Widget Tests: Beranda Reduce Motion menampilkan Beranda tanpa animasi masuk
+00:29 +117 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login login gagal 422 menampilkan errors per kolom
+00:29 +118 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: daftar kosong memberi petunjuk tambah kolam
+00:29 +119 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/home_screen_test.dart: Widget Tests: Beranda menutup layar saat entrance berjalan membersihkan ticker
+00:30 +120 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login login gagal 401 menampilkan pesan ramah "Email atau kata sandi salah."
+00:30 +121 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: galat memuat daftar menampilkan aksi coba lagi
+00:30 +122 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: galat memuat daftar menampilkan aksi coba lagi
+00:31 +123 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: galat memuat daftar menampilkan aksi coba lagi
+00:31 +124 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_ponds_test.dart: galat memuat daftar menampilkan aksi coba lagi
+00:32 +125 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login login sukses mengarahkan ke MainNavScreen
+00:32 +126 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/login_validation_test.dart: Widget Tests: Validasi Form Login login sukses mengarahkan ke MainNavScreen
+00:32 +127 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:33 +128 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:33 +129 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:33 +130 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:34 +131 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:34 +132 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:34 +133 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:34 +134 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:35 +135 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:36 +136 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:36 +137 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan tidak menampilkan spanduk untuk peringatan lama saat dibuka
+00:37 +138 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/notification_settings_screen_test.dart: NotificationSettingsScreen menampilkan sakelar dan tombol default
+00:38 +139 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/parameter_tile_test.dart: Widget Tests: Ubin parameter empat status Normal menampilkan nilai koma dan titik status
+00:38 +140 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/parameter_tile_test.dart: Widget Tests: Ubin parameter empat status Normal menampilkan nilai koma dan titik status
+00:38 +141 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:38 +142 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:38 +143 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:38 +144 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:38 +145 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:39 +146 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:39 +147 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:39 +148 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan Bahaya baru tampil dan bertahan sampai ditutup
+00:39 +149 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px
+00:40 +150 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px
+00:40 +151 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px
+00:41 +152 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px
+00:43 +153 ~4 -2: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px
+Pending timers:
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+Timer (duration: 0:00:00.200000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      MockReadingRepository.getSeries (package:aiot_ras_mobile/core/mock/mock_repositories.dart:197:11)
+#7      seriesProvider.<anonymous closure> (package:aiot_ras_mobile/features/readings/reading_providers.dart:51:47)
+#8      FunctionalFamily.call.<anonymous closure> (package:riverpod/src/core/family.dart:159:25)
+#9      FutureProvider.create (package:riverpod/src/providers/future_provider.dart:142:46)
+#10     $FutureProviderElement.create.<anonymous closure> (package:riverpod/src/providers/future_provider.dart:167:45)
+#11     ElementWithFuture.handleFuture.<anonymous closure> (package:riverpod/src/core/element.dart:259:30)
+#12     ElementWithFuture._handleAsync (package:riverpod/src/core/element.dart:329:35)
+#13     ElementWithFuture.handleFuture (package:riverpod/src/core/element.dart:253:12)
+#14     $FutureProviderElement.create (package:riverpod/src/providers/future_provider.dart:167:12)
+#15     ProviderElement.buildState (package:riverpod/src/core/element.dart:798:28)
+#16     ProviderElement.mount (package:riverpod/src/core/element.dart:634:7)
+#17     ProviderElement.flush (package:riverpod/src/core/element.dart:751:9)
+#18     $ProviderBaseImpl._addListener (package:riverpod/src/core/provider/provider.dart:166:24)
+#19     ProviderContainer.listen (package:riverpod/src/core/provider_container.dart:1215:26)
+#20     ConsumerStatefulElement.watch.<anonymous closure> (package:flutter_riverpod/src/core/consumer.dart:490:37)
+#21     _LinkedHashMapMixin.putIfAbsent (dart:_compact_hash:631:23)
+#22     ConsumerStatefulElement.watch (package:flutter_riverpod/src/core/consumer.dart:483:14)
+#23     _PondDetailScreenState.build.<anonymous closure>.<anonymous closure> (package:aiot_ras_mobile/features/pond/screens/pond_detail_screen.dart:195:46)
+#24     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#25     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+#26     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#27     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#28     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4313:33)
+#29     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3042:17)
+#30     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#31     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3041:14)
+#32     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4313:5)
+#33     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#39     RenderSliverMultiBoxAdaptor.insertAndLayoutChild (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:520:13)
+#40     RenderSliverList.performLayout.advance (package:flutter/src/rendering/sliver_list.dart:238:19)
+#41     RenderSliverList.performLayout (package:flutter/src/rendering/sliver_list.dart:278:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#43     RenderSliverEdgeInsetsPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:133:12)
+#44     RenderSliverPadding.performLayout (package:flutter/src/rendering/sliver_padding.dart:368:11)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#46     RenderViewportBase.layoutChildSequence (package:flutter/src/rendering/viewport.dart:821:13)
+#47     RenderViewport._attemptLayout (package:flutter/src/rendering/viewport.dart:1831:12)
+#48     RenderViewport.performLayout (package:flutter/src/rendering/viewport.dart:1724:20)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#57     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#58     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#59     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#60     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#61     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#62     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#64     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#65     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1549:11)
+#66     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#67     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#68     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:647:43)
+#69     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:682:12)
+#70     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#71     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#73     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:296:14)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#75     RenderPositionedBox.performLayout (package:flutter/src/rendering/shifted_box.dart:484:14)
+#76     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#77     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#78     RenderObject.layout (package:flutter/src/rendering/object.dart:2923:7)
+#79     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#80     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1113:7)
+#81     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#82     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:417:14)
+#83     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2771:7)
+#84     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#85     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#86     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2434:27)
+#87     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#88     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#89     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#90     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2261:9)
+#93     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#94     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2250:27)
+#95     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+<asynchronous suspension>
+#96     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#97     main.<anonymous closure> (file:///C:/laragon/www/aiot%20ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart:52:7)
+<asynchronous suspension>
+#98     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#99     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+ΓòÉΓòÉΓòí EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK Γò₧ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+The following assertion was thrown running a test:
+A Timer is still pending even after the widget tree was disposed.
+'package:flutter_test/src/binding.dart':
+Failed assertion: line 2543 pos 12: '!timersPending'
+
+When the exception was thrown, this was the stack:
+#2      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2543:12)
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1974:7)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from class _AssertionError and package:stack_trace)
+
+The test description was:
+  detail kolam memakai dua kolom mulai lebar layar 360 px
+ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+00:43 +153 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:43 +153 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px [E]
+  Test failed. See exception logs above.
+  The test description was: detail kolam memakai dua kolom mulai lebar layar 360 px
+  
+00:43 +153 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:44 +154 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:44 +155 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:44 +156 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +157 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +158 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +159 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +160 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +161 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:45 +162 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:47 +163 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) menampilkan logo, judul, keterangan sesi, dan progress indicator tipis
+00:47 +164 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/summary_strip_test.dart: Widget Tests: Jalur ringkasan status menampilkan lima ubin beserta angka
+00:47 +165 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan polling 401 menghentikan timer dan keluar ke LoginScreen satu kali
+00:47 +166 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan polling 401 menghentikan timer dan keluar ke LoginScreen satu kali
+00:48 +167 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan polling 401 menghentikan timer dan keluar ke LoginScreen satu kali
+00:48 +168 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/main_nav_banner_test.dart: Widget Tests: Spanduk peringatan polling 401 menghentikan timer dan keluar ke LoginScreen satu kali
+00:48 +169 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) rute jika belum login -> Masuk (LoginScreen)
+00:48 +170 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) rute jika token 401 / kedaluwarsa -> Masuk dengan pesan "Sesi berakhir, silakan masuk lagi"
+00:48 +171 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: Widget Tests: Splash Screen (DESIGN.md 6.11) rute jika server tidak terjangkau -> Masuk dengan pesan server tidak terjangkau
+00:49 +172 ~4 -3: C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/splash_screen_test.dart: (tearDownAll)
+00:49 +172 ~4 -3: Some tests failed.
+
+Failing tests:
+  C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: galat memuat dapat dicoba lagi
+  C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/admin_devices_test.dart: kunci create dan rotasi tampil sekali lalu hilang dari UI dan state
+  C:/laragon/www/aiot ras/aiot_ras_mobile/test/widget/pond_detail_screen_test.dart: detail kolam memakai dua kolom mulai lebar layar 360 px

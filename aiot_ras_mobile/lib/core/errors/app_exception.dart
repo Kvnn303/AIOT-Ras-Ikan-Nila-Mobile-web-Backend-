@@ -34,14 +34,23 @@ class NotFoundException extends AppException {
   ]) : super(code: code ?? 'not_found');
 }
 
+/// 409 — operasi ditolak karena konflik dengan keadaan resource.
+class ConflictException extends AppException {
+  const ConflictException([
+    super.message = 'Operasi tidak dapat dilakukan saat ini.',
+  ]);
+}
+
 /// 422 — validasi gagal dari server.
 class ValidationException extends AppException {
   const ValidationException(
     super.message, {
     this.errors,
+    this.serverMessage,
     super.code = 'validation_error',
   });
   final Map<String, List<String>>? errors;
+  final String? serverMessage;
 }
 
 /// 429 — terlalu banyak permintaan.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
 import 'admin_access_denied_screen.dart';
+import 'admin_devices_screen.dart';
 import 'admin_ponds_screen.dart';
 
 class AdminMenuScreen extends ConsumerWidget {
@@ -29,10 +30,15 @@ class AdminMenuScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const _AdminMenuCard(
+          _AdminMenuCard(
+            key: const Key('admin-menu-devices'),
             icon: Icons.sensors_outlined,
             title: 'Perangkat',
-            disabled: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AdminDevicesScreen(),
+              ),
+            ),
           ),
           const _AdminMenuCard(
             icon: Icons.tune_outlined,

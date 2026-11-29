@@ -172,7 +172,7 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
                     const SizedBox(height: 14),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final twoColumns = constraints.maxWidth >= 360;
+                        final twoColumns = MediaQuery.sizeOf(context).width >= 360;
                         final cardWidth = twoColumns
                             ? (constraints.maxWidth - 12) / 2
                             : constraints.maxWidth;

@@ -184,6 +184,12 @@ class ApiClient {
       if (status == 404) {
         return NotFoundException(AppStrings.notFoundError, code);
       }
+      if (status == 409) {
+        final message = data is Map && data['message'] is String
+            ? data['message'] as String
+            : 'Operasi tidak dapat dilakukan saat ini.';
+        return ConflictException(message);
+      }
       if (status == 422) {
         Map<String, List<String>>? errors;
         if (data is Map && data['errors'] is Map) {
@@ -200,6 +206,9 @@ class ApiClient {
         return ValidationException(
           AppStrings.validationError,
           errors: errors,
+          serverMessage: data is Map && data['message'] is String
+              ? data['message'] as String
+              : null,
           code: code ?? 'validation_error',
         );
       }

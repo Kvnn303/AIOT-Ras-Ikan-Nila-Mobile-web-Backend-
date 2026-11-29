@@ -46,5 +46,37 @@ void main() {
       expect(find.text('Belum ada data'), findsOneWidget);
       expect(find.byIcon(Icons.schedule), findsOneWidget);
     });
+
+    testWidgets('tidak overflow pada lebar 68 px dengan skala teks 1,3', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(
+        _buildWrapper(
+          const SizedBox(
+            width: 68,
+            child: StatusChip(level: 'normal'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('status-chip-normal')), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      final label = tester.widget<Text>(find.text('Normal'));
+      expect(label.maxLines, 1);
+      expect(label.overflow, TextOverflow.ellipsis);
+      expect(
+        tester.getSize(find.byKey(const Key('status-chip-normal'))).width,
+        lessThanOrEqualTo(68),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

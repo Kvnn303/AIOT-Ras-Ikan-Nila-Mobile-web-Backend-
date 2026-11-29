@@ -1,5 +1,10 @@
-import 'package:aiot_ras_mobile/core/mock/mock_repositories.dart';
+import 'dart:async';
+
+import 'package:aiot_ras_mobile/core/constants/app_strings.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
+import 'package:aiot_ras_mobile/features/auth/data/user_model.dart';
+import 'package:aiot_ras_mobile/features/pond/data/pond_model.dart';
+import 'package:aiot_ras_mobile/features/pond/pond_providers.dart';
 import 'package:aiot_ras_mobile/features/pond/screens/home_screen.dart';
 import 'package:aiot_ras_mobile/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -7,15 +12,149 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+class _HomeAuthNotifier extends AuthNotifier {
+  _HomeAuthNotifier({required this.role, required this.name});
+
+  final String role;
+  final String name;
+
+  @override
+  AuthState build() => AuthState(
+    user: UserModel(
+      id: 1,
+      name: name,
+      email: 'demo@ras.local',
+      role: role,
+      isActive: true,
+    ),
+  );
+}
+
+class _MotionPreferenceHarness extends StatefulWidget {
+  const _MotionPreferenceHarness({
+    super.key,
+    required this.child,
+    this.initialReduceMotion = false,
+  });
+
+  final Widget child;
+  final bool initialReduceMotion;
+
+  @override
+  State<_MotionPreferenceHarness> createState() =>
+      _MotionPreferenceHarnessState();
+}
+
+class _MotionPreferenceHarnessState extends State<_MotionPreferenceHarness> {
+  late bool _reduceMotion = widget.initialReduceMotion;
+
+  void enableReduceMotion() => setState(() => _reduceMotion = true);
+
+  @override
+  Widget build(BuildContext context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: _reduceMotion),
+    child: widget.child,
+  );
+}
+
+const _basePonds = <PondModel>[
+  PondModel(
+    id: 1,
+    name: 'Kolam Simulasi',
+    location: 'Laboratorium IoT',
+    isActive: true,
+    overallStatus: 'normal',
+    activeAlertsCount: 0,
+    deviceOffline: false,
+    lastReadingAt: '2026-11-15T14:22:40+00:00',
+    latestReading: PondLatestReading(
+      recordedAt: '2026-11-15T14:22:40+00:00',
+      parameters: {
+        'ph': PondParameterLatest(value: 7.15, unit: 'pH', status: 'normal'),
+        'temperature': PondParameterLatest(
+          value: 28.4,
+          unit: '°C',
+          status: 'normal',
+        ),
+        'ammonia': PondParameterLatest(
+          value: 0.025,
+          unit: 'mg/L',
+          status: 'normal',
+        ),
+        'turbidity': PondParameterLatest(
+          value: 22.5,
+          unit: 'NTU',
+          status: 'normal',
+        ),
+        'dissolved_oxygen': PondParameterLatest(
+          value: 6.2,
+          unit: 'mg/L',
+          status: 'normal',
+        ),
+        'water_level': PondParameterLatest(
+          value: 82.0,
+          unit: '%',
+          status: 'normal',
+        ),
+      },
+    ),
+  ),
+  PondModel(
+    id: 2,
+    name: 'Kolam Demo RAS 1',
+    location: 'Fasilitas Riset Akuakultur Blok A',
+    isActive: true,
+    overallStatus: 'warning',
+    activeAlertsCount: 1,
+    deviceOffline: true,
+    lastReadingAt: '2026-11-15T10:05:00+00:00',
+    latestReading: PondLatestReading(
+      recordedAt: '2026-11-15T10:05:00+00:00',
+      parameters: {
+        'ph': PondParameterLatest(value: 6.2, unit: 'pH', status: 'warning'),
+      },
+    ),
+  ),
+];
+
+PondModel _criticalPond(int id, String status) => PondModel(
+  id: id,
+  name: 'Kolam $status',
+  location: 'Lokasi uji',
+  isActive: true,
+  overallStatus: status,
+  activeAlertsCount: 2,
+  deviceOffline: false,
+  lastReadingAt: '2026-11-15T14:22:40+00:00',
+  latestReading: const PondLatestReading(
+    recordedAt: '2026-11-15T14:22:40+00:00',
+    parameters: {
+      'ph': PondParameterLatest(value: 5.8, unit: 'pH', status: 'danger'),
+    },
+  ),
+);
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id_ID', null);
   });
 
-  Future<void> pumpHome(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    double width = 360,
+    double textScale = 1,
+    String role = 'petugas',
+    String name = 'Petugas Kolam',
+    List<PondModel> ponds = _basePonds,
+    bool reduceMotion = false,
+    ThemeMode themeMode = ThemeMode.light,
+    Future<List<PondModel>> Function()? loadPonds,
+    bool settleEntrance = true,
+    GlobalKey<_MotionPreferenceHarnessState>? motionPreferenceKey,
+  }) async {
     // Layar tinggi agar kedua kartu kolam ikut dibangun (bukan hanya yang
     // terlihat) sehingga dapat diperiksa tanpa menggulir.
-    tester.view.physicalSize = const Size(360, 2600);
+    tester.view.physicalSize = Size(width, 2600);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.resetPhysicalSize);
@@ -25,16 +164,54 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          pondRepositoryProvider.overrideWithValue(MockPondRepository()),
+          pondListProvider.overrideWith(
+            (ref) => loadPonds?.call() ?? Future.value(ponds),
+          ),
+          authProvider.overrideWith(
+            () => _HomeAuthNotifier(role: role, name: name),
+          ),
         ],
-        child: MaterialApp(theme: AppTheme.light(), home: const HomeScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: themeMode,
+          home: _MotionPreferenceHarness(
+            key: motionPreferenceKey,
+            initialReduceMotion: reduceMotion,
+            child: HomeScreen(nowUtc: DateTime.utc(2026, 11, 25, 10)),
+          ),
+        ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    if (settleEntrance) await tester.pumpAndSettle();
   }
 
   group('Widget Tests: Beranda', () {
+    testWidgets(
+      'hero ringkas dan ringkasan overlap konsisten pada lebar ponsel',
+      (tester) async {
+        for (final width in [360.0, 375.0, 390.0, 412.0, 480.0]) {
+          await pumpHome(tester, width: width, reduceMotion: true);
+
+          final hero = find.byKey(const Key('home-hero'));
+          final summary = find.byKey(const Key('summary-strip'));
+          final heroHeight = tester.getSize(hero).height;
+          final overlap =
+              tester.getTopLeft(hero).dy +
+              heroHeight -
+              tester.getTopLeft(summary).dy;
+
+          expect(heroHeight, inInclusiveRange(120.0, 160.0));
+          expect(overlap, inInclusiveRange(24.0, 32.0));
+          expect(tester.takeException(), isNull);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
+    );
+
     testWidgets('menampilkan sapaan, tanggal WIB, dan enam nilai per kolam', (
       tester,
     ) async {
@@ -42,7 +219,14 @@ void main() {
 
       expect(find.byKey(const Key('home-greeting')), findsOneWidget);
       expect(find.text('Halo, Petugas'), findsOneWidget);
+      expect(find.byKey(const Key('role-chip')), findsOneWidget);
+      expect(find.text('Petugas'), findsOneWidget);
       expect(find.byKey(const Key('home-date-line')), findsOneWidget);
+      final updatedLine = tester.widget<Text>(
+        find.byKey(const Key('home-updated-line')),
+      );
+      expect(updatedLine.data, contains('Diperbarui'));
+      expect(find.textContaining('WIB'), findsNWidgets(2));
 
       // Enam ubin untuk masing-masing dari dua kolam.
       for (final key in [
@@ -69,6 +253,25 @@ void main() {
       );
       expect(tileValue(1, 'ph').data, '7,15');
       expect(tileValue(2, 'ph').data, '6,2');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Admin melihat sapaan dan chip dengan label peran yang ada', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        role: 'admin',
+        name: 'Admin Sistem',
+        textScale: 1.3,
+      );
+
+      expect(find.text('Halo, Admin'), findsOneWidget);
+      expect(find.byKey(const Key('role-chip')), findsOneWidget);
+      expect(find.text('Admin'), findsOneWidget);
+      expect(find.byKey(const Key('pond-card-1')), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -115,6 +318,189 @@ void main() {
       );
       expect(tileValue(1, 'ph').data, '7,15');
       expect(tileValue(1, 'ph').overflow, isNot(TextOverflow.ellipsis));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('stagger selesai dan status kolam tetap mengikuti data', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        ponds: [
+          ..._basePonds,
+          _criticalPond(3, 'danger'),
+          _criticalPond(4, 'warning'),
+        ],
+      );
+
+      expect(find.byKey(const Key('pond-card-2')), findsOneWidget);
+      expect(find.byKey(const Key('status-chip-offline')), findsOneWidget);
+      expect(find.byKey(const Key('status-chip-danger')), findsOneWidget);
+      expect(find.byKey(const Key('status-chip-warning')), findsOneWidget);
+      expect(find.byKey(const Key('pond-attention-3')), findsOneWidget);
+      expect(find.byKey(const Key('pond-device-3')), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Reduce Motion menampilkan Beranda tanpa animasi masuk', (
+      tester,
+    ) async {
+      await pumpHome(tester, reduceMotion: true, textScale: 1.3);
+
+      expect(find.byKey(const Key('home-hero')), findsOneWidget);
+      expect(find.byKey(const Key('pond-card-1')), findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('menutup layar saat entrance berjalan membersihkan ticker', (
+      tester,
+    ) async {
+      await pumpHome(tester, settleEntrance: false);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Reduce Motion menghentikan entrance yang sedang berjalan', (
+      tester,
+    ) async {
+      final motionKey = GlobalKey<_MotionPreferenceHarnessState>();
+      await pumpHome(
+        tester,
+        settleEntrance: false,
+        motionPreferenceKey: motionKey,
+      );
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      motionKey.currentState!.enableReduceMotion();
+      await tester.pump();
+      // Consume a frame already queued by the entrance ticker before checking
+      // that Reduce Motion has stopped scheduling further frames.
+      await tester.pump();
+
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('kartu Bahaya dan Waspada muat pada skala teks 130%', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        textScale: 1.3,
+        ponds: [_criticalPond(3, 'danger'), _criticalPond(4, 'warning')],
+      );
+
+      expect(find.byKey(const Key('status-chip-danger')), findsOneWidget);
+      expect(find.byKey(const Key('status-chip-warning')), findsOneWidget);
+      expect(find.byKey(const Key('pond-attention-3')), findsOneWidget);
+      expect(find.byKey(const Key('pond-attention-4')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('skeleton shimmer selesai dan berhenti', (tester) async {
+      final pending = Completer<List<PondModel>>();
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [pondListProvider.overrideWith((ref) => pending.future)],
+          child: MaterialApp(theme: AppTheme.light(), home: const HomeScreen()),
+        ),
+      );
+
+      expect(find.byKey(const Key('home-skeleton')), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('tombol refresh memuat daftar lagi', (tester) async {
+      var calls = 0;
+      await pumpHome(
+        tester,
+        loadPonds: () async {
+          calls++;
+          return _basePonds;
+        },
+      );
+
+      expect(calls, 1);
+      await tester.tap(find.byKey(const Key('home-refresh')));
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets(
+      'refresh saat stagger berjalan aman saat jumlah kolam bertambah',
+      (tester) async {
+        var calls = 0;
+        await pumpHome(
+          tester,
+          settleEntrance: false,
+          loadPonds: () async {
+            calls++;
+            return calls == 1
+                ? _basePonds
+                : [
+                    ..._basePonds,
+                    _criticalPond(3, 'danger'),
+                    _criticalPond(4, 'warning'),
+                  ];
+          },
+        );
+        await tester.tap(find.byKey(const Key('home-refresh')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('pond-card-3')), findsOneWidget);
+        expect(find.byKey(const Key('pond-card-4')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets('keadaan kosong memberi arahan yang jelas', (tester) async {
+      await pumpHome(tester, ponds: const []);
+
+      expect(find.text('Tidak ada kolam yang terdaftar.'), findsOneWidget);
+      expect(
+        find.textContaining('Belum ada kolam untuk ditampilkan'),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.retry), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('galat memuat tidak disamarkan sebagai data normal', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        loadPonds: () async => throw StateError('detail internal uji'),
+      );
+
+      expect(find.text('Gagal memuat data'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.textContaining('detail internal uji'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

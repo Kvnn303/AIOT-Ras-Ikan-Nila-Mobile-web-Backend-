@@ -5,6 +5,7 @@ import '../../core/utils/number_formatter.dart';
 import '../../core/utils/status_utils.dart';
 import '../../features/pond/data/pond_model.dart';
 import '../../theme/app_theme.dart';
+import 'motion_value.dart';
 
 /// Ubin parameter ringkas (DESIGN.md 6.3): wadah ikon tonal 28, label 12/600,
 /// nilai 20/700 + satuan, penanda status di pojok kanan atas.
@@ -105,41 +106,44 @@ class ParameterTile extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               if (valueText != null)
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.end,
-                    spacing: 4,
-                    children: [
-                      Text(
-                        valueText,
-                        key: Key('parameter-tile-value-${meta.key}'),
-                        softWrap: false,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              color: isDim ? t.muted : t.text,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                              height: 1.1,
-                            ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: Text(
-                          latest?.unit.isNotEmpty == true
-                              ? latest!.unit
-                              : meta.unit,
-                          style: Theme.of(context).textTheme.labelSmall
+                MotionValue(
+                  valueKey: valueText,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          valueText,
+                          key: Key('parameter-tile-value-${meta.key}'),
+                          softWrap: false,
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
-                                color: t.muted,
-                                fontWeight: FontWeight.w500,
+                                color: isDim ? t.muted : t.text,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                                height: 1.1,
                               ),
                         ),
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            latest?.unit.isNotEmpty == true
+                                ? latest!.unit
+                                : meta.unit,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: t.muted,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               else
