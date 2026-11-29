@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\GoogleAuthRejected;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\GoogleLoginRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
+use App\Services\GoogleAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
     public function __construct(
-        protected AuthService $authService
+        protected AuthService $authService,
+        protected GoogleAuthService $googleAuthService,
     ) {}
 
     /**
@@ -37,6 +41,28 @@ class AuthController extends Controller
         return response()->json([
             'token' => $result['token'],
             'user' => new UserResource($result['user']),
+        ], 200);
+    }
+
+    /** POST /api/v1/auth/google */
+    public function googleLogin(GoogleLoginRequest $request): JsonResponse
+    {
+        try {
+            $user = $this->googleAuthService->authenticateIdToken(
+                $request->validated('id_token'),
+                $request->ip(),
+                $request->userAgent(),
+            );
+        } catch (GoogleAuthRejected) {
+            return response()->json([
+                'message' => 'Akun Google ini tidak diizinkan masuk.',
+                'code' => 'unauthenticated',
+            ], 401);
+        }
+
+        return response()->json([
+            'token' => $user->createToken('auth_token')->plainTextToken,
+            'user' => new UserResource($user),
         ], 200);
     }
 

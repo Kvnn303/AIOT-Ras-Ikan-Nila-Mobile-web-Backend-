@@ -72,6 +72,19 @@
             </button>
         </form>
 
+        @if(config('services.google.client_id') && config('services.google.client_secret') && config('services.google.redirect'))
+            <div class="my-5 flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+                <span class="h-px flex-1 bg-border"></span>
+                <span>atau</span>
+                <span class="h-px flex-1 bg-border"></span>
+            </div>
+            <a href="{{ route('auth.google.redirect') }}"
+               class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-primary">
+                <span aria-hidden="true" class="font-bold">G</span>
+                <span>Masuk dengan Google</span>
+            </a>
+        @endif
+
         <p class="text-xs text-muted text-center mt-6">
             Akses hanya untuk Petugas dan Administrator terdaftar.
         </p>

@@ -19,6 +19,21 @@ Endpoint health publik: `GET /api/v1/health`.
 3. `POST /api/v1/logout` mencabut token yang sedang digunakan. `GET /api/v1/me` mengembalikan profil akun.
 4. Masa berlaku token ditentukan oleh `SANCTUM_EXPIRATION` dalam menit. Tetapkan nilainya di environment deployment.
 
+### Google SSO
+
+Web menyediakan tombol **Masuk dengan Google** melalui `GET /auth/google` dan callback `GET /auth/google/callback`. Alur memakai state sesi Socialite. API mobile mengirim ID token Google ke `POST /api/v1/auth/google`; respons sukses berisi `token` Sanctum dan `user`, sama seperti login biasa. Hanya akun yang sudah terdaftar dan aktif dengan email Google terverifikasi yang dapat masuk; akun baru tidak dibuat otomatis. Penolakan memakai pesan umum yang sama.
+
+```powershell
+$idToken = Read-Host 'ID token Google dari aplikasi'
+$body = @{ id_token = $idToken } | ConvertTo-Json -Compress
+curl.exe --silent --show-error -X POST `
+  -H 'Accept: application/json' -H 'Content-Type: application/json' `
+  --data-raw $body http://127.0.0.1:8000/api/v1/auth/google
+$idToken = $null
+```
+
+Audience yang diterima diatur melalui `GOOGLE_ALLOWED_AUDIENCES` (daftar client ID dipisahkan koma). `AUTH_PASSWORD_LOGIN_ENABLED=false` menonaktifkan login email dan kata sandi tanpa menonaktifkan Google SSO. Login Google berbagi batas lima percobaan per menit dengan endpoint login.
+
 Contoh PowerShell Windows; nilai kredensial dibaca saat dijalankan, tidak disimpan di berkas:
 
 ```powershell

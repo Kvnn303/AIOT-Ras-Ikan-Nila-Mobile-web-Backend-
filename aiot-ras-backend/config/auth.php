@@ -4,6 +4,8 @@ use App\Models\User;
 
 return [
 
+    'password_login_enabled' => env('AUTH_PASSWORD_LOGIN_ENABLED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

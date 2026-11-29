@@ -61,6 +61,42 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
         '429': { $ref: '#/components/responses/Throttled' }
         '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/auth/google:
+    post:
+      tags: [Auth]
+      summary: Masuk dengan Google ID token
+      description: >-
+        Hanya akun yang sudah terdaftar dan aktif dapat masuk. Token harus memiliki
+        tanda tangan Google yang sah, issuer Google, audience yang diizinkan, belum
+        kedaluwarsa, dan email terverifikasi. Token tidak disimpan atau dicatat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token]
+              properties:
+                id_token: { type: string, minLength: 1, maxLength: 8192, description: ID token Google dari klien; tidak pernah dicatat. }
+            example: { id_token: '<id-token-google>' }
+      responses:
+        '200':
+          description: Bentuk respons sama dengan login email dan kata sandi
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, user]
+                properties:
+                  token: { type: string, description: Token Sanctum; simpan di penyimpanan aman. }
+                  user: { $ref: '#/components/schemas/User' }
+              example:
+                token: '<token-sanctum>'
+                user: { id: 1, name: '<nama>', email: '<email>', role: petugas, is_active: true, email_verified_at: null, created_at: '2026-11-26T08:00:00Z', updated_at: '2026-11-26T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '500': { $ref: '#/components/responses/ServerError' }
   /api/v1/logout:
     post:
       tags: [Auth]

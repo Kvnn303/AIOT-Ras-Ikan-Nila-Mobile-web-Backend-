@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/v1/health', HealthController::class);
+Route::post('/v1/auth/google', [AuthController::class, 'googleLogin'])->middleware('throttle:api-login');
 
 $registerApiRoutes = function (): void {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login');

@@ -28,6 +28,10 @@ class AuthController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (! (bool) config('auth.password_login_enabled', true)) {
+            return back()->withErrors(['email' => 'Login dengan email dan kata sandi dinonaktifkan.']);
+        }
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],

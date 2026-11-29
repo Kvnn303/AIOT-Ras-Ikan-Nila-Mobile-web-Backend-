@@ -14,6 +14,13 @@ class AuthService
      */
     public function login(string $email, string $password): array
     {
+        if (! (bool) config('auth.password_login_enabled', true)) {
+            return [
+                'status' => 403,
+                'message' => 'Login dengan email dan kata sandi dinonaktifkan.',
+            ];
+        }
+
         $user = User::where('email', $email)->first();
 
         // 1. Kredensial tidak cocok atau pengguna tidak ditemukan -> 401
