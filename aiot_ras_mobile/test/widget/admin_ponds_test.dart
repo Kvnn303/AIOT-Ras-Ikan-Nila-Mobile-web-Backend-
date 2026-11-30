@@ -6,6 +6,8 @@ import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/core/screens/main_nav_screen.dart';
 import 'package:aiot_ras_mobile/features/admin/data/admin_pond_repository.dart';
 import 'package:aiot_ras_mobile/features/admin/data/admin_user_model.dart';
+import 'package:aiot_ras_mobile/features/admin/data/admin_summary_repository.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_summary_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_user_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_pond_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/screens/admin_menu_screen.dart';
@@ -212,6 +214,9 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWith(() => _RoleAuthNotifier('petugas')),
+          adminSummaryRepositoryProvider.overrideWithValue(
+            MockAdminSummaryRepository(),
+          ),
           pondRepositoryProvider.overrideWithValue(MockPondRepository()),
           readingRepositoryProvider.overrideWithValue(MockReadingRepository()),
           alertRepositoryProvider.overrideWithValue(_EmptyAlertRepository()),
@@ -240,6 +245,9 @@ void main() {
       ProviderScope(
         overrides: [
           authProvider.overrideWith(() => _RoleAuthNotifier('admin')),
+          adminSummaryRepositoryProvider.overrideWithValue(
+            MockAdminSummaryRepository(),
+          ),
           pondRepositoryProvider.overrideWithValue(MockPondRepository()),
           readingRepositoryProvider.overrideWithValue(MockReadingRepository()),
           alertRepositoryProvider.overrideWithValue(_EmptyAlertRepository()),
@@ -276,6 +284,9 @@ void main() {
           ProviderScope(
             overrides: [
               authProvider.overrideWith(() => _RoleAuthNotifier(role)),
+              adminSummaryRepositoryProvider.overrideWithValue(
+                MockAdminSummaryRepository(),
+              ),
               pondRepositoryProvider.overrideWithValue(MockPondRepository()),
               readingRepositoryProvider.overrideWithValue(
                 MockReadingRepository(),

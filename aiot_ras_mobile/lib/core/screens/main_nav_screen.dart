@@ -200,7 +200,7 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProvider).user?.role == 'admin';
     final screens = <Widget>[
-      const HomeScreen(),
+      HomeScreen(onAdminAlertsTap: () => setState(() => _currentIndex = 2)),
       const HistoryScreen(),
       const AlertsScreen(),
       const AccountScreen(),

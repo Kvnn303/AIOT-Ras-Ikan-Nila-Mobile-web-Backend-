@@ -10,6 +10,7 @@ import 'package:aiot_ras_mobile/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 class _RoleAuthNotifier extends AuthNotifier {
   _RoleAuthNotifier(this.role, {this.userId = 1});
@@ -121,15 +122,25 @@ AdminUser _user(
   String email = 'uji@ras.local',
   String role = 'petugas',
   bool active = true,
+  bool googleLinked = false,
+  DateTime? lastLoginAt,
+  String? lastLoginMethod,
 }) => AdminUser(
   id: id,
   name: name,
   email: email,
   role: role,
   isActive: active,
+  googleLinked: googleLinked,
+  lastLoginAt: lastLoginAt,
+  lastLoginMethod: lastLoginMethod,
 );
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('id_ID', null);
+  });
+
   Future<ProviderContainer> pumpUsers(
     WidgetTester tester,
     _FakeAdminUserRepository repository, {
@@ -193,6 +204,44 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('lencana Google dan waktu login terakhir tampil dengan aman', (
+    tester,
+  ) async {
+    await pumpUsers(
+      tester,
+      _FakeAdminUserRepository([
+        _user(
+          2,
+          name: 'Petugas Google',
+          googleLinked: true,
+          lastLoginAt: DateTime.utc(2026, 11, 29, 11, 5),
+          lastLoginMethod: 'google',
+        ),
+        _user(3, name: 'Pengguna Baru'),
+      ]),
+    );
+
+    expect(find.byKey(const Key('admin-user-google-linked-2')), findsOneWidget);
+    expect(find.text('Google terhubung'), findsOneWidget);
+    expect(find.text('Login terakhir: 29 Nov 2026 18.05 WIB · Google'), findsOneWidget);
+    expect(find.text('Belum pernah masuk'), findsOneWidget);
+    expect(find.textContaining('google_id'), findsNothing);
+  });
+
+  testWidgets('form menjelaskan email yang dipakai untuk Google', (tester) async {
+    await pumpUsers(tester, _FakeAdminUserRepository([]));
+
+    await tester.tap(find.byKey(const Key('admin-user-add')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Email ini juga dipakai untuk masuk dengan Google. Pastikan sama dengan akun Gmail pengguna.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('pencarian dan filter peran/status menyaring daftar', (tester) async {
@@ -392,7 +441,10 @@ void main() {
     ])..updateError = const ConflictException('Admin terakhir harus tetap aktif.');
     await pumpUsers(tester, repository);
 
-    await tester.tap(find.byKey(const Key('admin-user-toggle-2')));
+    final toggle = find.byKey(const Key('admin-user-toggle-2'));
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text('Nonaktifkan akun Petugas Timur?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('admin-user-deactivate-confirm-2')));

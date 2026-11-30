@@ -17,6 +17,11 @@ import '../../../shared/widgets/skeleton_box.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../../shared/widgets/summary_strip.dart';
 import '../../../theme/app_theme.dart';
+import '../../admin/providers/admin_summary_providers.dart';
+import '../../admin/screens/admin_devices_screen.dart';
+import '../../admin/screens/admin_ponds_screen.dart';
+import '../../admin/screens/admin_users_screen.dart';
+import '../../admin/widgets/admin_summary_panel.dart';
 import '../data/pond_model.dart';
 import '../pond_providers.dart';
 import 'pond_detail_screen.dart';
@@ -25,10 +30,11 @@ const double _homeHeroHeight = 160;
 const double _homeSummaryOverlap = 24;
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key, this.nowUtc});
+  const HomeScreen({super.key, this.nowUtc, this.onAdminAlertsTap});
 
   /// Jam UTC opsional untuk snapshot test yang deterministik.
   final DateTime? nowUtc;
+  final VoidCallback? onAdminAlertsTap;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -90,17 +96,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   Future<void> _refresh() async {
     ref.invalidate(pondListProvider);
+    final isAdmin = ref.read(authProvider).user?.role == 'admin';
+    if (isAdmin) ref.invalidate(adminSummaryProvider);
     try {
       await ref.read(pondListProvider.future);
     } catch (_) {
       // Provider menampilkan keadaan galat yang ramah; jangan bocorkan detail.
     }
+    if (isAdmin) {
+      try {
+        await ref.read(adminSummaryProvider.future);
+      } catch (_) {
+        // Galat ringkasan ditampilkan terpisah dari daftar kolam.
+      }
+    }
   }
 
-  void _scheduleEntrance(int pondCount, bool reduceMotion) {
+  void _scheduleEntrance(int pondCount, bool reduceMotion, {required bool isAdmin}) {
     if (_entranceScheduled) return;
     _entranceScheduled = true;
-    _entranceSteps = pondCount + 2 < 3 ? 3 : pondCount + 2;
+    final contentSteps = (pondCount == 0 ? 1 : pondCount) + (isAdmin ? 3 : 2);
+    _entranceSteps = contentSteps < 3 ? 3 : contentSteps;
     _entranceController.duration = Duration(milliseconds: 300 * _entranceSteps);
     if (reduceMotion) {
       _entranceFinished = true;
@@ -154,9 +170,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     final pondsAsync = ref.watch(pondListProvider);
     final user = ref.watch(authProvider).user;
+    final isAdmin = user?.role == 'admin';
+    final adminSummaryAsync = isAdmin ? ref.watch(adminSummaryProvider) : null;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (pondsAsync.hasValue) {
-      _scheduleEntrance(pondsAsync.value!.length, reduceMotion);
+      _scheduleEntrance(pondsAsync.value!.length, reduceMotion, isAdmin: isAdmin);
     }
     if (reduceMotion && _entranceScheduled && !_entranceFinished) {
       _entranceController.stop();
@@ -207,11 +225,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ],
                     ),
                   ),
+                  if (isAdmin && adminSummaryAsync != null)
+                    SliverToBoxAdapter(
+                      child: _staggered(
+                        step: 2,
+                        reduceMotion: reduceMotion,
+                        child: AdminSummaryPanel(
+                          key: const Key('admin-summary-panel'),
+                          summary: adminSummaryAsync,
+                          onRetry: () => ref.invalidate(adminSummaryProvider),
+                          onPondsTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AdminPondsScreen(),
+                            ),
+                          ),
+                          onDevicesTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AdminDevicesScreen(),
+                            ),
+                          ),
+                          onAlertsTap: widget.onAdminAlertsTap ?? () {},
+                          onUsersTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AdminUsersScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (ponds.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _staggered(
-                        step: 2,
+                        step: isAdmin ? 3 : 2,
                         reduceMotion: reduceMotion,
                         child: EmptyState(
                           icon: Icons.water_outlined,
@@ -233,7 +279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         itemBuilder: (context, index) {
                           final pond = ponds[index];
                           return _staggered(
-                            step: index + 2,
+                            step: index + (isAdmin ? 3 : 2),
                             reduceMotion: reduceMotion,
                             child: PondCard(
                               pond: pond,

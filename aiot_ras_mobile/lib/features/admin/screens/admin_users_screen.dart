@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/role_chip.dart';
 import '../../../shared/widgets/skeleton_box.dart';
@@ -428,6 +429,40 @@ class _AdminUserCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(user.email, maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (user.googleLinked) ...[
+              const SizedBox(height: 8),
+              Container(
+                key: Key('admin-user-google-linked-${user.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: tokens.primaryTint,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusChip),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.link_outlined, size: 16, color: tokens.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Google terhubung',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: tokens.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              _lastLoginText(user),
+              key: Key('admin-user-last-login-${user.id}'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: tokens.muted,
+              ),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -472,6 +507,20 @@ class _AdminUserCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _lastLoginText(AdminUser user) {
+    final time = user.lastLoginAt;
+    if (time == null) return 'Belum pernah masuk';
+    final formatted = DateFormatter.formatDateTime(
+      time.toUtc().toIso8601String(),
+    ).replaceFirst(', ', ' ').replaceAll(':', '.');
+    final method = switch (user.lastLoginMethod) {
+      'google' => 'Google',
+      'password' => 'Kata sandi',
+      _ => null,
+    };
+    return 'Login terakhir: $formatted WIB${method == null ? '' : ' · $method'}';
   }
 }
 
@@ -715,8 +764,18 @@ class _AdminUserFormDialogState extends State<_AdminUserFormDialog> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(labelText: 'Email'),
+                // Penanda agar pengguna memakai alamat yang sama dengan akun Google.
                 validator: _validateEmail,
                 onChanged: (_) => _clearServerError('email'),
+              ),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Email ini juga dipakai untuk masuk dengan Google. Pastikan sama dengan akun Gmail pengguna.',
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(

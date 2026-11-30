@@ -1,12 +1,23 @@
 import 'dart:async';
 
+import 'package:aiot_ras_mobile/features/admin/data/admin_user_model.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_device_providers.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_pond_providers.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_user_providers.dart';
+import 'package:aiot_ras_mobile/features/admin/screens/admin_devices_screen.dart';
+import 'package:aiot_ras_mobile/features/admin/screens/admin_ponds_screen.dart';
+import 'package:aiot_ras_mobile/features/admin/screens/admin_users_screen.dart';
 import 'package:aiot_ras_mobile/core/constants/app_strings.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/features/auth/data/user_model.dart';
+import 'package:aiot_ras_mobile/features/admin/data/admin_summary_model.dart';
+import 'package:aiot_ras_mobile/features/admin/data/admin_summary_repository.dart';
+import 'package:aiot_ras_mobile/features/admin/providers/admin_summary_providers.dart';
 import 'package:aiot_ras_mobile/features/pond/data/pond_model.dart';
 import 'package:aiot_ras_mobile/features/pond/pond_providers.dart';
 import 'package:aiot_ras_mobile/features/pond/screens/home_screen.dart';
 import 'package:aiot_ras_mobile/theme/app_theme.dart';
+import 'package:aiot_ras_mobile/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +40,50 @@ class _HomeAuthNotifier extends AuthNotifier {
     ),
   );
 }
+
+class _FakeAdminSummaryRepository implements AdminSummaryRepository {
+  _FakeAdminSummaryRepository(this.summary);
+
+  final AdminSummary summary;
+  int calls = 0;
+  int failCalls = 0;
+  Completer<AdminSummary>? pending;
+
+  @override
+  Future<AdminSummary> getSummary() async {
+    calls++;
+    if (failCalls > 0) {
+      failCalls--;
+      throw Exception('summary unavailable');
+    }
+    if (pending != null) return pending!.future;
+    return summary;
+  }
+}
+
+AdminSummary _adminSummary({bool zero = false}) => AdminSummary.fromJson({
+  'ponds': {
+    'total': zero ? 0 : 5,
+    'active': zero ? 0 : 4,
+    'by_status': {
+      'normal': zero ? 0 : 1,
+      'warning': zero ? 0 : 1,
+      'danger': zero ? 0 : 1,
+      'offline': zero ? 0 : 1,
+      'no_data': zero ? 0 : 1,
+    },
+  },
+  'devices': {'total': zero ? 0 : 4, 'active': zero ? 0 : 3, 'offline': zero ? 0 : 1},
+  'alerts': {'active': zero ? 0 : 2, 'unread': zero ? 0 : 1},
+  'users': {
+    'total': zero ? 0 : 6,
+    'active': zero ? 0 : 5,
+    'admin': zero ? 0 : 2,
+    'petugas': zero ? 0 : 4,
+    'google_linked': zero ? 0 : 3,
+  },
+  'generated_at': '2026-11-29T11:05:00Z',
+});
 
 class _MotionPreferenceHarness extends StatefulWidget {
   const _MotionPreferenceHarness({
@@ -151,6 +206,9 @@ void main() {
     Future<List<PondModel>> Function()? loadPonds,
     bool settleEntrance = true,
     GlobalKey<_MotionPreferenceHarnessState>? motionPreferenceKey,
+    _FakeAdminSummaryRepository? summaryRepository,
+    bool overrideAdminListProviders = false,
+    VoidCallback? onAdminAlertsTap,
   }) async {
     // Layar tinggi agar kedua kartu kolam ikut dibangun (bukan hanya yang
     // terlihat) sehingga dapat diperiksa tanpa menggulir.
@@ -161,6 +219,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
+    final resolvedSummaryRepository = summaryRepository ??
+        (role == 'admin'
+            ? _FakeAdminSummaryRepository(_adminSummary())
+            : null);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -170,6 +233,16 @@ void main() {
           authProvider.overrideWith(
             () => _HomeAuthNotifier(role: role, name: name),
           ),
+          if (resolvedSummaryRepository != null)
+            adminSummaryRepositoryProvider.overrideWithValue(
+              resolvedSummaryRepository,
+            ),
+          if (overrideAdminListProviders)
+            adminPondListProvider.overrideWith((ref) async => const <PondModel>[]),
+          if (overrideAdminListProviders)
+            adminDeviceListProvider.overrideWith((ref) async => const []),
+          if (overrideAdminListProviders)
+            adminUserListProvider.overrideWith((ref) async => const <AdminUser>[]),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -178,7 +251,10 @@ void main() {
           home: _MotionPreferenceHarness(
             key: motionPreferenceKey,
             initialReduceMotion: reduceMotion,
-            child: HomeScreen(nowUtc: DateTime.utc(2026, 11, 25, 10)),
+            child: HomeScreen(
+              nowUtc: DateTime.utc(2026, 11, 25, 10),
+              onAdminAlertsTap: onAdminAlertsTap,
+            ),
           ),
         ),
       ),
@@ -189,6 +265,194 @@ void main() {
   }
 
   group('Widget Tests: Beranda', () {
+    testWidgets('admin melihat ringkasan status dan total yang benar', (
+      tester,
+    ) async {
+      final repository = _FakeAdminSummaryRepository(_adminSummary());
+      await pumpHome(
+        tester,
+        role: 'admin',
+        summaryRepository: repository,
+        reduceMotion: true,
+      );
+
+      expect(find.byKey(const Key('admin-summary-panel')), findsOneWidget);
+      expect(find.text('Ringkasan Admin'), findsOneWidget);
+      expect(find.byKey(const Key('admin-summary-card-ponds')), findsOneWidget);
+      expect(find.byKey(const Key('admin-summary-card-devices')), findsOneWidget);
+      expect(find.byKey(const Key('admin-summary-card-alerts')), findsOneWidget);
+      expect(find.byKey(const Key('admin-summary-card-users')), findsOneWidget);
+      expect(find.byKey(const Key('admin-summary-status-offline')), findsOneWidget);
+      void expectCount(String key, String value) {
+        expect(
+          tester.widget<Text>(find.byKey(Key(key))).data,
+          value,
+          reason: key,
+        );
+      }
+
+      expectCount('admin-summary-ponds-total', '5');
+      expectCount('admin-summary-ponds-active', '4');
+      expectCount('admin-summary-status-normal', '1');
+      expectCount('admin-summary-status-warning', '1');
+      expectCount('admin-summary-status-danger', '1');
+      expectCount('admin-summary-status-offline', '1');
+      expectCount('admin-summary-status-no-data', '1');
+      expectCount('admin-summary-devices-total', '4');
+      expectCount('admin-summary-devices-active', '3');
+      expectCount('admin-summary-devices-offline', '1');
+      expectCount('admin-summary-alerts-active', '2');
+      expectCount('admin-summary-alerts-unread', '1');
+      expectCount('admin-summary-users-total', '6');
+      expectCount('admin-summary-users-active', '5');
+      expectCount('admin-summary-users-admin', '2');
+      expectCount('admin-summary-users-petugas', '4');
+      expectCount('admin-summary-users-google', '3');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('admin-summary-card-devices')),
+          matching: find.byIcon(Icons.wifi_off_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('petugas tidak melihat ringkasan admin', (tester) async {
+      final repository = _FakeAdminSummaryRepository(_adminSummary());
+      await pumpHome(tester, summaryRepository: repository, reduceMotion: true);
+
+      expect(find.byKey(const Key('admin-summary-panel')), findsNothing);
+      expect(repository.calls, 0);
+    });
+
+    testWidgets('ringkasan menampilkan galat dan dapat dicoba lagi', (
+      tester,
+    ) async {
+      final repository = _FakeAdminSummaryRepository(_adminSummary())
+        ..failCalls = 1;
+      await pumpHome(
+        tester,
+        role: 'admin',
+        summaryRepository: repository,
+        reduceMotion: true,
+      );
+
+      expect(find.byKey(const Key('admin-summary-error')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('admin-summary-retry')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('admin-summary-card-ponds')), findsOneWidget);
+      expect(repository.calls, 2);
+    });
+
+    testWidgets('ringkasan nol tetap aman dan menampilkan nilai nol', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        role: 'admin',
+        summaryRepository: _FakeAdminSummaryRepository(_adminSummary(zero: true)),
+        reduceMotion: true,
+      );
+
+      expect(find.byKey(const Key('admin-summary-card-users')), findsOneWidget);
+      for (final key in [
+        'admin-summary-ponds-total',
+        'admin-summary-ponds-active',
+        'admin-summary-status-normal',
+        'admin-summary-status-warning',
+        'admin-summary-status-danger',
+        'admin-summary-status-offline',
+        'admin-summary-status-no-data',
+        'admin-summary-devices-total',
+        'admin-summary-devices-active',
+        'admin-summary-devices-offline',
+        'admin-summary-alerts-active',
+        'admin-summary-alerts-unread',
+        'admin-summary-users-total',
+        'admin-summary-users-active',
+        'admin-summary-users-admin',
+        'admin-summary-users-petugas',
+        'admin-summary-users-google',
+      ]) {
+        expect(
+          tester.widget<Text>(find.byKey(Key(key))).data,
+          '0',
+          reason: key,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ringkasan memuat placeholder sebelum data tiba', (tester) async {
+      final repository = _FakeAdminSummaryRepository(_adminSummary())
+        ..pending = Completer<AdminSummary>();
+      await pumpHome(
+        tester,
+        role: 'admin',
+        summaryRepository: repository,
+        reduceMotion: true,
+      );
+
+      expect(find.byType(SkeletonBox), findsWidgets);
+      expect(find.byKey(const Key('admin-summary-card-ponds')), findsNothing);
+      repository.pending!.complete(_adminSummary());
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('admin-summary-card-ponds')), findsOneWidget);
+    });
+
+    testWidgets('kartu ringkasan menavigasi ke tujuan admin yang sesuai', (
+      tester,
+    ) async {
+      var alertsTapped = false;
+      await pumpHome(
+        tester,
+        role: 'admin',
+        summaryRepository: _FakeAdminSummaryRepository(_adminSummary()),
+        reduceMotion: true,
+        overrideAdminListProviders: true,
+        onAdminAlertsTap: () => alertsTapped = true,
+      );
+
+      Future<void> openCard(String key, String destination) async {
+        final card = find.byKey(Key(key));
+        await tester.ensureVisible(card);
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+        expect(find.text(destination), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+
+      await openCard('admin-summary-card-ponds', 'Kelola Kolam');
+      await openCard('admin-summary-card-devices', 'Kelola Perangkat');
+      await openCard('admin-summary-card-users', 'Kelola Pengguna');
+      await tester.ensureVisible(find.byKey(const Key('admin-summary-card-alerts')));
+      await tester.tap(find.byKey(const Key('admin-summary-card-alerts')));
+      expect(alertsTapped, isTrue);
+      expect(find.byType(AdminPondsScreen), findsNothing);
+      expect(find.byType(AdminDevicesScreen), findsNothing);
+      expect(find.byType(AdminUsersScreen), findsNothing);
+    });
+
+    testWidgets('ringkasan tidak overflow pada lebar 360 dan skala 1,3', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        width: 360,
+        textScale: 1.3,
+        role: 'admin',
+        summaryRepository: _FakeAdminSummaryRepository(_adminSummary()),
+        reduceMotion: true,
+      );
+
+      expect(find.byKey(const Key('admin-summary-panel')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'hero ringkas dan ringkasan overlap konsisten pada lebar ponsel',
       (tester) async {
@@ -269,7 +533,13 @@ void main() {
 
       expect(find.text('Halo, Admin'), findsOneWidget);
       expect(find.byKey(const Key('role-chip')), findsOneWidget);
-      expect(find.text('Admin'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('role-chip')),
+          matching: find.text('Admin'),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('pond-card-1')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
