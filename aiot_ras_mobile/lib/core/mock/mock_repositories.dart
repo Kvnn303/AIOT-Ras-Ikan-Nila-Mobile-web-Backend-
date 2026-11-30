@@ -37,6 +37,11 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<({String token, UserModel user})> loginWithGoogle(String idToken) async {
+    throw Exception('Masuk dengan Google tidak tersedia dalam mode simulasi.');
+  }
+
+  @override
   Future<void> logout() async {
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }

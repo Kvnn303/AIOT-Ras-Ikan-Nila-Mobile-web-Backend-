@@ -12,6 +12,8 @@ import '../../core/mock/mock_repositories.dart';
 import '../../core/network/api_client.dart';
 import '../../features/alerts/data/alert_repository.dart';
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/auth/data/google_id_token_provider.dart';
+import '../../features/auth/data/google_sign_in_id_token_provider.dart';
 import '../../features/auth/data/user_model.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/pond/data/pond_repository.dart';
@@ -46,6 +48,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (AppConstants.useMock) return MockAuthRepository();
   return AuthRepositoryImpl(ref.watch(apiClientProvider));
 });
+
+final googleIdTokenProviderProvider = Provider<GoogleIdTokenProvider>(
+  (_) => GoogleSignInIdTokenProvider(),
+);
 
 final pondRepositoryProvider = Provider<PondRepository>((ref) {
   if (AppConstants.useMock) return MockPondRepository();
@@ -180,6 +186,17 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<bool> login(String email, String password) async {
+    return _authenticate((repo) => repo.login(email, password));
+  }
+
+  Future<bool> loginWithGoogle(String idToken) async {
+    return _authenticate((repo) => repo.loginWithGoogle(idToken));
+  }
+
+  Future<bool> _authenticate(
+    Future<({String token, UserModel user})> Function(AuthRepository repo)
+        authenticate,
+  ) async {
     state = state.copyWith(
       isLoading: true,
       clearError: true,
@@ -187,7 +204,7 @@ class AuthNotifier extends Notifier<AuthState> {
     );
     try {
       final repo = ref.read(authRepositoryProvider);
-      final result = await repo.login(email, password);
+      final result = await authenticate(repo);
       final storage = ref.read(secureStorageProvider);
       await storage.write(
         key: AppConstants.userKey,
@@ -241,6 +258,9 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    try {
+      await ref.read(googleIdTokenProviderProvider).signOut();
+    } catch (_) {}
     try {
       await ref.read(authRepositoryProvider).logout();
     } catch (_) {}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/screens/main_nav_screen.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../theme/app_theme.dart';
+import '../data/google_id_token_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.initialMessage});
@@ -21,9 +24,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController(text: 'petugas@ras.local');
   final _passwordController = TextEditingController(text: 'password');
   bool _obscurePassword = true;
+  bool _googleReady = false;
+  bool _googleBusy = false;
+  String? _googleError;
+  StreamSubscription<String>? _googleEvents;
+
+  @override
+  void initState() {
+    super.initState();
+    final google = ref.read(googleIdTokenProviderProvider);
+    if (google.isConfigured) {
+      _googleEvents = google.idTokenEvents.listen(
+        (idToken) => unawaited(_submitGoogleToken(idToken)),
+        onError: (Object _) {
+          if (mounted) {
+            setState(() => _googleError = AppStrings.googleLoginError);
+          }
+        },
+      );
+      unawaited(_initializeGoogle(google));
+    }
+  }
+
+  Future<void> _initializeGoogle(GoogleIdTokenProvider google) async {
+    try {
+      await google.initialize();
+      if (mounted) setState(() => _googleReady = true);
+    } catch (_) {
+      if (mounted) setState(() => _googleError = AppStrings.googleLoginError);
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_googleEvents?.cancel());
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -31,6 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_googleError != null) setState(() => _googleError = null);
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     final ok = await ref.read(authProvider.notifier).login(email, password);
@@ -42,11 +77,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _startGoogleSignIn() async {
+    if (_googleBusy || !_googleReady) return;
+    setState(() {
+      _googleBusy = true;
+      _googleError = null;
+    });
+    try {
+      final idToken = await ref.read(googleIdTokenProviderProvider).signIn();
+      if (idToken != null) {
+        await _submitGoogleToken(idToken, alreadyBusy: true);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _googleError = AppStrings.googleLoginError);
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
+
+  Future<void> _submitGoogleToken(
+    String idToken, {
+    bool alreadyBusy = false,
+  }) async {
+    if (_googleBusy && !alreadyBusy) return;
+    if (!alreadyBusy) {
+      setState(() {
+        _googleBusy = true;
+        _googleError = null;
+      });
+    }
+    final ok = await ref.read(authProvider.notifier).loginWithGoogle(idToken);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const MainNavScreen()),
+        (_) => false,
+      );
+    } else {
+      final error = ref.read(authProvider).error;
+      setState(() {
+        _googleError = error ?? AppStrings.googleLoginError;
+        _googleBusy = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final theme = Theme.of(context);
-    final displayError = authState.error ?? widget.initialMessage;
+    final displayError =
+        _googleError ?? authState.error ?? widget.initialMessage;
+    final google = ref.watch(googleIdTokenProviderProvider);
     final emailError = authState.fieldErrors?['email']?.firstOrNull;
     final passwordError = authState.fieldErrors?['password']?.firstOrNull;
 
@@ -219,6 +301,90 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                       ),
+                      if (google.isConfigured) ...[
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            const Expanded(child: Divider()),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                AppStrings.googleLoginSeparator,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const Expanded(child: Divider()),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        if (google.requiresRenderedButton)
+                          SizedBox(
+                            key: const Key('google_login_button'),
+                            height: 44,
+                            child: !_googleReady
+                                ? const Center(
+                                    child: SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                  )
+                                : Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      IgnorePointer(
+                                        ignoring:
+                                            _googleBusy || authState.isLoading,
+                                        child: Opacity(
+                                          opacity:
+                                              _googleBusy || authState.isLoading
+                                              ? 0.55
+                                              : 1,
+                                          child: google.buildPlatformButton(),
+                                        ),
+                                      ),
+                                      if (_googleBusy || authState.isLoading)
+                                        const Center(
+                                          child: SizedBox.square(
+                                            dimension: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                          )
+                        else
+                          OutlinedButton.icon(
+                            key: const Key('google_login_button'),
+                            onPressed: !_googleReady ||
+                                    _googleBusy ||
+                                    authState.isLoading
+                                ? null
+                                : _startGoogleSignIn,
+                            icon: _googleBusy || authState.isLoading
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.g_mobiledata, size: 24),
+                            label: const Text(AppStrings.googleLoginButton),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radiusButton,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ],
                   ),
                 ),

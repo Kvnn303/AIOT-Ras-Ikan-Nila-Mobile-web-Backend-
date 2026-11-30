@@ -1,11 +1,14 @@
 // ── Repositories ─────────────────────────────────────────────────────────────
 library;
 
+import '../../../core/constants/app_strings.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/data/user_model.dart';
 
 abstract class AuthRepository {
   Future<({String token, UserModel user})> login(String email, String password);
+  Future<({String token, UserModel user})> loginWithGoogle(String idToken);
   Future<void> logout();
   Future<UserModel?> me();
 }
@@ -24,6 +27,30 @@ class AuthRepositoryImpl implements AuthRepository {
       'login',
       body: {'email': email, 'password': password},
     ) as Map<String, dynamic>;
+    return _storeLogin(data);
+  }
+
+  @override
+  Future<({String token, UserModel user})> loginWithGoogle(
+    String idToken,
+  ) async {
+    try {
+      final data = await _client.post(
+        'auth/google',
+        body: {'id_token': idToken},
+      ) as Map<String, dynamic>;
+      return await _storeLogin(data);
+    } on UnauthorizedException catch (error) {
+      throw UnauthorizedException(
+        AppStrings.googleAccountNotAllowed,
+        error.code,
+      );
+    }
+  }
+
+  Future<({String token, UserModel user})> _storeLogin(
+    Map<String, dynamic> data,
+  ) async {
     final token = data['token'] as String;
     final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
     await _client.saveToken(token);

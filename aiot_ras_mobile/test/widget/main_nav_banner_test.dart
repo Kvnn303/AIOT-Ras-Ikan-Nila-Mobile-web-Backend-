@@ -108,6 +108,10 @@ class _SessionFakeAuthRepo implements AuthRepository {
   ) async => throw UnimplementedError();
 
   @override
+  Future<({String token, UserModel user})> loginWithGoogle(String idToken) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> logout() async {}
 
   @override

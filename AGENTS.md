@@ -39,6 +39,7 @@ Folder induk: `C:\laragon\www\aiot ras`
 - Backend: `php artisan test`, `vendor/bin/pint --test`, `npm run build`.
 - Mobile: `flutter analyze`, `flutter test`.
 - Jalankan: `php artisan serve` lalu `http://127.0.0.1:8000/login`.
+- Demo Flutter web dengan Google SSO: `flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=GOOGLE_WEB_CLIENT_ID=<client-id-web>`.
 
 ## 5. Format laporan (wajib, jujur)
 1. Berkas dibuat/diubah

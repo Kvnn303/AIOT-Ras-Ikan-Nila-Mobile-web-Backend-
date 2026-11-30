@@ -8,6 +8,11 @@ class AppConstants {
   static const String apiPrefix = '/api/v1';
 
   // ignore: do_not_use_environment
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
+  // ignore: do_not_use_environment
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://127.0.0.1:8000',

@@ -13,8 +13,10 @@ Gunakan `--dart-define=API_BASE_URL=<host>` menunjuk ke **host backend tanpa `/a
 ```powershell
 cd aiot_ras_mobile
 flutter pub get
-flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=GOOGLE_WEB_CLIENT_ID=<client-id-web>
 ```
+
+`GOOGLE_WEB_CLIENT_ID` adalah Client ID web publik dari konfigurasi Google Identity Services, bukan secret. Jika nilainya kosong, tombol Google tidak ditampilkan dan login email/kata sandi tetap tersedia.
 
 Atau jalankan dalam mode data simulasi (tanpa server backend):
 

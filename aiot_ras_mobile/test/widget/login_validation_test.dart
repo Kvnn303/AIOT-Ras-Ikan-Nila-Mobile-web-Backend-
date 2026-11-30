@@ -37,6 +37,10 @@ class _LoginFakeAuthRepo implements AuthRepository {
   }
 
   @override
+  Future<({String token, UserModel user})> loginWithGoogle(String idToken) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> logout() async {}
 
   @override

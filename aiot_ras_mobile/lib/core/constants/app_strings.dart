@@ -43,6 +43,12 @@ class AppStrings {
   static const String passwordMinLength = 'Kata sandi minimal 6 karakter.';
   static const String loginButton = 'Masuk';
   static const String loggingIn = 'Memverifikasi...';
+  static const String googleLoginButton = 'Masuk dengan Google';
+  static const String googleLoginSeparator = 'atau';
+  static const String googleAccountNotAllowed =
+      'Akun Google ini tidak diizinkan masuk.';
+  static const String googleLoginError =
+      'Google tidak dapat digunakan saat ini. Silakan coba lagi.';
 
   // Beranda
   static const String homeTitle = 'Daftar Kolam';
