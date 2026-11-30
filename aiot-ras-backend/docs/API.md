@@ -121,3 +121,17 @@ const response = await fetch('/api/v1/ponds', {
 Untuk request yang mengubah data, ambil cookie `XSRF-TOKEN` setelah sesi login, decode nilainya, lalu kirim sebagai header `X-XSRF-TOKEN`. Sertakan `Accept: application/json` dan `credentials: 'same-origin'`. Request tanpa CSRF token yang sah ditolak.
 
 Polling lonceng memakai `GET /api/v1/alerts/recent` dengan sesi web yang sama.
+
+## Ringkasan dashboard admin
+
+`GET /api/v1/admin/summary` hanya dapat dipanggil admin dengan token Sanctum. Respons berisi jumlah kolam berdasarkan status `normal`, `warning`, `danger`, `offline`, dan `no_data`; perangkat (`total`, `active`, `offline`); peringatan (`active`, `unread`); serta pengguna (`total`, `active`, `admin`, `petugas`, `google_linked`). `by_status` memakai status akhir dari `PondService`; perangkat online/offline memakai `Device::isOnline()` dan batas `AIOT_DEVICE_OFFLINE_MINUTES`. Jumlah status kolam selalu mencakup total kolam. Respons tidak memuat email pengguna, `google_id`, hash, maupun kunci perangkat. `generated_at` adalah UTC berakhiran `Z`.
+
+```powershell
+curl.exe --silent --show-error `
+  -H 'Accept: application/json' -H "Authorization: Bearer $token" `
+  http://127.0.0.1:8000/api/v1/admin/summary
+```
+
+## Metadata login pada Pengguna admin
+
+`GET /api/v1/users` dan `GET /api/v1/users/{user}` menambahkan `google_linked`, `last_login_at`, dan `last_login_method`. Waktu login berupa ISO 8601 UTC berakhiran `Z`; akun yang belum login memiliki `last_login_at` dan `last_login_method` bernilai `null`. Nilai `google_id` tidak pernah dikirim. Respons autentikasi (`/login`, `/auth/google`, `/me`) tetap memakai bentuk profil sebelumnya.

@@ -12,6 +12,24 @@ use Illuminate\Validation\ValidationException;
 
 class PondService
 {
+    public const STATUS_NORMAL = 'normal';
+
+    public const STATUS_WARNING = 'warning';
+
+    public const STATUS_DANGER = 'danger';
+
+    public const STATUS_OFFLINE = 'offline';
+
+    public const STATUS_NO_DATA = 'no_data';
+
+    public const DISPLAY_STATUSES = [
+        self::STATUS_NORMAL,
+        self::STATUS_WARNING,
+        self::STATUS_DANGER,
+        self::STATUS_OFFLINE,
+        self::STATUS_NO_DATA,
+    ];
+
     /**
      * Mengambil daftar kolam dengan kalkulasi status ringkasan tanpa N+1.
      *
@@ -20,8 +38,6 @@ class PondService
     public function listPonds(bool $onlyActive = false): Collection
     {
         $thresholds = Threshold::all()->keyBy('parameter');
-        $offlineMinutes = (int) config('aiot.device_offline_minutes', 5);
-
         $query = Pond::withCount(['devices', 'activeAlerts'])
             ->with(['latestReading', 'latestActiveDevice']);
 
@@ -34,7 +50,7 @@ class PondService
         foreach ($ponds as $pond) {
             $reading = $pond->latestReading;
             $parameterStatuses = [];
-            $worstLevel = 'normal';
+            $worstLevel = self::STATUS_NORMAL;
 
             if ($reading) {
                 foreach (SensorParameter::all() as $param) {
@@ -50,10 +66,10 @@ class PondService
                     $eval = ThresholdEvaluator::evaluate($param, (float) $value, $threshold);
                     $parameterStatuses[$param] = $eval->level;
 
-                    if ($eval->level === 'danger') {
-                        $worstLevel = 'danger';
-                    } elseif ($eval->level === 'warning' && $worstLevel !== 'danger') {
-                        $worstLevel = 'warning';
+                    if ($eval->level === self::STATUS_DANGER) {
+                        $worstLevel = self::STATUS_DANGER;
+                    } elseif ($eval->level === self::STATUS_WARNING && $worstLevel !== self::STATUS_DANGER) {
+                        $worstLevel = self::STATUS_WARNING;
                     }
                 }
 
@@ -69,17 +85,15 @@ class PondService
             }
 
             $device = $pond->latestActiveDevice;
-            $isOffline = ! $device
-                || $device->last_seen_at === null
-                || $device->last_seen_at->lt(now()->subMinutes($offlineMinutes));
+            $isOffline = ! $device || ! $device->isOnline();
             $pond->setAttribute('computed_device_offline', $isOffline);
             $pond->setAttribute('computed_parameter_statuses', $parameterStatuses);
 
             // Satu status akhir per kolam sesuai DESIGN.md 5.1:
             // Belum ada data > Offline > Bahaya > Waspada > Normal.
             $displayStatus = match (true) {
-                $reading === null => 'no_data',
-                $isOffline => 'offline',
+                $reading === null => self::STATUS_NO_DATA,
+                $isOffline => self::STATUS_OFFLINE,
                 default => $worstLevel,
             };
             $pond->setAttribute('computed_display_status', $displayStatus);

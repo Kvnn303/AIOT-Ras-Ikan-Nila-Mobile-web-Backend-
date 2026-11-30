@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
+use App\Http\Resources\AdminUserResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\UserService;
@@ -28,7 +29,9 @@ class UserController extends Controller
 
         $users = $this->userService->listUsers($role, $search);
 
-        return UserResource::collection($users);
+        return $request->is('api/v1/users')
+            ? AdminUserResource::collection($users)
+            : UserResource::collection($users);
     }
 
     /**
@@ -46,9 +49,11 @@ class UserController extends Controller
     /**
      * GET /api/users/{user}
      */
-    public function show(User $user): UserResource
+    public function show(Request $request, User $user): UserResource
     {
-        return new UserResource($user);
+        return $request->is('api/v1/users/*')
+            ? new AdminUserResource($user)
+            : new UserResource($user);
     }
 
     /**

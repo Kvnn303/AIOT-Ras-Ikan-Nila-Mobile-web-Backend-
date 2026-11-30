@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminSummaryController;
 use App\Http\Controllers\Api\Admin\DeviceAdminController;
 use App\Http\Controllers\Api\Admin\PondAdminController;
 use App\Http\Controllers\Api\Admin\ThresholdAdminController;
@@ -54,6 +55,9 @@ $registerApiRoutes = function (): void {
 
 Route::middleware('api.deprecated')->group($registerApiRoutes);
 Route::prefix('v1')->group($registerApiRoutes);
+
+Route::middleware(['auth:sanctum', 'throttle:api-user', 'role:admin'])
+    ->get('v1/admin/summary', AdminSummaryController::class);
 
 Route::middleware(['auth:sanctum', 'throttle:api-user', 'role:admin,petugas'])
     ->get('v1/alerts/recent', [AlertController::class, 'recent']);

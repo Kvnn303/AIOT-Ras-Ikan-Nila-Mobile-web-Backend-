@@ -361,7 +361,7 @@ paths:
           description: Koleksi pengguna
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/UserCollection' }
+              schema: { $ref: '#/components/schemas/AdminUserCollection' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/Throttled' }
@@ -399,7 +399,7 @@ paths:
           description: Pengguna
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/UserEnvelope' }
+              schema: { $ref: '#/components/schemas/AdminUserEnvelope' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -458,6 +458,34 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/Throttled' }
+  /api/v1/admin/summary:
+    get:
+      tags: [Admin]
+      summary: Ringkasan operasional untuk dashboard admin
+      description: >-
+        Menghitung status kolam melalui aturan PondService dan status online perangkat
+        melalui batas waktu Device::isOnline. Respons hanya berisi jumlah agregat.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Ringkasan jumlah kolam, perangkat, peringatan, dan pengguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSummaryEnvelope' }
+              example:
+                data:
+                  ponds:
+                    total: 12
+                    active: 10
+                    by_status: { normal: 6, warning: 2, danger: 1, offline: 2, no_data: 1 }
+                  devices: { total: 14, active: 12, offline: 3 }
+                  alerts: { active: 3, unread: 2 }
+                  users: { total: 5, active: 4, admin: 1, petugas: 4, google_linked: 2 }
+                  generated_at: '2026-11-30T04:00:00Z'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '500': { $ref: '#/components/responses/ServerError' }
   /api/v1/admin/ponds:
     get:
       tags: [Admin]
@@ -878,6 +906,15 @@ components:
         email_verified_at: { type: string, format: date-time, nullable: true }
         created_at: { type: string, format: date-time, nullable: true }
         updated_at: { type: string, format: date-time, nullable: true }
+    AdminUser:
+      allOf:
+        - { $ref: '#/components/schemas/User' }
+        - type: object
+          required: [google_linked, last_login_at, last_login_method]
+          properties:
+            google_linked: { type: boolean, description: True bila akun tertaut ke Google; nilai google_id tidak pernah dikirim. }
+            last_login_at: { type: string, format: date-time, nullable: true, description: Waktu UTC berakhiran Z. }
+            last_login_method: { type: string, enum: [password, google], nullable: true }
     UserWrite:
       type: object
       properties:
@@ -1032,6 +1069,12 @@ components:
       properties:
         message: { type: string }
     UserEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/User' } } }
+    AdminUserEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/AdminUser' } } }
+    AdminSummaryEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/AdminSummary' }
     PondEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Pond' } } }
     DeviceEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Device' } } }
     ThresholdEnvelope: { type: object, properties: { data: { $ref: '#/components/schemas/Threshold' } } }
@@ -1053,6 +1096,49 @@ components:
         prev: { type: string, nullable: true }
         next: { type: string, nullable: true }
     UserCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/User' } }, meta: { $ref: '#/components/schemas/PaginationMeta' }, links: { $ref: '#/components/schemas/PaginationLinks' } } }
+    AdminUserCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }, meta: { $ref: '#/components/schemas/PaginationMeta' }, links: { $ref: '#/components/schemas/PaginationLinks' } } }
+    AdminSummary:
+      type: object
+      required: [ponds, devices, alerts, users, generated_at]
+      properties:
+        ponds:
+          type: object
+          required: [total, active, by_status]
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            by_status:
+              type: object
+              required: [normal, warning, danger, offline, no_data]
+              properties:
+                normal: { type: integer }
+                warning: { type: integer }
+                danger: { type: integer }
+                offline: { type: integer }
+                no_data: { type: integer }
+        devices:
+          type: object
+          required: [total, active, offline]
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            offline: { type: integer }
+        alerts:
+          type: object
+          required: [active, unread]
+          properties:
+            active: { type: integer }
+            unread: { type: integer }
+        users:
+          type: object
+          required: [total, active, admin, petugas, google_linked]
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            admin: { type: integer }
+            petugas: { type: integer }
+            google_linked: { type: integer }
+        generated_at: { type: string, format: date-time, example: '2026-11-30T04:00:00Z' }
     PondCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Pond' } }, meta: { type: object }, links: { type: object } } }
     DeviceCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Device' } }, meta: { type: object }, links: { type: object } } }
     ThresholdCollection: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Threshold' } } } }

@@ -39,6 +39,10 @@ class AuthService
             ];
         }
 
+        $user->last_login_at = now();
+        $user->last_login_method = 'password';
+        $user->save();
+
         // 3. Autentikasi sukses -> buat Sanctum token
         $token = $user->createToken('auth_token')->plainTextToken;
 

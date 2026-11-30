@@ -62,6 +62,26 @@ class AuthTest extends TestCase
             ]);
     }
 
+    public function test_successful_password_login_records_login_time_and_method(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'login-metadata@ras.local',
+            'password' => 'password123',
+            'is_active' => true,
+            'role' => User::ROLE_PETUGAS,
+            'last_login_at' => null,
+            'last_login_method' => null,
+        ]);
+
+        $this->postJson('/api/v1/login', [
+            'email' => 'login-metadata@ras.local',
+            'password' => 'password123',
+        ])->assertOk();
+
+        $this->assertNotNull($user->fresh()->last_login_at);
+        $this->assertSame('password', $user->fresh()->last_login_method);
+    }
+
     public function test_login_non_existent_email_returns_401(): void
     {
         $response = $this->postJson('/api/login', [
