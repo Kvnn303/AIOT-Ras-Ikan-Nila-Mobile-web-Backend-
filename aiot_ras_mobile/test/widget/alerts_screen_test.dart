@@ -48,7 +48,7 @@ class _FakeAlertRepository implements AlertRepository {
       message: old.message,
       triggeredAt: old.triggeredAt,
       resolvedAt: old.resolvedAt,
-      readAt: DateTime.now().toUtc().toIso8601String(),
+      readAt: DateTime.utc(2026, 11, 19, 8, 1).toIso8601String(),
       isActive: old.isActive,
     );
     alerts[index] = updated;
@@ -94,7 +94,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [alertRepositoryProvider.overrideWithValue(repo)],
-        child: MaterialApp(theme: AppTheme.light(), home: const AlertsScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: AlertsScreen(nowProvider: () => DateTime(2026, 11, 25, 10)),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -169,6 +172,7 @@ void main() {
       final callsBefore = repo.listCalls;
 
       await tester.tap(find.byKey(const Key('alert-mark-read-1')));
+      await tester.pump();
       await tester.pumpAndSettle();
 
       expect(repo.alerts.first.readAt, isNotNull);

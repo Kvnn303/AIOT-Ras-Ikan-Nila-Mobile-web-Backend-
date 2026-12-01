@@ -57,6 +57,8 @@ class _FakeAdminPondRepository implements AdminPondRepository {
   Object? listError;
   Object? createError;
   Object? deleteError;
+  Object? updateError;
+  Completer<void>? updateGate;
   Completer<void>? createGate;
 
   @override
@@ -95,6 +97,8 @@ class _FakeAdminPondRepository implements AdminPondRepository {
     required bool isActive,
   }) async {
     updateCalls++;
+    await updateGate?.future;
+    if (updateError case final error?) throw error;
     final updated = _pond(id, name, location, isActive);
     ponds = ponds.map((pond) => pond.id == id ? updated : pond).toList();
     return updated;
@@ -227,7 +231,10 @@ void main() {
           unreadAlertCountProvider.overrideWith((ref) async => 0),
           notificationServiceProvider.overrideWithValue(_NoOpNotificationService()),
         ],
-        child: MaterialApp(theme: AppTheme.light(), home: const MainNavScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const MainNavScreen(animateLiveIndicators: false),
+        ),
       ),
     );
     await tester.pump();
@@ -258,7 +265,10 @@ void main() {
           unreadAlertCountProvider.overrideWith((ref) async => 0),
           notificationServiceProvider.overrideWithValue(_NoOpNotificationService()),
         ],
-        child: MaterialApp(theme: AppTheme.light(), home: const MainNavScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const MainNavScreen(animateLiveIndicators: false),
+        ),
       ),
     );
     await tester.pump();
@@ -303,7 +313,7 @@ void main() {
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: width == 480 ? ThemeMode.dark : ThemeMode.light,
-              home: const MainNavScreen(),
+              home: const MainNavScreen(animateLiveIndicators: false),
             ),
           ),
         );
@@ -393,9 +403,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kolam Utara'), findsOneWidget);
     expect(find.text('Kolam Selatan'), findsNothing);
-    await tester.enterText(find.byKey(const Key('admin-pond-search')), 'utara');
+    await tester.tap(find.byKey(const Key('pond-filter-inactive')));
+    await tester.pumpAndSettle();
+    expect(find.text('Kolam Selatan'), findsOneWidget);
+    expect(find.text('Kolam Utara'), findsNothing);
+    await tester.tap(find.byKey(const Key('pond-filter-all')));
     await tester.pumpAndSettle();
     expect(find.text('Kolam Utara'), findsOneWidget);
+    expect(find.text('Kolam Selatan'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('admin-pond-search')), 'utara');
+    await tester.pump();
+    expect(find.text('Kolam Selatan'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.text('Kolam Utara'), findsOneWidget);
+    expect(find.text('Kolam Selatan'), findsNothing);
+  });
+
+  testWidgets('saklar kolam kembali bila server menolak', (tester) async {
+    final repository = _FakeAdminPondRepository([_pond(1, 'Kolam Satu', 'Area A', true)])
+      ..updateError = const ConflictException('Status kolam ditolak.')
+      ..updateGate = Completer<void>();
+    await pumpPonds(tester, repository);
+
+    await tester.tap(find.byKey(const Key('pond-toggle-1')));
+    await tester.pump();
+    expect(
+      tester.widget<SwitchListTile>(find.byKey(const Key('pond-toggle-1'))).value,
+      isFalse,
+    );
+    repository.updateGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<SwitchListTile>(find.byKey(const Key('pond-toggle-1'))).value,
+      isTrue,
+    );
+    expect(find.text('Status kolam ditolak.'), findsOneWidget);
   });
 
   testWidgets('tarik untuk menyegarkan memuat ulang daftar kolam', (tester) async {
@@ -526,6 +570,7 @@ void main() {
     expect(find.text('Hapus kolam?'), findsOneWidget);
     expect(repository.deleteCalls, 0);
     await tester.tap(find.byKey(const Key('pond-delete-confirm')));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(repository.deleteCalls, 1);

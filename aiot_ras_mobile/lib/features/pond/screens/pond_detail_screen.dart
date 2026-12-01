@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_motion.dart';
 import '../../../core/constants/sensor_constants.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/status_utils.dart';
@@ -14,15 +18,23 @@ import '../../../shared/widgets/status_banner.dart';
 import '../../../theme/app_theme.dart';
 import '../../readings/data/reading_model.dart';
 import '../../readings/reading_providers.dart';
+import '../../readings/screens/history_screen.dart';
 import '../data/pond_model.dart';
+
+enum _DetailRange { hours6, hours24, days7 }
 
 /// Detail kolam (DESIGN.md 6.4/6.5/7): spanduk status penuh lebar, lalu kartu
 /// parameter dua kolom berisi nilai, rentang dari `thresholds`, bilah posisi,
 /// sparkline 24 jam, dan waktu pembacaan.
 class PondDetailScreen extends ConsumerStatefulWidget {
-  const PondDetailScreen({super.key, required this.pond});
+  const PondDetailScreen({
+    super.key,
+    required this.pond,
+    this.nowProvider,
+  });
 
   final PondModel pond;
+  final DateTime Function()? nowProvider;
 
   @override
   ConsumerState<PondDetailScreen> createState() => _PondDetailScreenState();
@@ -32,6 +44,8 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
   /// Batas awal sparkline 24 jam. Dihitung sekali per muat/segarkan agar
   /// `SeriesParams` stabil dan tidak memicu permintaan berulang.
   late String _sparklineFrom;
+  late String _sparklineTo;
+  _DetailRange _range = _DetailRange.hours24;
 
   @override
   void initState() {
@@ -40,7 +54,13 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
   }
 
   String _computeFrom() {
-    final since = DateTime.now().toUtc().subtract(const Duration(hours: 24));
+    final now = (widget.nowProvider?.call() ?? DateTime.now()).toUtc();
+    final span = switch (_range) {
+      _DetailRange.hours6 => const Duration(hours: 6),
+      _DetailRange.hours24 => const Duration(hours: 24),
+      _DetailRange.days7 => const Duration(days: 7),
+    };
+    final since = now.subtract(span);
     final rounded = DateTime.utc(
       since.year,
       since.month,
@@ -48,6 +68,7 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
       since.hour,
       (since.minute ~/ 5) * 5,
     );
+    _sparklineTo = now.toIso8601String();
     return rounded.toIso8601String();
   }
 
@@ -56,6 +77,15 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
     ref.invalidate(latestReadingProvider(widget.pond.id));
     ref.invalidate(thresholdsProvider);
     await ref.read(latestReadingProvider(widget.pond.id).future);
+  }
+
+  void _selectRange(_DetailRange range) {
+    if (_range == range) return;
+    unawaited(AppHaptics.selectionClick());
+    setState(() {
+      _range = range;
+      _sparklineFrom = _computeFrom();
+    });
   }
 
   String _statusOf(LatestReadingResponse? latest) {
@@ -133,6 +163,17 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
                       title: _bannerTitle(level, data),
                       description: _bannerDescription(level, data),
                     ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      key: const Key('detail-range-controls'),
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _rangeChip(AppStrings.range6h, '6h', _DetailRange.hours6),
+                        _rangeChip(AppStrings.range24h, '24h', _DetailRange.hours24),
+                        _rangeChip(AppStrings.range7d, '7d', _DetailRange.days7),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -197,8 +238,11 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
                                                 SeriesParams(
                                                   pondId: widget.pond.id,
                                                   parameter: meta.key,
-                                                  bucket: 'hour',
+                                                  bucket: _range == _DetailRange.days7
+                                                      ? 'day'
+                                                      : 'hour',
                                                   from: _sparklineFrom,
+                                                  to: _sparklineTo,
                                                 ),
                                               ),
                                             )
@@ -206,6 +250,15 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
                                             ?.data,
                                   recordedAt: recordedAt,
                                   offline: offline,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => HistoryScreen(
+                                        initialPondId: widget.pond.id,
+                                        initialParameter: meta.key,
+                                        nowProvider: widget.nowProvider,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                           ],
@@ -218,13 +271,26 @@ class _PondDetailScreenState extends ConsumerState<PondDetailScreen> {
             },
             loading: () => const _DetailSkeleton(),
             error: (err, _) => Center(
-              child: ErrorState(onRetry: _refresh, detail: err.toString()),
+              child: ErrorState(
+                onRetry: _refresh,
+                detail: err is AppException
+                    ? err.message
+                    : 'Tidak dapat memuat detail kolam.',
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _rangeChip(String label, String key, _DetailRange range) =>
+      ChoiceChip(
+        key: Key('detail-range-$key'),
+        label: Text(label),
+        selected: _range == range,
+        onSelected: (_) => _selectRange(range),
+      );
 
   String _bannerTitle(String level, LatestReadingResponse data) {
     if (level == StatusLevels.noData) return AppStrings.noData;

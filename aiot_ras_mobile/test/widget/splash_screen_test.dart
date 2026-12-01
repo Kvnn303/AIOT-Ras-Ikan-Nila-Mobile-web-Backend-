@@ -135,7 +135,8 @@ void main() {
       expect(find.byType(SplashScreen), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
+      // MainNavScreen memuat LivePulseDot berulang; cukup tuntaskan transisi.
+      await tester.pump(const Duration(milliseconds: 250));
       // Setelah 1,0 detik dan sesi valid -> navigasi ke MainNavScreen
       expect(find.byType(MainNavScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());

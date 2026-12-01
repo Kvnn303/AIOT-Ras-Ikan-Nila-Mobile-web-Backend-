@@ -1,4 +1,5 @@
 import 'package:aiot_ras_mobile/core/errors/app_exception.dart';
+import 'package:aiot_ras_mobile/core/widgets/loading_button.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/core/constants/sensor_constants.dart';
 import 'package:aiot_ras_mobile/features/admin/data/admin_threshold_model.dart';
@@ -168,6 +169,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('pencarian ambang memakai debounce 300 ms', (tester) async {
+    await pumpThresholds(tester, _FakeAdminThresholdRepository(_thresholdFixtures()));
+    final search = find.byKey(const Key('admin-threshold-search'));
+    await tester.enterText(search, 'amonia');
+    await tester.pump();
+
+    expect(find.byKey(const Key('admin-threshold-card-ph')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('admin-threshold-card-ammonia')), findsOneWidget);
+    expect(find.byKey(const Key('admin-threshold-card-ph')), findsNothing);
+  });
+
   testWidgets('galat memuat tampil dan tombol Coba lagi memuat ulang', (
     tester,
   ) async {
@@ -196,11 +209,11 @@ void main() {
     await tester.tap(find.byKey(const Key('admin-threshold-edit-ph')));
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('threshold-save-ph'));
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+    expect(tester.widget<LoadingButton>(save).onPressed, isNull);
 
     await tester.enterText(find.byKey(const Key('threshold-normal-min-ph')), '9,5');
     await tester.enterText(find.byKey(const Key('threshold-normal-max-ph')), '8,5');
-    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+    expect(tester.widget<LoadingButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('threshold-confirm-save')), findsNothing);
@@ -237,7 +250,7 @@ void main() {
     await tester.enterText(normalMax, '8,5');
     await tester.pump();
     await tester.ensureVisible(save);
-    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+    expect(tester.widget<LoadingButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
 

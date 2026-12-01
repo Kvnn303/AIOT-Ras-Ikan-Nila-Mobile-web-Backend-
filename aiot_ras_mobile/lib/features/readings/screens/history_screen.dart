@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_motion.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/constants/sensor_constants.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/number_formatter.dart';
@@ -42,10 +45,21 @@ enum TimeRange {
   final Duration span;
 }
 
+String _historyErrorMessage(Object? error) => error is AppException
+    ? error.message
+    : 'Tidak dapat memuat data riwayat.';
+
 class HistoryScreen extends ConsumerStatefulWidget {
-  const HistoryScreen({super.key, this.nowProvider});
+  const HistoryScreen({
+    super.key,
+    this.nowProvider,
+    this.initialPondId,
+    this.initialParameter,
+  });
 
   final DateTime Function()? nowProvider;
+  final int? initialPondId;
+  final String? initialParameter;
 
   @override
   ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
@@ -83,6 +97,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedPondId = widget.initialPondId;
+    if (widget.initialParameter != null &&
+        SensorConstants.findByKey(widget.initialParameter!) != null) {
+      _selectedParam = widget.initialParameter!;
+    }
     _recomputeWindow();
   }
 
@@ -108,6 +127,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   void _changeRange(TimeRange range) {
+    if (_selectedRange == range) return;
+    unawaited(AppHaptics.selectionClick());
     setState(() {
       _selectedRange = range;
       _currentPage = 1;
@@ -117,6 +138,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   void _changeParam(String param) {
+    if (_selectedParam == param) return;
+    unawaited(AppHaptics.selectionClick());
     setState(() {
       _selectedParam = param;
       _currentPage = 1;
@@ -323,7 +346,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     else if (seriesAsync.hasError && series == null)
                       ErrorState(
                         onRetry: _refresh,
-                        detail: seriesAsync.error.toString(),
+                        detail: _historyErrorMessage(seriesAsync.error),
                       )
                     else if (_showTable)
                       _SeriesTable(
@@ -356,7 +379,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       ),
                       AnimatedOpacity(
                         opacity: dimmed ? 0.45 : 1,
-                        duration: const Duration(milliseconds: 150),
+                        duration: AppMotion.duration(context, AppMotion.fast),
                         child: _ChartCard(
                           points: windowPoints,
                           allPoints: series?.data ?? const [],
@@ -404,7 +427,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             },
             loading: () => const _ChartSkeleton(),
             error: (err, _) => Center(
-              child: ErrorState(onRetry: _refresh, detail: err.toString()),
+              child: ErrorState(
+                onRetry: _refresh,
+                detail: _historyErrorMessage(err),
+              ),
             ),
           ),
         ),
@@ -988,7 +1014,7 @@ class _ChartCard extends StatelessWidget {
             ),
         ],
       ),
-      duration: const Duration(milliseconds: 150),
+      duration: AppMotion.duration(context, AppMotion.fast),
     );
   }
 
@@ -1233,7 +1259,10 @@ class _ReadingsList extends StatelessWidget {
       ),
       error: (err, _) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: ErrorState(onRetry: onRetry, detail: err.toString()),
+        child: ErrorState(
+          onRetry: onRetry,
+          detail: _historyErrorMessage(err),
+        ),
       ),
     );
   }

@@ -65,6 +65,14 @@ class AppStrings {
   static const String offline = 'Offline';
   static const String noDataYet = 'Belum ada data';
   static const String dataLast = 'Data terakhir';
+  static const String filterAllPonds = 'Semua';
+  static const String filterNormal = 'Normal';
+  static const String filterWarning = 'Waspada';
+  static const String filterDanger = 'Bahaya';
+  static const String filterOffline = 'Offline';
+  static const String filterNoData = 'Tanpa data';
+  static const String homeFilterEmpty = 'Tidak ada kolam pada status ini.';
+  static String homePondCount(int count) => '$count kolam';
 
   // Detail Kolam
   static const String pondDetailTitle = 'Kondisi Sensor';
@@ -77,6 +85,7 @@ class AppStrings {
   static const String range24h = '24 Jam';
   static const String range7d = '7 Hari';
   static const String range30d = '30 Hari';
+  static const String range6h = '6 Jam';
   static const String readingsList = 'Daftar Pembacaan';
   static const String normalRange = 'Rentang Normal: ';
   static const String noSeriesData = 'Belum ada data grafik untuk parameter ini.';

@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/constants/app_motion.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/loading_button.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/search_debouncer.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/skeleton_box.dart';
 import '../../../theme/app_theme.dart';
@@ -17,7 +22,12 @@ import 'admin_access_denied_screen.dart';
 enum _DeviceFilter { all, active, inactive }
 
 class AdminDevicesScreen extends ConsumerStatefulWidget {
-  const AdminDevicesScreen({super.key});
+  const AdminDevicesScreen({
+    super.key,
+    this.searchDebounceDuration = const Duration(milliseconds: 300),
+  });
+
+  final Duration searchDebounceDuration;
 
   @override
   ConsumerState<AdminDevicesScreen> createState() => _AdminDevicesScreenState();
@@ -28,9 +38,23 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
   String _query = '';
   _DeviceFilter _filter = _DeviceFilter.all;
   final Set<int> _busyIds = {};
+  final Map<int, bool> _optimisticActive = {};
+  late final SearchDebouncer _searchDebouncer;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchDebouncer = SearchDebouncer(
+      duration: widget.searchDebounceDuration,
+      onValue: (value) {
+        if (mounted) setState(() => _query = value);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _searchDebouncer.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -62,9 +86,7 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
               child: TextField(
                 key: const Key('admin-device-search'),
                 controller: _searchController,
-                onChanged: (value) => setState(
-                  () => _query = value.trim().toLowerCase(),
-                ),
+                onChanged: _searchDebouncer.schedule,
                 decoration: InputDecoration(
                   labelText: 'Cari perangkat',
                   prefixIcon: const Icon(Icons.search),
@@ -73,6 +95,7 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
                       : IconButton(
                           tooltip: 'Hapus pencarian',
                           onPressed: () {
+                            _searchDebouncer.dispose();
                             _searchController.clear();
                             setState(() => _query = '');
                           },
@@ -84,15 +107,14 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
                 ),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   _filterChip('Semua', _DeviceFilter.all),
-                  const SizedBox(width: 8),
                   _filterChip('Aktif', _DeviceFilter.active),
-                  const SizedBox(width: 8),
                   _filterChip('Nonaktif', _DeviceFilter.inactive),
                 ],
               ),
@@ -158,12 +180,13 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
 
   Widget _deviceList(List<AdminDevice> devices, Map<int, String> pondNames) {
     final filtered = devices.where((device) {
+      final active = _optimisticActive[device.id] ?? device.isActive;
       final matchesText = device.name.toLowerCase().contains(_query) ||
           (pondNames[device.pondId] ?? '').toLowerCase().contains(_query);
       final matchesStatus = switch (_filter) {
         _DeviceFilter.all => true,
-        _DeviceFilter.active => device.isActive,
-        _DeviceFilter.inactive => !device.isActive,
+        _DeviceFilter.active => active,
+        _DeviceFilter.inactive => !active,
       };
       return matchesText && matchesStatus;
     }).toList();
@@ -199,6 +222,7 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
                 final device = filtered[index];
                 return _DeviceCard(
                   device: device,
+                  isActive: _optimisticActive[device.id] ?? device.isActive,
                   pondName: pondNames[device.pondId] ?? 'Kolam #${device.pondId}',
                   busy: _busyIds.contains(device.id),
                   onEdit: () => _openForm(device),
@@ -265,18 +289,22 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
 
   Future<void> _setActive(AdminDevice device, bool active) async {
     if (!_busyIds.add(device.id)) return;
-    setState(() {});
+    if (!active) unawaited(AppHaptics.mediumImpact());
+    setState(() => _optimisticActive[device.id] = active);
     try {
       await ref.read(adminDeviceRepositoryProvider).setActive(device, active);
       if (mounted) {
+        _optimisticActive.remove(device.id);
         ref.invalidate(adminDeviceListProvider);
         _showMessage(
           active ? 'Perangkat diaktifkan.' : 'Perangkat dinonaktifkan.',
         );
       }
     } on AppException catch (error) {
+      _optimisticActive.remove(device.id);
       _showMessage(error.message);
     } catch (_) {
+      _optimisticActive.remove(device.id);
       _showMessage('Tidak dapat memperbarui status perangkat.');
     } finally {
       _busyIds.remove(device.id);
@@ -306,6 +334,7 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
       ),
     );
     if (confirmed != true) return;
+    unawaited(AppHaptics.mediumImpact());
     try {
       await ref.read(adminDeviceRepositoryProvider).deleteDevice(device.id);
       if (mounted) {
@@ -354,6 +383,7 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
       ),
     );
     if (confirmed != true) return;
+    unawaited(AppHaptics.mediumImpact());
     if (!_busyIds.add(device.id)) return;
     setState(() {});
     try {
@@ -407,13 +437,24 @@ class _AdminDevicesScreenState extends ConsumerState<AdminDevicesScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.info_outline, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(message)),
+            ],
+          ),
+        ),
+      );
   }
 }
 
 class _DeviceCard extends StatelessWidget {
   const _DeviceCard({
     required this.device,
+    required this.isActive,
     required this.pondName,
     required this.busy,
     required this.onEdit,
@@ -423,6 +464,7 @@ class _DeviceCard extends StatelessWidget {
   });
 
   final AdminDevice device;
+  final bool isActive;
   final String pondName;
   final bool busy;
   final VoidCallback onEdit;
@@ -433,7 +475,7 @@ class _DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final activeColor = device.isActive
+    final activeColor = isActive
         ? context.tokens.normalOn
         : context.tokens.offlineColor;
     return Card(
@@ -451,7 +493,7 @@ class _DeviceCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  device.isActive
+                  isActive
                       ? Icons.check_circle_outline
                       : Icons.pause_circle_outline,
                   color: activeColor,
@@ -459,7 +501,7 @@ class _DeviceCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  device.isActive ? 'Aktif' : 'Nonaktif',
+                  isActive ? 'Aktif' : 'Nonaktif',
                   key: Key('device-status-${device.id}'),
                   style: TextStyle(color: activeColor),
                 ),
@@ -492,9 +534,9 @@ class _DeviceCard extends StatelessWidget {
             SwitchListTile.adaptive(
               key: Key('device-toggle-${device.id}'),
               contentPadding: EdgeInsets.zero,
-              value: device.isActive,
+              value: isActive,
               onChanged: busy ? null : onToggle,
-              title: Text(device.isActive ? 'Perangkat aktif' : 'Perangkat nonaktif'),
+              title: Text(isActive ? 'Perangkat aktif' : 'Perangkat nonaktif'),
             ),
             Wrap(
               spacing: 8,
@@ -641,6 +683,7 @@ class _DeviceFormDialogState extends State<_DeviceFormDialog> {
       width: 440,
       child: Form(
         key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -693,7 +736,12 @@ class _DeviceFormDialogState extends State<_DeviceFormDialog> {
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), style: TextButton.styleFrom(minimumSize: const Size(64, 48)), child: const Text('Batal')),
-      FilledButton(key: const Key('device-save'), onPressed: _saving ? null : _submit, style: FilledButton.styleFrom(minimumSize: const Size(64, 48)), child: Text(_saving ? 'Menyimpan...' : 'Simpan')),
+      LoadingButton(
+        key: const Key('device-save'),
+        onPressed: _submit,
+        loading: _saving,
+        label: 'Simpan',
+      ),
     ],
   );
 }

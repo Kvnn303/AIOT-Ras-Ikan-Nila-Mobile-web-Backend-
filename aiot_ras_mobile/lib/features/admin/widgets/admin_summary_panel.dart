@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/status_utils.dart';
+import '../../../core/widgets/count_up_text.dart';
+import '../../../core/widgets/pressable_scale.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../shared/widgets/skeleton_box.dart';
-import '../../../theme/app_theme.dart';
 import '../data/admin_summary_model.dart';
 
 class AdminSummaryPanel extends StatelessWidget {
@@ -77,6 +79,7 @@ class _SummaryCards extends StatelessWidget {
         children: [
           _SummaryCard(
             key: const Key('admin-summary-card-ponds'),
+            index: 0,
             width: width,
             title: 'Kolam',
             icon: Icons.water_outlined,
@@ -111,9 +114,10 @@ class _SummaryCards extends StatelessWidget {
                       children: [
                         Expanded(child: StatusChip(level: level)),
                         const SizedBox(width: 6),
-                        Text(
-                          '${summary.ponds.byStatus[level] ?? 0}',
+                        CountUpText(
                           key: Key('admin-summary-status-${_statusKey(level)}'),
+                          value: (summary.ponds.byStatus[level] ?? 0).toDouble(),
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ],
                     ),
@@ -123,6 +127,7 @@ class _SummaryCards extends StatelessWidget {
           ),
           _SummaryCard(
             key: const Key('admin-summary-card-devices'),
+            index: 1,
             width: width,
             title: 'Perangkat',
             icon: Icons.sensors_outlined,
@@ -149,9 +154,10 @@ class _SummaryCards extends StatelessWidget {
                     Expanded(
                       child: Text('Offline', overflow: TextOverflow.ellipsis),
                     ),
-                    Text(
-                      '${summary.devices.offline}',
+                    CountUpText(
                       key: const Key('admin-summary-devices-offline'),
+                      value: summary.devices.offline.toDouble(),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ],
                 ),
@@ -160,6 +166,7 @@ class _SummaryCards extends StatelessWidget {
           ),
           _SummaryCard(
             key: const Key('admin-summary-card-alerts'),
+            index: 2,
             width: width,
             title: 'Peringatan',
             icon: Icons.notifications_none_outlined,
@@ -184,6 +191,7 @@ class _SummaryCards extends StatelessWidget {
           ),
           _SummaryCard(
             key: const Key('admin-summary-card-users'),
+            index: 3,
             width: width,
             title: 'Pengguna',
             icon: Icons.people_outline,
@@ -247,9 +255,9 @@ class _SummaryCards extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          '$count',
+        CountUpText(
           key: Key(key),
+          value: count.toDouble(),
           style: Theme.of(context).textTheme.titleSmall,
         ),
       ],
@@ -263,6 +271,7 @@ class _SummaryCards extends StatelessWidget {
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     super.key,
+    required this.index,
     required this.width,
     required this.title,
     required this.icon,
@@ -271,43 +280,47 @@ class _SummaryCard extends StatelessWidget {
   });
 
   final double width;
+  final int index;
   final String title;
   final IconData icon;
   final VoidCallback onTap;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    child: Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
+  Widget build(BuildContext context) => StaggeredEntrance(
+    key: ValueKey<String>('admin-summary-entrance-$index'),
+    index: index,
+    child: SizedBox(
+      width: width,
+      child: PressableScale(
         key: Key('admin-summary-tap-${title.toLowerCase()}'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, size: 20),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
+        onPressed: onTap,
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, size: 20),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.chevron_right, size: 20),
-                ],
-              ),
-              const SizedBox(height: 8),
-              child,
-            ],
+                    const Icon(Icons.chevron_right, size: 20),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                child,
+              ],
+            ),
           ),
         ),
       ),

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/constants/app_motion.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/search_debouncer.dart';
+import '../../../core/widgets/loading_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/role_chip.dart';
 import '../../../shared/widgets/skeleton_box.dart';
@@ -26,7 +31,12 @@ typedef _SaveAdminUser = Future<AdminUser> Function({
 });
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
-  const AdminUsersScreen({super.key});
+  const AdminUsersScreen({
+    super.key,
+    this.searchDebounceDuration = const Duration(milliseconds: 300),
+  });
+
+  final Duration searchDebounceDuration;
 
   @override
   ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
@@ -38,9 +48,23 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   _UserRoleFilter _roleFilter = _UserRoleFilter.all;
   _UserStatusFilter _statusFilter = _UserStatusFilter.all;
   final Set<int> _busyUserIds = {};
+  final Map<int, bool> _optimisticActive = {};
+  late final SearchDebouncer _searchDebouncer;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchDebouncer = SearchDebouncer(
+      duration: widget.searchDebounceDuration,
+      onValue: (value) {
+        if (mounted) setState(() => _query = value);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _searchDebouncer.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -69,9 +93,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               child: TextField(
                 key: const Key('admin-user-search'),
                 controller: _searchController,
-                onChanged: (value) => setState(
-                  () => _query = value.trim().toLowerCase(),
-                ),
+                onChanged: _searchDebouncer.schedule,
                 decoration: InputDecoration(
                   labelText: 'Cari nama atau email',
                   prefixIcon: const Icon(Icons.search),
@@ -80,6 +102,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                       : IconButton(
                           tooltip: 'Hapus pencarian',
                           onPressed: () {
+                            _searchDebouncer.dispose();
                             _searchController.clear();
                             setState(() => _query = '');
                           },
@@ -183,6 +206,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 
   Widget _userList(List<AdminUser> users, int? currentUserId) {
     final filtered = users.where((user) {
+      final active = _optimisticActive[user.id] ?? user.isActive;
       final matchesQuery = _query.isEmpty ||
           user.name.toLowerCase().contains(_query) ||
           user.email.toLowerCase().contains(_query);
@@ -193,8 +217,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       };
       final matchesStatus = switch (_statusFilter) {
         _UserStatusFilter.all => true,
-        _UserStatusFilter.active => user.isActive,
-        _UserStatusFilter.inactive => !user.isActive,
+        _UserStatusFilter.active => active,
+        _UserStatusFilter.inactive => !active,
       };
       return matchesQuery && matchesRole && matchesStatus;
     }).toList();
@@ -226,10 +250,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final user = filtered[index];
+                final active = _optimisticActive[user.id] ?? user.isActive;
                 final isSelf = user.id == currentUserId;
                 final isBusy = _busyUserIds.contains(user.id);
                 return _AdminUserCard(
                   user: user,
+                  isActive: active,
                   isSelf: isSelf,
                   isBusy: isBusy,
                   onEdit: () => _openForm(user),
@@ -315,17 +341,23 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         ),
       );
       if (!mounted || confirmed != true) return;
+      unawaited(AppHaptics.mediumImpact());
+    } else {
+      unawaited(AppHaptics.selectionClick());
     }
     if (!_busyUserIds.add(user.id)) return;
-    setState(() {});
+    setState(() => _optimisticActive[user.id] = isActive);
     try {
       await ref.read(adminUserRepositoryProvider).setActive(user, isActive);
       if (!mounted) return;
+      _optimisticActive.remove(user.id);
       ref.invalidate(adminUserListProvider);
       _showMessage(isActive ? 'Pengguna diaktifkan.' : 'Pengguna dinonaktifkan.');
     } on AppException catch (error) {
+      _optimisticActive.remove(user.id);
       _showMessage(_serverMessage(error));
     } catch (_) {
+      _optimisticActive.remove(user.id);
       _showMessage('Tidak dapat memperbarui status pengguna.');
     } finally {
       _busyUserIds.remove(user.id);
@@ -356,6 +388,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       ),
     );
     if (!mounted || confirmed != true || !_busyUserIds.add(user.id)) return;
+    unawaited(AppHaptics.mediumImpact());
     setState(() {});
     try {
       await ref.read(adminUserRepositoryProvider).deleteUser(user.id);
@@ -379,7 +412,15 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.info_outline, size: 18),
+            const SizedBox(width: 8),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -387,6 +428,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 class _AdminUserCard extends StatelessWidget {
   const _AdminUserCard({
     required this.user,
+    required this.isActive,
     required this.isSelf,
     required this.isBusy,
     required this.onEdit,
@@ -395,6 +437,7 @@ class _AdminUserCard extends StatelessWidget {
   });
 
   final AdminUser user;
+  final bool isActive;
   final bool isSelf;
   final bool isBusy;
   final VoidCallback onEdit;
@@ -466,7 +509,7 @@ class _AdminUserCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                _UserActiveChip(user: user),
+                _UserActiveChip(user: user, isActive: isActive),
                 const Spacer(),
                 IconButton(
                   key: Key('admin-user-edit-${user.id}'),
@@ -488,10 +531,10 @@ class _AdminUserCard extends StatelessWidget {
             ),
             Row(
               children: [
-                Expanded(child: Text('Status akun: ${user.isActive ? 'Aktif' : 'Nonaktif'}')),
+                Expanded(child: Text('Status akun: ${isActive ? 'Aktif' : 'Nonaktif'}')),
                 Switch(
                   key: Key('admin-user-toggle-${user.id}'),
-                  value: user.isActive,
+                  value: isActive,
                   onChanged: isSelf || isBusy ? null : onActiveChanged,
                 ),
               ],
@@ -525,15 +568,16 @@ class _AdminUserCard extends StatelessWidget {
 }
 
 class _UserActiveChip extends StatelessWidget {
-  const _UserActiveChip({required this.user});
+  const _UserActiveChip({required this.user, required this.isActive});
 
   final AdminUser user;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final color = user.isActive ? tokens.normalOn : tokens.offlineOn;
-    final background = user.isActive
+    final color = isActive ? tokens.normalOn : tokens.offlineOn;
+    final background = isActive
         ? tokens.normalContainer
         : tokens.offlineContainer;
     return Container(
@@ -548,13 +592,13 @@ class _UserActiveChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            user.isActive ? Icons.check_circle_outline : Icons.block_outlined,
+            isActive ? Icons.check_circle_outline : Icons.block_outlined,
             size: 16,
             color: color,
           ),
           const SizedBox(width: 4),
           Text(
-            user.isActive ? 'Aktif' : 'Nonaktif',
+            isActive ? 'Aktif' : 'Nonaktif',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
           ),
         ],
@@ -744,6 +788,7 @@ class _AdminUserFormDialogState extends State<_AdminUserFormDialog> {
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -855,17 +900,11 @@ class _AdminUserFormDialogState extends State<_AdminUserFormDialog> {
         style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
         child: const Text('Batal'),
       ),
-      FilledButton(
+      LoadingButton(
         key: const Key('admin-user-save'),
-        onPressed: _saving ? null : _submit,
-        style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-        child: _saving
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(),
-              )
-            : const Text('Simpan'),
+        onPressed: _submit,
+        loading: _saving,
+        label: 'Simpan',
       ),
     ],
   );

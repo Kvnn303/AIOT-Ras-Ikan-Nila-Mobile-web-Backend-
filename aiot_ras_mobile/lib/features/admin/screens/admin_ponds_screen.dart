@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/constants/app_motion.dart';
+import '../../../core/widgets/loading_button.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/utils/search_debouncer.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../theme/app_theme.dart';
 import '../../pond/data/pond_model.dart';
@@ -12,7 +17,12 @@ import 'admin_access_denied_screen.dart';
 enum _PondFilter { all, active, inactive }
 
 class AdminPondsScreen extends ConsumerStatefulWidget {
-  const AdminPondsScreen({super.key});
+  const AdminPondsScreen({
+    super.key,
+    this.searchDebounceDuration = const Duration(milliseconds: 300),
+  });
+
+  final Duration searchDebounceDuration;
 
   @override
   ConsumerState<AdminPondsScreen> createState() => _AdminPondsScreenState();
@@ -23,9 +33,23 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
   _PondFilter _filter = _PondFilter.all;
   String _query = '';
   final Set<int> _updatingIds = {};
+  final Map<int, bool> _optimisticActive = {};
+  late final SearchDebouncer _searchDebouncer;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchDebouncer = SearchDebouncer(
+      duration: widget.searchDebounceDuration,
+      onValue: (value) {
+        if (mounted) setState(() => _query = value);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _searchDebouncer.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -53,7 +77,7 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
               child: TextField(
                 key: const Key('admin-pond-search'),
                 controller: _searchController,
-                onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+                onChanged: _searchDebouncer.schedule,
                 decoration: InputDecoration(
                   labelText: 'Cari kolam',
                   prefixIcon: const Icon(Icons.search),
@@ -62,6 +86,7 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
                       : IconButton(
                           tooltip: 'Hapus pencarian',
                           onPressed: () {
+                            _searchDebouncer.dispose();
                             _searchController.clear();
                             setState(() => _query = '');
                           },
@@ -73,15 +98,14 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
                 ),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   _filterChip('Semua', _PondFilter.all),
-                  const SizedBox(width: 8),
                   _filterChip('Aktif', _PondFilter.active),
-                  const SizedBox(width: 8),
                   _filterChip('Nonaktif', _PondFilter.inactive),
                 ],
               ),
@@ -143,12 +167,13 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
 
   Widget _pondList(List<PondModel> ponds) {
     final filtered = ponds.where((pond) {
+      final active = _optimisticActive[pond.id] ?? pond.isActive;
       final matchesText = pond.name.toLowerCase().contains(_query) ||
           pond.location.toLowerCase().contains(_query);
       final matchesStatus = switch (_filter) {
         _PondFilter.all => true,
-        _PondFilter.active => pond.isActive,
-        _PondFilter.inactive => !pond.isActive,
+        _PondFilter.active => active,
+        _PondFilter.inactive => !active,
       };
       return matchesText && matchesStatus;
     }).toList();
@@ -178,6 +203,7 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) => _PondCard(
                 pond: filtered[index],
+                isActive: _optimisticActive[filtered[index].id] ?? filtered[index].isActive,
                 isUpdating: _updatingIds.contains(filtered[index].id),
                 onEdit: () => _openForm(filtered[index]),
                 onDelete: () => _confirmDelete(filtered[index]),
@@ -219,7 +245,7 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
 
   Future<void> _setActive(PondModel pond, bool active) async {
     if (!_updatingIds.add(pond.id)) return;
-    setState(() {});
+    setState(() => _optimisticActive[pond.id] = active);
     try {
       await ref.read(adminPondRepositoryProvider).updatePond(
             id: pond.id,
@@ -228,10 +254,13 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
             isActive: active,
           );
       ref.invalidate(adminPondListProvider);
+      _optimisticActive.remove(pond.id);
       _showMessage(active ? 'Kolam diaktifkan.' : 'Kolam dinonaktifkan.');
     } on AppException catch (error) {
+      _optimisticActive.remove(pond.id);
       _showMessage(_friendlyMessage(error));
     } catch (_) {
+      _optimisticActive.remove(pond.id);
       _showMessage('Tidak dapat memperbarui status kolam.');
     } finally {
       _updatingIds.remove(pond.id);
@@ -262,6 +291,8 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
     );
     if (confirmed != true) return;
 
+    unawaited(AppHaptics.mediumImpact());
+
     try {
       await ref.read(adminPondRepositoryProvider).deletePond(pond.id);
       ref.invalidate(adminPondListProvider);
@@ -285,13 +316,24 @@ class _AdminPondsScreenState extends ConsumerState<AdminPondsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.info_outline, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(message)),
+            ],
+          ),
+        ),
+      );
   }
 }
 
 class _PondCard extends StatelessWidget {
   const _PondCard({
     required this.pond,
+    required this.isActive,
     required this.isUpdating,
     required this.onEdit,
     required this.onDelete,
@@ -299,6 +341,7 @@ class _PondCard extends StatelessWidget {
   });
 
   final PondModel pond;
+  final bool isActive;
   final bool isUpdating;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -307,9 +350,9 @@ class _PondCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final statusColor = pond.isActive ? tokens.normalColor : tokens.offlineColor;
-    final statusBackground = pond.isActive ? tokens.normalContainer : tokens.offlineContainer;
-    final statusOn = pond.isActive ? tokens.normalOn : tokens.offlineOn;
+    final statusColor = isActive ? tokens.normalColor : tokens.offlineColor;
+    final statusBackground = isActive ? tokens.normalContainer : tokens.offlineContainer;
+    final statusOn = isActive ? tokens.normalOn : tokens.offlineOn;
 
     return Card(
       child: Padding(
@@ -335,13 +378,13 @@ class _PondCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        pond.isActive ? Icons.check_circle_outline : Icons.pause_circle_outline,
+                        isActive ? Icons.check_circle_outline : Icons.pause_circle_outline,
                         size: 16,
                         color: statusOn,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        pond.isActive ? 'Aktif' : 'Nonaktif',
+                        isActive ? 'Aktif' : 'Nonaktif',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: statusOn),
                       ),
                     ],
@@ -355,10 +398,10 @@ class _PondCard extends StatelessWidget {
             SwitchListTile.adaptive(
               key: Key('pond-toggle-${pond.id}'),
               contentPadding: EdgeInsets.zero,
-              value: pond.isActive,
+              value: isActive,
               onChanged: isUpdating ? null : onActiveChanged,
               title: Text(
-                pond.isActive ? 'Kolam aktif' : 'Kolam nonaktif',
+                isActive ? 'Kolam aktif' : 'Kolam nonaktif',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: statusColor),
               ),
             ),
@@ -483,6 +526,7 @@ class _PondFormDialogState extends State<_PondFormDialog> {
         width: 440,
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -527,11 +571,11 @@ class _PondFormDialogState extends State<_PondFormDialog> {
           style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
           child: const Text('Batal'),
         ),
-        FilledButton(
+        LoadingButton(
           key: const Key('pond-save'),
           onPressed: _saving ? null : _submit,
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
+          loading: _saving,
+          label: 'Simpan',
         ),
       ],
     );

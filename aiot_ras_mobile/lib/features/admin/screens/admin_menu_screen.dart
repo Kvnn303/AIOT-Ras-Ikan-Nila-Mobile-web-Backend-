@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/pressable_scale.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import '../../../core/providers/app_providers.dart';
 import 'admin_access_denied_screen.dart';
 import 'admin_devices_screen.dart';
@@ -23,6 +25,7 @@ class AdminMenuScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _AdminMenuCard(
+            index: 0,
             key: const Key('admin-menu-ponds'),
             icon: Icons.water_outlined,
             title: 'Kolam',
@@ -33,6 +36,7 @@ class AdminMenuScreen extends ConsumerWidget {
             ),
           ),
           _AdminMenuCard(
+            index: 1,
             key: const Key('admin-menu-devices'),
             icon: Icons.sensors_outlined,
             title: 'Perangkat',
@@ -43,6 +47,7 @@ class AdminMenuScreen extends ConsumerWidget {
             ),
           ),
           _AdminMenuCard(
+            index: 2,
             key: const Key('admin-menu-thresholds'),
             icon: Icons.tune_outlined,
             title: 'Ambang Batas',
@@ -53,6 +58,7 @@ class AdminMenuScreen extends ConsumerWidget {
             ),
           ),
           _AdminMenuCard(
+            index: 3,
             key: const Key('admin-menu-users'),
             icon: Icons.people_outline,
             title: 'Pengguna',
@@ -71,12 +77,14 @@ class AdminMenuScreen extends ConsumerWidget {
 class _AdminMenuCard extends StatelessWidget {
   const _AdminMenuCard({
     super.key,
+    required this.index,
     required this.icon,
     required this.title,
     required this.onTap,
   });
 
   final IconData icon;
+  final int index;
   final String title;
   final VoidCallback onTap;
 
@@ -97,12 +105,18 @@ class _AdminMenuCard extends StatelessWidget {
       ),
     );
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: content,
+    return StaggeredEntrance(
+      key: ValueKey<String>('admin-menu-entrance-$index'),
+      index: index,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: PressableScale(
+          onPressed: onTap,
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: content,
+          ),
+        ),
       ),
     );
   }

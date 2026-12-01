@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/app_motion.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/sensor_constants.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/status_utils.dart';
-import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/animated_status_chip.dart';
+import '../../../core/widgets/live_pulse_dot.dart';
+import '../../alerts/alert_providers.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/parameter_tile.dart';
 import '../../../shared/widgets/role_chip.dart';
@@ -29,12 +32,31 @@ import 'pond_detail_screen.dart';
 const double _homeHeroHeight = 160;
 const double _homeSummaryOverlap = 24;
 
+double _homeHeroExtent(BuildContext context) {
+  final textScale = MediaQuery.textScalerOf(context).scale(1);
+  return (_homeHeroHeight * textScale)
+      .clamp(_homeHeroHeight, double.infinity)
+      .toDouble();
+}
+
+enum _HomeStatusFilter { all, normal, warning, danger, offline, noData }
+
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key, this.nowUtc, this.onAdminAlertsTap});
+  const HomeScreen({
+    super.key,
+    this.nowUtc,
+    this.nowProvider,
+    this.onAdminAlertsTap,
+    this.onAlertsTap,
+    this.animateLiveIndicators = true,
+  });
 
   /// Jam UTC opsional untuk snapshot test yang deterministik.
   final DateTime? nowUtc;
+  final DateTime Function()? nowProvider;
   final VoidCallback? onAdminAlertsTap;
+  final VoidCallback? onAlertsTap;
+  final bool animateLiveIndicators;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -43,6 +65,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen>
     with TickerProviderStateMixin {
   Timer? _timer;
+  Timer? _clockTimer;
+  DateTime? _displayNowUtc;
+  _HomeStatusFilter _statusFilter = _HomeStatusFilter.all;
   late final AnimationController _entranceController;
   final Map<int, CurvedAnimation> _entranceAnimations = {};
   bool _entranceScheduled = false;
@@ -52,6 +77,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   void initState() {
     super.initState();
+    _displayNowUtc = widget.nowProvider?.call() ?? DateTime.now().toUtc();
     _entranceController = AnimationController(vsync: this, value: 0);
     _entranceController.addStatusListener(_handleEntranceStatus);
     // Segarkan otomatis tiap 30 detik; tidak ada spanduk/notifikasi ganda.
@@ -61,11 +87,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         if (mounted) ref.invalidate(pondListProvider);
       },
     );
+    if (widget.nowUtc == null) {
+      _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (!mounted) return;
+        setState(() {
+          _displayNowUtc = widget.nowProvider?.call() ?? DateTime.now().toUtc();
+        });
+      });
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _clockTimer?.cancel();
     _entranceController.removeStatusListener(_handleEntranceStatus);
     for (final animation in _entranceAnimations.values) {
       animation.dispose();
@@ -116,7 +151,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (_entranceScheduled) return;
     _entranceScheduled = true;
     final contentSteps = (pondCount == 0 ? 1 : pondCount) + (isAdmin ? 3 : 2);
-    _entranceSteps = contentSteps < 3 ? 3 : contentSteps;
+    // Batasi durasi awal agar daftar besar tidak membuat masuk layar berlarut.
+    _entranceSteps = contentSteps.clamp(3, 8).toInt();
     _entranceController.duration = Duration(milliseconds: 300 * _entranceSteps);
     if (reduceMotion) {
       _entranceFinished = true;
@@ -166,13 +202,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
+  List<PondModel> _filteredPonds(List<PondModel> ponds) => ponds.where((pond) {
+    final expected = switch (_statusFilter) {
+      _HomeStatusFilter.all => null,
+      _HomeStatusFilter.normal => StatusLevels.normal,
+      _HomeStatusFilter.warning => StatusLevels.warning,
+      _HomeStatusFilter.danger => StatusLevels.danger,
+      _HomeStatusFilter.offline => StatusLevels.offline,
+      _HomeStatusFilter.noData => StatusLevels.noData,
+    };
+    return expected == null || pond.displayStatus == expected;
+  }).toList();
+
+  Widget _homeFilterChip(String label, _HomeStatusFilter filter) {
+    final selected = _statusFilter == filter;
+    final keyPart = switch (filter) {
+      _HomeStatusFilter.all => 'all',
+      _HomeStatusFilter.normal => 'normal',
+      _HomeStatusFilter.warning => 'warning',
+      _HomeStatusFilter.danger => 'danger',
+      _HomeStatusFilter.offline => 'offline',
+      _HomeStatusFilter.noData => 'no-data',
+    };
+    return AnimatedScale(
+      duration: AppMotion.duration(context, AppMotion.fast),
+      scale: selected ? 1.03 : 1.0,
+      child: ChoiceChip(
+        key: Key('home-filter-$keyPart'),
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) {
+          if (_statusFilter == filter) return;
+          unawaited(AppHaptics.selectionClick());
+          setState(() => _statusFilter = filter);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pondsAsync = ref.watch(pondListProvider);
     final user = ref.watch(authProvider).user;
     final isAdmin = user?.role == 'admin';
+    final unreadCount = ref.watch(unreadAlertCountProvider).value ?? 0;
     final adminSummaryAsync = isAdmin ? ref.watch(adminSummaryProvider) : null;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final heroExtent = _homeHeroExtent(context);
     if (pondsAsync.hasValue) {
       _scheduleEntrance(pondsAsync.value!.length, reduceMotion, isAdmin: isAdmin);
     }
@@ -192,37 +268,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        _staggered(
-                          step: 0,
-                          reduceMotion: reduceMotion,
-                          child: _HomeHero(
-                            userName: user?.name,
-                            role: user?.role ?? 'petugas',
-                            roleLabel: user?.roleLabel ?? 'Petugas',
-                            ponds: ponds,
-                            nowUtc: widget.nowUtc,
-                            onRefresh: _refresh,
-                          ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _HomeHeroDelegate(
+                      extent: heroExtent,
+                      child: _staggered(
+                        step: 0,
+                        reduceMotion: reduceMotion,
+                        child: _HomeHero(
+                          userName: user?.name,
+                          role: user?.role ?? 'petugas',
+                          roleLabel: user?.roleLabel ?? 'Petugas',
+                          ponds: ponds,
+                          nowUtc: widget.nowUtc ?? _displayNowUtc,
+                          unreadCount: unreadCount,
+                          heroExtent: heroExtent,
+                          onAlertsTap: widget.onAlertsTap,
+                          onRefresh: _refresh,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: _homeHeroHeight - _homeSummaryOverlap,
-                          ),
-                          child: _staggered(
-                            step: 1,
-                            reduceMotion: reduceMotion,
-                            child: SummaryStrip(
-                              summary: StatusSummary.fromLevels(
-                                ponds.map((pond) => pond.displayStatus),
-                              ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Transform.translate(
+                      offset: const Offset(0, -_homeSummaryOverlap),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _staggered(
+                          step: 1,
+                          reduceMotion: reduceMotion,
+                          child: SummaryStrip(
+                            summary: StatusSummary.fromLevels(
+                              ponds.map((pond) => pond.displayStatus),
                             ),
                           ),
                         ),
-                      ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          _homeFilterChip(AppStrings.filterAllPonds, _HomeStatusFilter.all),
+                          _homeFilterChip(AppStrings.filterNormal, _HomeStatusFilter.normal),
+                          _homeFilterChip(AppStrings.filterWarning, _HomeStatusFilter.warning),
+                          _homeFilterChip(AppStrings.filterDanger, _HomeStatusFilter.danger),
+                          _homeFilterChip(AppStrings.filterOffline, _HomeStatusFilter.offline),
+                          _homeFilterChip(AppStrings.filterNoData, _HomeStatusFilter.noData),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text(
+                        AppStrings.homePondCount(_filteredPonds(ponds).length),
+                        key: const Key('home-filter-count'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                   ),
                   if (isAdmin && adminSummaryAsync != null)
@@ -271,28 +379,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                     )
                   else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                      sliver: SliverList.separated(
-                        itemCount: ponds.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final pond = ponds[index];
-                          return _staggered(
-                            step: index + (isAdmin ? 3 : 2),
-                            reduceMotion: reduceMotion,
-                            child: PondCard(
-                              pond: pond,
-                              nowUtc: widget.nowUtc,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => PondDetailScreen(pond: pond),
+                    SliverToBoxAdapter(
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.duration(context, AppMotion.base),
+                        child: Column(
+                          key: ValueKey<_HomeStatusFilter>(_statusFilter),
+                          children: [
+                            for (final (index, pond) in _filteredPonds(ponds).indexed)
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(16, index == 0 ? 4 : 0, 16, 12),
+                                child: _staggered(
+                                  step: index + (isAdmin ? 3 : 2),
+                                  reduceMotion: reduceMotion,
+                                  child: RepaintBoundary(
+                                    child: PondCard(
+                                      pond: pond,
+                                      nowUtc: widget.nowUtc ?? _displayNowUtc,
+                                      animateLiveIndicator: widget.animateLiveIndicators,
+                                      onTap: () {
+                                        unawaited(AppHaptics.selectionClick());
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => PondDetailScreen(pond: pond),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            if (_filteredPonds(ponds).isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(24),
+                                child: Text(AppStrings.homeFilterEmpty),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -307,6 +430,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 }
 
+class _HomeHeroDelegate extends SliverPersistentHeaderDelegate {
+  const _HomeHeroDelegate({required this.child, required this.extent});
+
+  final Widget child;
+  final double extent;
+
+  @override
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      child;
+
+  @override
+  bool shouldRebuild(covariant _HomeHeroDelegate oldDelegate) =>
+      child != oldDelegate.child || extent != oldDelegate.extent;
+}
+
 class _HomeHero extends StatelessWidget {
   const _HomeHero({
     this.userName,
@@ -314,6 +458,9 @@ class _HomeHero extends StatelessWidget {
     required this.roleLabel,
     required this.ponds,
     required this.nowUtc,
+    required this.heroExtent,
+    required this.unreadCount,
+    required this.onAlertsTap,
     required this.onRefresh,
   });
 
@@ -322,6 +469,9 @@ class _HomeHero extends StatelessWidget {
   final String roleLabel;
   final List<PondModel> ponds;
   final DateTime? nowUtc;
+  final double heroExtent;
+  final int unreadCount;
+  final VoidCallback? onAlertsTap;
   final Future<void> Function() onRefresh;
 
   @override
@@ -346,8 +496,8 @@ class _HomeHero extends StatelessWidget {
     return Container(
       key: const Key('home-hero'),
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: _homeHeroHeight),
-      padding: const EdgeInsets.fromLTRB(20, 16, 14, 12),
+      constraints: BoxConstraints(minHeight: heroExtent),
+      padding: const EdgeInsets.fromLTRB(20, 10, 14, 8),
       decoration: BoxDecoration(
         color: t.primary,
         borderRadius: const BorderRadius.only(
@@ -375,9 +525,22 @@ class _HomeHero extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               RoleChip(label: roleLabel, role: role, onPrimary: true),
+              const SizedBox(width: 4),
+              IconButton(
+                key: const Key('home-alerts'),
+                tooltip: AppStrings.navAlerts,
+                onPressed: onAlertsTap,
+                color: t.primaryContrast,
+                constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                icon: Badge(
+                  isLabelVisible: unreadCount > 0,
+                  label: Text('$unreadCount', key: const Key('home-alerts-badge')),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Row(
             children: [
               Icon(Icons.schedule_outlined, size: 16, color: t.primaryContrast),
@@ -411,6 +574,7 @@ class _HomeHero extends StatelessWidget {
                 key: const Key('home-refresh'),
                 tooltip: 'Segarkan data',
                 onPressed: () async {
+                  unawaited(AppHaptics.selectionClick());
                   await onRefresh();
                 },
                 icon: const Icon(Icons.refresh),
@@ -482,11 +646,13 @@ class PondCard extends StatefulWidget {
     required this.pond,
     required this.onTap,
     this.nowUtc,
+    this.animateLiveIndicator = true,
   });
 
   final PondModel pond;
   final VoidCallback onTap;
   final DateTime? nowUtc;
+  final bool animateLiveIndicator;
 
   @override
   State<PondCard> createState() => _PondCardState();
@@ -506,7 +672,7 @@ class _PondCardState extends State<PondCard> {
     final noData = status == StatusLevels.noData;
     final updateLine = offline || noData || recordedAt == null
         ? DateFormatter.updateLine(recordedAt, offline: offline || noData)
-        : 'Diperbarui ${DateFormatter.formatTime(recordedAt)} · ${DateFormatter.relative(recordedAt, now: widget.nowUtc)}';
+        : 'Diperbarui ${DateFormatter.formatTime(recordedAt)} WIB · ${DateFormatter.relative(recordedAt, now: widget.nowUtc)}';
     final deviceLabel = noData
         ? AppStrings.noDataYet
         : (pond.deviceOffline ? AppStrings.offline : AppStrings.online);
@@ -588,7 +754,7 @@ class _PondCardState extends State<PondCard> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              StatusChip(level: status, large: true),
+                              AnimatedStatusChip(level: status, large: true),
                             ],
                           ),
                           if (pond.location.isNotEmpty) ...[
@@ -716,14 +882,20 @@ class _PondCardState extends State<PondCard> {
                               ] else
                                 const Spacer(),
                               const SizedBox(width: 8),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: deviceColor,
-                                  shape: BoxShape.circle,
+                              if (!pond.deviceOffline && !noData)
+                                LivePulseDot(
+                                  size: 8,
+                                  enabled: widget.animateLiveIndicator,
+                                )
+                              else
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: deviceColor,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
-                              ),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(

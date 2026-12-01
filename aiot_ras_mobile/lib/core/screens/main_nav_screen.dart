@@ -13,6 +13,7 @@ import '../../features/alerts/services/notification_service.dart';
 import '../../features/pond/screens/home_screen.dart';
 import '../../features/readings/screens/history_screen.dart';
 import '../../shared/widgets/alert_banner.dart';
+import '../constants/app_motion.dart';
 import '../constants/app_strings.dart';
 import '../errors/app_exception.dart';
 import '../providers/app_providers.dart';
@@ -22,7 +23,9 @@ import '../providers/app_providers.dart';
 /// Polling 30 detik HANYA saat aplikasi di latar depan; saat aplikasi
 /// tersembunyi timer dihentikan dan langsung dicek lagi ketika kembali aktif.
 class MainNavScreen extends ConsumerStatefulWidget {
-  const MainNavScreen({super.key});
+  const MainNavScreen({super.key, this.animateLiveIndicators = true});
+
+  final bool animateLiveIndicators;
 
   @override
   ConsumerState<MainNavScreen> createState() => _MainNavScreenState();
@@ -200,7 +203,11 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(authProvider).user?.role == 'admin';
     final screens = <Widget>[
-      HomeScreen(onAdminAlertsTap: () => setState(() => _currentIndex = 2)),
+      HomeScreen(
+        onAdminAlertsTap: () => setState(() => _currentIndex = 2),
+        onAlertsTap: () => setState(() => _currentIndex = 2),
+        animateLiveIndicators: widget.animateLiveIndicators,
+      ),
       const HistoryScreen(),
       const AlertsScreen(),
       const AccountScreen(),
@@ -257,6 +264,7 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen>
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (idx) {
+          if (idx != selectedIndex) unawaited(AppHaptics.selectionClick());
           setState(() {
             _currentIndex = idx;
           });

@@ -277,7 +277,10 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('admin-user-search')), 'Utara');
     await tester.pump();
-    expect(find.byKey(const Key('admin-user-2')), findsNothing);
+    expect(find.byKey(const Key('admin-user-3')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.byKey(const Key('admin-user-3')), findsNothing);
     expect(find.text('Tidak ada pengguna yang sesuai filter.'), findsOneWidget);
   });
 
@@ -394,6 +397,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hapus akun Petugas Timur?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('admin-user-delete-confirm-2')));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(repository.deleteCalls, 1);
@@ -448,10 +452,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nonaktifkan akun Petugas Timur?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('admin-user-deactivate-confirm-2')));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(repository.updateCalls, 1);
     expect(find.text('Admin terakhir harus tetap aktif.'), findsOneWidget);
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('admin-user-toggle-2'))).value,
+      isTrue,
+    );
   });
 
   testWidgets('Petugas ditolak dan layar adaptif pada teks 1,3', (tester) async {

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aiot_ras_mobile/core/widgets/status_chip.dart';
+import 'package:aiot_ras_mobile/core/widgets/loading_button.dart';
 
 import '../../../core/constants/sensor_constants.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/utils/search_debouncer.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/skeleton_box.dart';
 import '../data/admin_threshold_model.dart';
@@ -12,7 +14,12 @@ import '../providers/admin_threshold_providers.dart';
 import 'admin_access_denied_screen.dart';
 
 class AdminThresholdsScreen extends ConsumerWidget {
-  const AdminThresholdsScreen({super.key});
+  const AdminThresholdsScreen({
+    super.key,
+    this.searchDebounceDuration = const Duration(milliseconds: 300),
+  });
+
+  final Duration searchDebounceDuration;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +39,7 @@ class AdminThresholdsScreen extends ConsumerWidget {
           ),
           data: (items) => _ThresholdList(
             items: items,
+            searchDebounceDuration: searchDebounceDuration,
             onEdit: (parameter, threshold) => _openEditor(
               context,
               ref,
@@ -135,44 +143,98 @@ class AdminThresholdsScreen extends ConsumerWidget {
   }
 }
 
-class _ThresholdList extends StatelessWidget {
-  const _ThresholdList({required this.items, required this.onEdit});
+class _ThresholdList extends StatefulWidget {
+  const _ThresholdList({
+    required this.items,
+    required this.onEdit,
+    required this.searchDebounceDuration,
+  });
 
   final List<AdminThreshold> items;
   final void Function(SensorMeta parameter, AdminThreshold? threshold) onEdit;
+  final Duration searchDebounceDuration;
+
+  @override
+  State<_ThresholdList> createState() => _ThresholdListState();
+}
+
+class _ThresholdListState extends State<_ThresholdList> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  late final SearchDebouncer _searchDebouncer = SearchDebouncer(
+    duration: widget.searchDebounceDuration,
+    onValue: (value) {
+      if (mounted) setState(() => _query = value);
+    },
+  );
+
+  @override
+  void dispose() {
+    _searchDebouncer.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final byParameter = {for (final item in items) item.parameter: item};
-    return RefreshIndicator(
-      onRefresh: () async {
-        try {
-          await ProviderScope.containerOf(context)
-              .refresh(adminThresholdListProvider.future);
-        } catch (_) {
-          // Galat tetap ditampilkan oleh AsyncValue pada layar.
-        }
-      },
-      child: ListView(
-        key: const Key('admin-threshold-list'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Berlaku untuk semua kolam'),
+    final byParameter = {for (final item in widget.items) item.parameter: item};
+    final parameters = SensorConstants.parameters.where((parameter) {
+      return _query.isEmpty ||
+          parameter.label.toLowerCase().contains(_query) ||
+          parameter.key.toLowerCase().contains(_query);
+    });
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: TextField(
+            key: const Key('admin-threshold-search'),
+            controller: _searchController,
+            onChanged: _searchDebouncer.schedule,
+            decoration: const InputDecoration(
+              labelText: 'Cari parameter',
+              prefixIcon: Icon(Icons.search),
             ),
           ),
-          for (final parameter in SensorConstants.parameters)
-            _ThresholdCard(
-              key: Key('admin-threshold-card-${parameter.key}'),
-              parameter: parameter,
-              threshold: byParameter[parameter.key],
-              onEdit: () => onEdit(parameter, byParameter[parameter.key]),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              try {
+                await ProviderScope.containerOf(context)
+                    .refresh(adminThresholdListProvider.future);
+              } catch (_) {
+                // Galat tetap ditampilkan oleh AsyncValue pada layar.
+              }
+            },
+            child: ListView(
+              key: const Key('admin-threshold-list'),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('Berlaku untuk semua kolam'),
+                  ),
+                ),
+                for (final parameter in parameters)
+                  _ThresholdCard(
+                    key: Key('admin-threshold-card-${parameter.key}'),
+                    parameter: parameter,
+                    threshold: byParameter[parameter.key],
+                    onEdit: () => widget.onEdit(parameter, byParameter[parameter.key]),
+                  ),
+                if (!parameters.any((_) => true) && _query.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Tidak ada parameter yang sesuai.'),
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -500,12 +562,11 @@ class _ThresholdEditorDialogState extends State<_ThresholdEditorDialog> {
         onPressed: _saving ? null : () => Navigator.pop(context),
         child: const Text('Batal'),
       ),
-      FilledButton(
+      LoadingButton(
         key: Key('threshold-save-${widget.parameter.key}'),
         onPressed: !_changed || _saving ? null : _submit,
-        child: _saving
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator())
-            : const Text('Simpan'),
+        loading: _saving,
+        label: 'Simpan',
       ),
     ],
   );

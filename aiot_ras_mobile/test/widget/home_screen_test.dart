@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aiot_ras_mobile/features/admin/data/admin_user_model.dart';
+import 'package:aiot_ras_mobile/features/alerts/alert_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_device_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_pond_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/providers/admin_user_providers.dart';
@@ -203,6 +204,8 @@ void main() {
     List<PondModel> ponds = _basePonds,
     bool reduceMotion = false,
     ThemeMode themeMode = ThemeMode.light,
+    DateTime? fixedNow,
+    DateTime Function()? nowProvider,
     Future<List<PondModel>> Function()? loadPonds,
     bool settleEntrance = true,
     GlobalKey<_MotionPreferenceHarnessState>? motionPreferenceKey,
@@ -230,6 +233,7 @@ void main() {
           pondListProvider.overrideWith(
             (ref) => loadPonds?.call() ?? Future.value(ponds),
           ),
+          unreadAlertCountProvider.overrideWith((ref) async => 2),
           authProvider.overrideWith(
             () => _HomeAuthNotifier(role: role, name: name),
           ),
@@ -252,7 +256,11 @@ void main() {
             key: motionPreferenceKey,
             initialReduceMotion: reduceMotion,
             child: HomeScreen(
-              nowUtc: DateTime.utc(2026, 11, 25, 10),
+              nowUtc: fixedNow ?? (nowProvider == null
+                  ? DateTime.utc(2026, 11, 25, 10)
+                  : null),
+              nowProvider: nowProvider,
+              animateLiveIndicators: false,
               onAdminAlertsTap: onAdminAlertsTap,
             ),
           ),
@@ -265,6 +273,72 @@ void main() {
   }
 
   group('Widget Tests: Beranda', () {
+    testWidgets('filter status menampilkan hanya kolam yang sesuai', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        ponds: [
+          _basePonds.first,
+          _criticalPond(3, 'danger'),
+          _criticalPond(4, 'normal'),
+        ],
+        reduceMotion: true,
+      );
+
+      expect(find.byKey(const Key('home-filter-all')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('home-filter-danger')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kolam danger'), findsOneWidget);
+      expect(find.text('Kolam Simulasi'), findsNothing);
+      expect(find.text('Kolam normal'), findsNothing);
+      expect(find.byKey(const Key('home-filter-count')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-filter-count'))).data,
+        '1 kolam',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('lonceng Beranda menunjukkan jumlah belum dibaca', (
+      tester,
+    ) async {
+      await pumpHome(tester, reduceMotion: true);
+
+      expect(find.byKey(const Key('home-alerts')), findsOneWidget);
+      expect(find.byKey(const Key('home-alerts-badge')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-alerts-badge'))).data,
+        '2',
+      );
+    });
+
+    testWidgets('waktu relatif maju memakai jam yang dapat dibekukan', (
+      tester,
+    ) async {
+      var now = DateTime.utc(2026, 11, 15, 14, 23);
+      await pumpHome(
+        tester,
+        fixedNow: null,
+        nowProvider: () => now,
+        reduceMotion: true,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('pond-update-1'))).data,
+        contains('baru saja'),
+      );
+
+      now = now.add(const Duration(minutes: 2));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('pond-update-1'))).data,
+        contains('2 menit lalu'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('admin melihat ringkasan status dan total yang benar', (
       tester,
     ) async {
@@ -284,8 +358,12 @@ void main() {
       expect(find.byKey(const Key('admin-summary-card-users')), findsOneWidget);
       expect(find.byKey(const Key('admin-summary-status-offline')), findsOneWidget);
       void expectCount(String key, String value) {
+        final valueFinder = find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(Text),
+        );
         expect(
-          tester.widget<Text>(find.byKey(Key(key))).data,
+          tester.widget<Text>(valueFinder.first).data,
           value,
           reason: key,
         );
@@ -377,7 +455,12 @@ void main() {
         'admin-summary-users-google',
       ]) {
         expect(
-          tester.widget<Text>(find.byKey(Key(key))).data,
+          tester.widget<Text>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Text),
+            ).first,
+          ).data,
           '0',
           reason: key,
         );
@@ -479,7 +562,7 @@ void main() {
     testWidgets('menampilkan sapaan, tanggal WIB, dan enam nilai per kolam', (
       tester,
     ) async {
-      await pumpHome(tester);
+      await pumpHome(tester, fixedNow: DateTime.utc(2026, 11, 15, 14, 23));
 
       expect(find.byKey(const Key('home-greeting')), findsOneWidget);
       expect(find.text('Halo, Petugas'), findsOneWidget);
@@ -490,7 +573,16 @@ void main() {
         find.byKey(const Key('home-updated-line')),
       );
       expect(updatedLine.data, contains('Diperbarui'));
-      expect(find.textContaining('WIB'), findsNWidgets(2));
+      expect(updatedLine.data, contains('baru saja'));
+      expect(updatedLine.data, contains('WIB'));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('home-date-line'))).data,
+        contains('WIB'),
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('pond-update-1'))).data,
+        contains('WIB'),
+      );
 
       // Enam ubin untuk masing-masing dari dua kolam.
       for (final key in [
@@ -691,7 +783,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [pondListProvider.overrideWith((ref) => pending.future)],
-          child: MaterialApp(theme: AppTheme.light(), home: const HomeScreen()),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const HomeScreen(animateLiveIndicators: false),
+          ),
         ),
       );
 

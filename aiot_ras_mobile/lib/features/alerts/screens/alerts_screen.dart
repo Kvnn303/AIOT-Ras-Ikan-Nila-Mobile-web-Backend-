@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_motion.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/sensor_constants.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/status_banner.dart';
 import '../../../theme/app_theme.dart';
@@ -16,6 +20,7 @@ import '../../pond/pond_providers.dart';
 import '../../pond/screens/pond_detail_screen.dart';
 import '../alert_providers.dart';
 import '../data/alert_model.dart';
+import '../../../core/errors/app_exception.dart';
 
 /// Pusat notifikasi / daftar peringatan (DESIGN.md 6.9, 6.11).
 ///
@@ -47,12 +52,27 @@ class AlertsScreen extends ConsumerWidget {
     Future<void> markAsRead(AlertModel alert) async {
       try {
         await ref.read(alertRepositoryProvider).markAsRead(alert.id);
+        unawaited(AppHaptics.selectionClick());
         ref.invalidate(alertsProvider);
         ref.invalidate(unreadAlertCountProvider);
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menandai dibaca: ${e.toString()}')),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    e is AppException
+                        ? e.message
+                        : 'Gagal menandai peringatan sebagai dibaca.',
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       }
     }
@@ -62,12 +82,27 @@ class AlertsScreen extends ConsumerWidget {
         for (final alert in unreadAlerts) {
           await ref.read(alertRepositoryProvider).markAsRead(alert.id);
         }
+        unawaited(AppHaptics.mediumImpact());
         ref.invalidate(alertsProvider);
         ref.invalidate(unreadAlertCountProvider);
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menandai dibaca: ${e.toString()}')),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    e is AppException
+                        ? e.message
+                        : 'Gagal menandai peringatan sebagai dibaca.',
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       }
     }
@@ -118,12 +153,16 @@ class AlertsScreen extends ConsumerWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: const [
                           SizedBox(height: 64),
-                          EmptyState(
-                            icon: Icons.notifications_off_outlined,
-                            title: AppStrings.noAlerts,
-                            description:
-                                'Peringatan baru akan muncul di sini saat ambang '
-                                'parameter terlewati.',
+                          StaggeredEntrance(
+                            key: Key('alerts-empty-entrance'),
+                            index: 0,
+                            child: EmptyState(
+                              icon: Icons.notifications_off_outlined,
+                              title: AppStrings.noAlerts,
+                              description:
+                                  'Peringatan baru akan muncul di sini saat ambang '
+                                  'parameter terlewati.',
+                            ),
                           ),
                         ],
                       ),
@@ -154,11 +193,14 @@ class AlertsScreen extends ConsumerWidget {
           ),
         ),
       ),
-      error: (err, _) => Scaffold(
+        error: (err, _) => Scaffold(
         appBar: AppBar(title: const Text(AppStrings.alertsTitle)),
         body: SafeArea(
           child: AppPage(
-            child: ErrorState(onRetry: refresh, detail: err.toString()),
+            child: ErrorState(
+              onRetry: refresh,
+              detail: err is AppException ? err.message : 'Gagal memuat data',
+            ),
           ),
         ),
       ),
@@ -182,6 +224,7 @@ class AlertsScreen extends ConsumerWidget {
 
     final widgets = <Widget>[];
     int dayIndex = 0;
+    var entranceIndex = 0;
 
     for (final entry in byDay.entries) {
       final dayLabel = _dayLabel(entry.key, nowWib);
@@ -197,7 +240,10 @@ class AlertsScreen extends ConsumerWidget {
 
       // Judul hari
       widgets.add(
-        Padding(
+        StaggeredEntrance(
+          key: ValueKey<String>('alert-day-entrance-$dayIndex'),
+          index: entranceIndex++,
+          child: Padding(
           padding: EdgeInsets.fromLTRB(2, dayIndex == 0 ? 4 : 16, 2, 6),
           child: Row(
             children: [
@@ -213,13 +259,17 @@ class AlertsScreen extends ConsumerWidget {
               ),
             ],
           ),
+          ),
         ),
       );
 
       // Grup Bahaya
       if (danger.isNotEmpty) {
         widgets.add(
-          _Group(
+          StaggeredEntrance(
+            key: ValueKey<String>('alert-danger-entrance-$dayIndex'),
+            index: entranceIndex++,
+            child: _Group(
             key: dayIndex == 0
                 ? const Key('alert-group-danger')
                 : Key('alert-group-danger-$dayIndex'),
@@ -229,6 +279,7 @@ class AlertsScreen extends ConsumerWidget {
             alerts: danger,
             onMarkAsRead: onMarkAsRead,
             onTap: onTap,
+            ),
           ),
         );
       }
@@ -236,7 +287,10 @@ class AlertsScreen extends ConsumerWidget {
       // Grup Waspada
       if (warning.isNotEmpty) {
         widgets.add(
-          _Group(
+          StaggeredEntrance(
+            key: ValueKey<String>('alert-warning-entrance-$dayIndex'),
+            index: entranceIndex++,
+            child: _Group(
             key: dayIndex == 0
                 ? const Key('alert-group-warning')
                 : Key('alert-group-warning-$dayIndex'),
@@ -246,6 +300,7 @@ class AlertsScreen extends ConsumerWidget {
             alerts: warning,
             onMarkAsRead: onMarkAsRead,
             onTap: onTap,
+            ),
           ),
         );
       }
@@ -253,7 +308,10 @@ class AlertsScreen extends ConsumerWidget {
       // Grup Selesai (Pulih)
       if (resolved.isNotEmpty) {
         widgets.add(
-          _Group(
+          StaggeredEntrance(
+            key: ValueKey<String>('alert-resolved-entrance-$dayIndex'),
+            index: entranceIndex++,
+            child: _Group(
             key: dayIndex == 0
                 ? const Key('alert-group-resolved')
                 : Key('alert-group-resolved-$dayIndex'),
@@ -263,6 +321,7 @@ class AlertsScreen extends ConsumerWidget {
             alerts: resolved,
             onMarkAsRead: onMarkAsRead,
             onTap: onTap,
+            ),
           ),
         );
       }

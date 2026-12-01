@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aiot_ras_mobile/core/errors/app_exception.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/features/admin/data/admin_device_model.dart';
@@ -37,6 +39,8 @@ class _FakeAdminDeviceRepository implements AdminDeviceRepository {
   List<AdminDevice> devices;
   Object? createError;
   Object? deleteError;
+  Object? updateError;
+  Completer<void>? updateGate;
   int listCalls = 0;
   int failListCalls = 0;
   int createCalls = 0;
@@ -82,6 +86,8 @@ class _FakeAdminDeviceRepository implements AdminDeviceRepository {
     required bool isActive,
   }) async {
     updateCalls++;
+    await updateGate?.future;
+    if (updateError case final error?) throw error;
     final updated = _device(id, pondId: pondId, name: name, active: isActive);
     devices = devices.map((item) => item.id == id ? updated : item).toList();
     return updated;
@@ -197,6 +203,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('pencarian perangkat menerapkan debounce 300 ms', (tester) async {
+    await pumpDevices(
+      tester,
+      _FakeAdminDeviceRepository([
+        _device(1, name: 'Sensor Utara'),
+        _device(2, pondId: 5, name: 'Sensor Selatan'),
+      ]),
+    );
+    await tester.enterText(find.byKey(const Key('admin-device-search')), 'Utara');
+    await tester.pump();
+
+    expect(find.text('Sensor Selatan'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.text('Sensor Utara'), findsOneWidget);
+    expect(find.text('Sensor Selatan'), findsNothing);
+  });
+
   testWidgets('daftar kosong menampilkan arahan yang jelas', (tester) async {
     await pumpDevices(tester, _FakeAdminDeviceRepository([]));
 
@@ -260,6 +284,7 @@ void main() {
     expect(find.text('Hapus perangkat "Sensor A"?'), findsOneWidget);
     expect(repository.deleteCalls, 0);
     await tester.tap(find.byKey(const Key('device-delete-confirm')));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(find.text('Perangkat masih digunakan.'), findsOneWidget);
@@ -278,6 +303,7 @@ void main() {
     await tester.tap(find.byKey(const Key('device-delete-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('device-delete-confirm')));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(find.text('Perangkat masih memiliki data terkait.'), findsOneWidget);
@@ -292,7 +318,32 @@ void main() {
 
     expect(repository.updateCalls, 1);
     expect(repository.devices.single.isActive, isFalse);
-    expect(find.byKey(const Key('device-status-1')), findsOneWidget);
+    expect(
+      tester.widget<SwitchListTile>(find.byKey(const Key('device-toggle-1'))).value,
+      isFalse,
+    );
+  });
+
+  testWidgets('saklar perangkat kembali bila server menolak', (tester) async {
+    final repository = _FakeAdminDeviceRepository([_device(1)])
+      ..updateError = const ConflictException('Status perangkat ditolak.')
+      ..updateGate = Completer<void>();
+    await pumpDevices(tester, repository);
+
+    await tester.tap(find.byKey(const Key('device-toggle-1')));
+    await tester.pump();
+    expect(
+      tester.widget<SwitchListTile>(find.byKey(const Key('device-toggle-1'))).value,
+      isFalse,
+    );
+    repository.updateGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<SwitchListTile>(find.byKey(const Key('device-toggle-1'))).value,
+      isTrue,
+    );
+    expect(find.text('Status perangkat ditolak.'), findsOneWidget);
   });
 
   testWidgets('kunci create dan rotasi tampil sekali lalu hilang dari UI dan state', (
@@ -304,6 +355,7 @@ void main() {
     await tester.tap(find.byKey(const Key('admin-device-add')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('device-name-field')), 'Sensor Baru');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('device-pond-field')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kolam Utara').last);

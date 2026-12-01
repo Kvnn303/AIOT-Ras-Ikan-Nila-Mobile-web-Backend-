@@ -6,10 +6,11 @@ import '../../core/constants/sensor_constants.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/number_formatter.dart';
 import '../../core/utils/status_utils.dart';
-import '../../core/widgets/status_chip.dart';
+import '../../core/widgets/animated_status_chip.dart';
 import '../../features/readings/data/reading_model.dart';
 import '../../features/readings/data/threshold_model.dart';
 import '../../theme/app_theme.dart';
+import 'motion_value.dart';
 
 /// Kartu parameter detail kolam (DESIGN.md 6.4).
 /// Nilai, rentang normal dari `thresholds`, bilah posisi, sparkline 24 jam,
@@ -49,6 +50,10 @@ class ParameterCard extends StatelessWidget {
     final valueText = hasValue
         ? NumberFormatter.trim(value, maxDecimals: decimals)
         : null;
+    final readingUnit = reading?.unit;
+    final unitText = readingUnit == null || readingUnit.isEmpty
+        ? meta.unit
+        : readingUnit;
     final range = _rangeText();
 
     final card = Container(
@@ -94,7 +99,7 @@ class ParameterCard extends StatelessWidget {
                       maxLines: 2,
                     ),
                     const SizedBox(height: 4),
-                    StatusChip(level: effective),
+                    AnimatedStatusChip(level: effective),
                   ],
                 ),
               ),
@@ -102,31 +107,32 @@ class ParameterCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           if (hasValue)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: 4,
-              children: [
-                Text(
-                  valueText!,
-                  key: Key('parameter-card-value-${meta.key}'),
-                  softWrap: false,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    color: offline ? t.muted : t.text,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    reading?.unit.isNotEmpty == true
-                        ? reading!.unit
-                        : meta.unit,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: t.muted,
+            MotionValue(
+              valueKey: valueText!,
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 4,
+                children: [
+                  Text(
+                    valueText,
+                    key: Key('parameter-card-value-${meta.key}'),
+                    softWrap: false,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: offline ? t.muted : t.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      unitText,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: t.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             )
           else
             Text(

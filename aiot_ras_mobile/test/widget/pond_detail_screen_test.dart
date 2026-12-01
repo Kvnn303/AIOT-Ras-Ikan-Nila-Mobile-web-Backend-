@@ -68,12 +68,21 @@ void main() {
       );
       expect(phCard, findsOneWidget);
       expect(temperatureCard, findsOneWidget);
+      expect(find.byKey(const Key('detail-range-6h')), findsOneWidget);
+      expect(find.byKey(const Key('detail-range-24h')), findsOneWidget);
+      expect(find.byKey(const Key('detail-range-7d')), findsOneWidget);
       expect(
         tester.getTopLeft(phCard).dy,
         tester.getTopLeft(temperatureCard).dy,
         reason: 'parameter card harus dua kolom pada lebar $width px',
       );
       expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const Key('detail-range-6h')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ChoiceChip>(find.byKey(const Key('detail-range-6h'))).selected,
+        isTrue,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

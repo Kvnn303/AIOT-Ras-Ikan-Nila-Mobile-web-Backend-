@@ -158,7 +158,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
-          home: const MainNavScreen(),
+          home: const MainNavScreen(animateLiveIndicators: false),
         ),
       ),
     );
@@ -309,7 +309,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: AppTheme.light(),
-            home: const MainNavScreen(),
+            home: const MainNavScreen(animateLiveIndicators: false),
           ),
         ),
       );
@@ -370,7 +370,7 @@ void main() {
             builder: (context, ref, _) => MaterialApp(
               navigatorKey: ref.watch(rootNavigatorKeyProvider),
               theme: AppTheme.light(),
-              home: const MainNavScreen(),
+              home: const MainNavScreen(animateLiveIndicators: false),
             ),
           ),
         ),
