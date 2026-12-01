@@ -51,6 +51,9 @@ Widget _buildSplashApp({
   String? initialToken,
   ThemeMode themeMode = ThemeMode.light,
   bool disableAnimations = false,
+  Duration minimumDisplayDuration = const Duration(seconds: 1),
+  Duration animationDuration = const Duration(milliseconds: 400),
+  Duration transitionDuration = const Duration(milliseconds: 200),
 }) {
   return ProviderScope(
     overrides: [
@@ -67,7 +70,11 @@ Widget _buildSplashApp({
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: themeMode,
-            home: const SplashScreen(),
+            home: SplashScreen(
+              minimumDisplayDuration: minimumDisplayDuration,
+              animationDuration: animationDuration,
+              transitionDuration: transitionDuration,
+            ),
           ),
         );
       },
@@ -96,6 +103,24 @@ void main() {
   });
 
   group('Widget Tests: Splash Screen (DESIGN.md 6.11)', () {
+    testWidgets('splash selesai dengan durasi animasi yang di-override', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildSplashApp(
+          authRepo: _FakeAuthRepo(),
+          disableAnimations: true,
+          minimumDisplayDuration: Duration.zero,
+          animationDuration: Duration.zero,
+          transitionDuration: Duration.zero,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+    });
+
     testWidgets('menampilkan logo, judul, keterangan sesi, dan progress indicator tipis', (tester) async {
       final fakeRepo = _FakeAuthRepo(user: const UserModel(id: 1, name: 'Petugas', email: 'p@ras.local', role: 'petugas', isActive: true));
       await tester.pumpWidget(_buildSplashApp(authRepo: fakeRepo, initialToken: 'valid-token'));

@@ -57,7 +57,10 @@ Widget _buildWrapper({AuthRepository? authRepo}) {
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
-      home: const LoginScreen(),
+    home: MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: const LoginScreen(),
+    ),
     ),
   );
 }
@@ -117,6 +120,20 @@ void main() {
       expect(find.text(AppStrings.passwordMinLength), findsOneWidget);
     });
 
+    testWidgets('validasi email baru muncul setelah kolom disentuh', (tester) async {
+      await tester.pumpWidget(_buildWrapper());
+
+      expect(find.text(AppStrings.emailRequired), findsNothing);
+      final emailField = find.byKey(const Key('email_field'));
+      await tester.tap(emailField);
+      await tester.enterText(emailField, 'alamat-salah');
+      await tester.tap(find.byKey(const Key('password_field')));
+      await tester.pump();
+
+      expect(find.text(AppStrings.emailInvalid), findsOneWidget);
+      expect(find.byKey(const Key('email-error-icon')), findsOneWidget);
+    });
+
     testWidgets('login gagal 422 menampilkan errors per kolom', (tester) async {
       final repo = _LoginFakeAuthRepo(
         errorToThrow: const ValidationException(
@@ -157,6 +174,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.byType(MainNavScreen), findsOneWidget);
+      expect(find.byType(FadeTransition), findsWidgets);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 400));
     });

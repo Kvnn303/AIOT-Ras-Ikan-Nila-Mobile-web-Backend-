@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_motion.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/screens/main_nav_screen.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../theme/app_theme.dart';
 import '../../auth/screens/login_screen.dart';
@@ -19,14 +21,22 @@ import '../../auth/screens/login_screen.dart';
 /// - Minimal 1,0 detik, maksimal batas 8 detik
 /// - Transisi memudar 200 ms, hormati kurangi animasi
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({
+    super.key,
+    this.minimumDisplayDuration = const Duration(seconds: 1),
+    this.animationDuration = AppMotion.slow,
+    this.transitionDuration = const Duration(milliseconds: 200),
+  });
+
+  final Duration minimumDisplayDuration;
+  final Duration animationDuration;
+  final Duration transitionDuration;
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  static const Duration _minDuration = Duration(seconds: 1);
   static const Duration _maxTimeout = Duration(seconds: 8);
 
   @override
@@ -55,8 +65,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     // Pastikan tampil minimal 1,0 detik
     final elapsed = stopwatch.elapsed;
-    if (elapsed < _minDuration) {
-      await Future<void>.delayed(_minDuration - elapsed);
+    if (elapsed < widget.minimumDisplayDuration) {
+      await Future<void>.delayed(widget.minimumDisplayDuration - elapsed);
     }
 
     if (!mounted) return;
@@ -85,7 +95,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     } else {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder<void>(
-          transitionDuration: const Duration(milliseconds: 200),
+          transitionDuration: AppMotion.duration(
+            context,
+            widget.transitionDuration,
+          ),
           pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(opacity: animation, child: child);
@@ -122,27 +135,48 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(flex: 3),
-              const AppLogo(size: AppLogoSize.medium),
-              const SizedBox(height: 20),
-              Text(
-                AppStrings.splashAppName,
-                style: TextStyle(
-                  color: titleColor,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.2,
+              StaggeredEntrance(
+                index: 0,
+                duration: widget.animationDuration,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.92, end: 1),
+                  duration: AppMotion.duration(context, widget.animationDuration),
+                  curve: AppMotion.entranceCurve,
+                  builder: (context, scale, child) => Transform.scale(
+                    scale: AppMotion.reduceMotion(context) ? 1 : scale,
+                    child: child,
+                  ),
+                  child: const AppLogo(size: AppLogoSize.medium),
                 ),
-                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              StaggeredEntrance(
+                index: 1,
+                duration: widget.animationDuration,
+                child: Text(
+                  AppStrings.splashAppName,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.2,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
               const SizedBox(height: 8),
-              Text(
-                AppStrings.checkingSession,
-                style: TextStyle(
-                  color: descColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.normal,
+              StaggeredEntrance(
+                index: 2,
+                duration: widget.animationDuration,
+                child: Text(
+                  AppStrings.checkingSession,
+                  style: TextStyle(
+                    color: descColor,
+                    fontSize: 13,
+                    fontWeight: FontWeight.normal,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
               const Spacer(flex: 2),
               SizedBox(

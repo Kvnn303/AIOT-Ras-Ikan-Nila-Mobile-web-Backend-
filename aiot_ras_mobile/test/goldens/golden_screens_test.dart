@@ -115,6 +115,10 @@ void main() {
       setDevice(tester);
       await tester.pumpWidget(buildSplash(brightness: Brightness.light));
       await tester.pump();
+      // Entrance terakhir memakai jeda 80 ms dan durasi maksimum 400 ms.
+      // Pump tetap di bawah durasi minimum splash agar halaman tidak bernavigasi.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
       await expectLater(
         find.byType(SplashScreen),
         matchesGoldenFile('splash_light.png'),
@@ -128,6 +132,9 @@ void main() {
       setDevice(tester);
       await tester.pumpWidget(buildSplash(brightness: Brightness.dark));
       await tester.pump();
+      // Waktu dibekukan lewat durasi pump; screenshot mengambil keadaan akhir.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 400));
       await expectLater(
         find.byType(SplashScreen),
         matchesGoldenFile('splash_dark.png'),

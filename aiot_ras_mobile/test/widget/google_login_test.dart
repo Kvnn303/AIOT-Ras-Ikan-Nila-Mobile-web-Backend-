@@ -170,7 +170,10 @@ void main() {
     await tester.pump();
 
     final googleButton = tester.widget<OutlinedButton>(
-      find.byKey(const Key('google_login_button')),
+      find.descendant(
+        of: find.byKey(const Key('google_login_button')),
+        matching: find.byType(OutlinedButton),
+      ),
     );
     expect(googleButton.onPressed, isNull);
     expect(find.byType(CircularProgressIndicator), findsWidgets);
