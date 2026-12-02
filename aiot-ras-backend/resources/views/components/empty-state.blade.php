@@ -1,5 +1,5 @@
 @props([
-    'title'       => 'Belum Ada Data',
+    'title'       => 'Belum ada data',
     'description' => 'Belum ada data sensor atau rekaman yang tersedia saat ini.',
     'icon'        => 'activity'
 ])

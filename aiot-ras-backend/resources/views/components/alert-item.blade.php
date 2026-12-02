@@ -17,7 +17,7 @@ $borderClass = match($level) {
 <div class="rounded-2xl border p-4 shadow-2xs transition hover:shadow-xs {{ $borderClass }} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-start gap-3">
         <div class="mt-0.5">
-            <x-icon :name="$level === 'danger' ? 'x-circle' : 'alert-triangle'" :class="$level === 'danger' ? 'text-danger' : 'text-warning'" size="w-5 h-5" />
+            <x-icon :name="$level === 'danger' ? 'x-circle' : 'alert-triangle'" :class="$level === 'danger' ? 'text-danger' : 'text-warning'" size="w-4 h-4" />
         </div>
         <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -33,11 +33,13 @@ $borderClass = match($level) {
                     </span>
                 @endif
                 @if($isResolved)
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-normal-bg text-normal-on border border-normal/30">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-normal-bg text-normal-on border border-normal/30">
+                        <x-icon name="check-circle" size="w-4 h-4" />
                         Terselesaikan
                     </span>
                 @else
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-on border border-danger/30">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger-on border border-danger/30">
+                        <x-icon name="alert-triangle" size="w-4 h-4" />
                         Aktif
                     </span>
                 @endif
@@ -58,8 +60,8 @@ $borderClass = match($level) {
         @if(!$isRead)
             <form action="{{ route('web.alerts.read', $alert->id) }}" method="POST">
                 @csrf
-                <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl text-primary-contrast bg-primary hover:opacity-90 transition focus:outline-none focus:ring-2 focus:ring-primary">
-                    <x-icon name="check-circle" size="w-3.5 h-3.5" />
+                <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium rounded-xl text-primary-contrast bg-primary hover:opacity-90 transition focus:outline-none focus:ring-2 focus:ring-primary">
+                    <x-icon name="check-circle" size="w-4 h-4" />
                     Tandai Dibaca
                 </button>
             </form>

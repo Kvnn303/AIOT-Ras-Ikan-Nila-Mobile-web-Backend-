@@ -41,9 +41,9 @@ $sizeClass = match($size) {
 };
 
 $iconSize = match($size) {
-    'sm' => 'w-3 h-3',
+    'sm' => 'w-4 h-4',
     'lg' => 'w-4 h-4',
-    default => 'w-3.5 h-3.5',
+    default => 'w-4 h-4',
 };
 @endphp
 

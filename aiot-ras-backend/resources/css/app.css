@@ -25,6 +25,7 @@
   --warning: #8A5A00;
   --danger: #B3261E;
   --offline: #5F6F73;
+  --scrim: color-mix(in srgb, var(--text) 52%, transparent);
 
   --normal-bg: #DDF3E6;
   --normal-on: #0F5C33;
@@ -61,6 +62,7 @@
   --warning: #F2B84B;
   --danger: #FF8A80;
   --offline: #8FA3A7;
+  --scrim: color-mix(in srgb, var(--bg) 72%, transparent);
 
   --normal-bg: #123D2A;
   --normal-on: #8FE3B4;
@@ -129,6 +131,44 @@ body {
    Dua kolom di kartu sempit (DESIGN.md 6.2: grid 2 x 3), tiga kolom bila lega. */
 .pond-card {
   container-type: inline-size;
+}
+
+.pond-card {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent),
+    0 6px 16px color-mix(in srgb, var(--text) 3%, transparent);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.pond-card:hover {
+  transform: translateY(-2px);
+}
+
+.pond-card:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dark .pond-card {
+  box-shadow: none;
+}
+
+.dashboard-health-ring {
+  background: conic-gradient(var(--normal) var(--health-progress), var(--border) 0);
+}
+
+.app-scrim,
+[class~="bg-black/50"] {
+  background-color: var(--scrim);
+}
+
+[role="dialog"][aria-modal="true"] > .relative {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[role="dialog"][aria-modal="true"] button {
+  min-height: 44px;
 }
 
 .pond-param-grid {
@@ -264,5 +304,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .pond-card:hover {
+    transform: none;
   }
 }

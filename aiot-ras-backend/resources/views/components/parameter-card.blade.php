@@ -85,7 +85,7 @@ if (!empty($series) && count($series) > 1) {
         <div class="flex items-center gap-2 min-w-0">
             <span class="w-9 h-9 shrink-0 rounded-full bg-primary-tint text-primary flex items-center justify-center"
                   data-parameter-icon="{{ $parameter }}">
-                <x-icon :name="SensorParameter::icon($parameter)" size="w-5 h-5" />
+            <x-icon :name="SensorParameter::icon($parameter)" size="w-4 h-4" />
             </span>
             <h3 class="text-base font-semibold text-text break-words">
                 {{ $label ?: SensorParameter::label($parameter) }}
@@ -131,7 +131,7 @@ if (!empty($series) && count($series) > 1) {
     <!-- Sparkline & waktu pembaruan -->
     <div class="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2 text-xs text-muted">
         <span class="flex items-center gap-1.5">
-            <x-icon name="clock" size="w-3.5 h-3.5" />
+            <x-icon name="clock" size="w-4 h-4" />
             <span>
                 @if($recordedAt)
                     {{ $isOffline ? TimeDisplay::lastData($recordedAt) : TimeDisplay::updated($recordedAt) }}

@@ -1,6 +1,6 @@
 @props([
-    'title'       => 'Terjadi Kesalahan',
-    'description' => 'Tidak dapat memuat data. Silakan coba beberapa saat lagi.',
+    'title'       => 'Gagal memuat data',
+    'description' => 'Coba muat ulang halaman.',
 ])
 
 <div class="rounded-2xl border border-danger/30 bg-danger-bg/40 p-6 text-center">

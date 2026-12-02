@@ -44,7 +44,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
                     {{ $pond->name }}
                 </a>
                 <p class="text-xs text-muted mt-0.5 flex items-center gap-1">
-                    <x-icon name="pin" size="w-3.5 h-3.5" />
+                    <x-icon name="pin" size="w-4 h-4" />
                     <span class="break-words">{{ $pond->location ?: 'Lokasi belum disetel' }}</span>
                 </p>
             </div>
@@ -53,7 +53,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
 
         <!-- Baris pembaruan -->
         <p class="text-xs text-muted flex items-center gap-1 mb-3">
-            <x-icon name="clock" size="w-3.5 h-3.5" />
+            <x-icon name="clock" size="w-4 h-4" />
             <span>
                 @if($noData)
                     Belum ada data dari perangkat
@@ -89,9 +89,9 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
                     @if($level !== null && ! $deviceOffline)
                         <span class="absolute top-1.5 right-1.5 inline-flex items-center" aria-hidden="true">
                             @if($level === 'danger')
-                                <x-icon name="x-circle" size="w-3.5 h-3.5" class="text-danger" />
+                                <x-icon name="x-circle" size="w-4 h-4" class="text-danger" />
                             @elseif($level === 'warning')
-                                <x-icon name="alert-triangle" size="w-3.5 h-3.5" class="text-warning" />
+                                <x-icon name="alert-triangle" size="w-4 h-4" class="text-warning" />
                             @else
                                 <span class="w-2 h-2 rounded-full bg-normal"></span>
                             @endif
@@ -100,7 +100,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
 
                     <span class="w-7 h-7 rounded-full bg-primary-tint text-primary flex items-center justify-center"
                           data-parameter-icon="{{ $parameter }}">
-                        <x-icon :name="SensorParameter::icon($parameter)" size="w-5 h-5" />
+                        <x-icon :name="SensorParameter::icon($parameter)" size="w-4 h-4" />
                     </span>
 
                     <span class="mt-1 block text-xs font-semibold text-muted leading-tight break-words">
@@ -112,7 +112,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
                             <span class="font-tabular text-lg font-bold leading-tight whitespace-nowrap {{ $dimValue ? 'text-muted' : 'text-text' }}">
                                 {{ $formatted }}
                             </span>
-                            <span class="text-[11px] font-medium text-muted">{{ SensorParameter::unit($parameter) }}</span>
+                            <span class="text-xs font-medium text-muted">{{ SensorParameter::unit($parameter) }}</span>
                         </span>
                     @else
                         <span class="mt-0.5 block text-xs text-muted italic">Belum ada data</span>
@@ -125,7 +125,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
     <!-- Footer: peringatan aktif, status perangkat, tautan detail -->
     <div class="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="inline-flex items-center gap-1 {{ $activeAlerts > 0 ? 'text-danger font-semibold' : 'text-muted' }}">
-            <x-icon name="bell" size="w-3.5 h-3.5" />
+            <x-icon name="bell" size="w-4 h-4" />
             {{ $activeAlerts }} peringatan
         </span>
 

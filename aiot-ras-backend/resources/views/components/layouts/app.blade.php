@@ -124,13 +124,16 @@
          x-transition:leave="transition-opacity ease-linear duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+         class="fixed inset-0 z-40 app-scrim backdrop-blur-xs md:hidden"
          @click="mobileOpen = false"
          style="display: none;"></div>
 
     <!-- Sidebar Kiri -->
     <aside id="sidebar"
            :class="mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
+           :role="mobileOpen ? 'dialog' : null"
+           :aria-modal="mobileOpen ? 'true' : null"
+           :aria-label="mobileOpen ? 'Menu navigasi' : null"
            class="fixed inset-y-0 left-0 z-50 w-64 md:w-60 bg-surface text-text flex flex-col transition-transform duration-200 ease-in-out border-r border-border">
 
         <!-- Logo & Branding -->
@@ -138,13 +141,13 @@
             <div class="flex items-center gap-2.5">
                 <x-logo size="sm" />
                 <div>
-                    <span class="font-bold text-base tracking-tight text-text block leading-tight">AIoT RAS</span>
+                    <span class="font-semibold text-base tracking-tight text-text block leading-tight">AIoT RAS</span>
                     <span class="text-xs text-primary font-medium tracking-wide uppercase">Monitoring Kolam</span>
                 </div>
             </div>
             <!-- Tombol Tutup Mobile Drawer -->
-            <button class="md:hidden text-muted hover:text-text p-1 rounded-xl" @click="mobileOpen = false" aria-label="Tutup menu">
-                <x-icon name="x" size="w-5 h-5" />
+            <button class="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-text rounded-xl" @click="mobileOpen = false" aria-label="Tutup menu">
+                <x-icon name="x" size="w-4 h-4" />
             </button>
         </div>
 
@@ -227,11 +230,11 @@
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-surface-alt border border-border">
                 <div class="truncate mr-2">
                     <span class="text-xs font-semibold text-text block truncate">{{ auth()->user()?->name }}</span>
-                    <span class="text-xs text-primary font-bold uppercase tracking-wider">{{ auth()->user()?->role }}</span>
+                    <span class="text-xs text-primary font-medium uppercase tracking-wider">{{ auth()->user()?->role }}</span>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="text-muted hover:text-danger p-1.5 rounded-xl hover:bg-surface transition" title="Keluar" aria-label="Keluar">
+                    <button type="submit" class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-danger rounded-xl hover:bg-surface transition" title="Keluar" aria-label="Keluar">
                         <x-icon name="log-out" size="w-4 h-4" />
                     </button>
                 </form>
@@ -246,12 +249,12 @@
         <header class="h-16 bg-surface border-b border-border flex items-center justify-between gap-2 px-4 sm:px-6 sticky top-0 z-30">
             <div class="flex items-center gap-3 min-w-0">
                 <!-- Hamburger menu untuk mobile -->
-                <button class="md:hidden text-muted hover:text-text p-2 rounded-xl hover:bg-surface-alt shrink-0"
+                <button class="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-text rounded-xl hover:bg-surface-alt shrink-0"
                         @click="mobileOpen = true"
                         :aria-expanded="mobileOpen"
                         aria-controls="sidebar"
                         aria-label="Buka menu navigasi">
-                    <x-icon name="menu" size="w-5 h-5" />
+                    <x-icon name="menu" size="w-4 h-4" />
                 </button>
                 <h1 class="text-base sm:text-lg font-semibold text-text truncate min-w-0">
                     {{ $header ?? 'Monitoring Kualitas Air' }}
@@ -268,8 +271,8 @@
                             aria-controls="notif-panel"
                             aria-label="Peringatan belum dibaca"
                             :aria-label="'Peringatan belum dibaca: ' + unreadCount"
-                            class="relative p-2 rounded-xl text-muted hover:text-text hover:bg-surface-alt transition focus:outline-none focus:ring-2 focus:ring-primary">
-                        <x-icon name="bell" size="w-5 h-5" />
+                            class="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:text-text hover:bg-surface-alt transition focus:outline-none focus:ring-2 focus:ring-primary">
+                        <x-icon name="bell" size="w-4 h-4" />
                         <span x-show="unreadCount > 0" x-cloak
                               class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full text-xs font-bold flex items-center justify-center"
                               :class="worstLevel === 'danger' ? 'bg-danger text-primary-contrast' : 'bg-warning text-primary-contrast'"
@@ -297,8 +300,8 @@
                                        class="flex items-start gap-2.5 px-4 py-3 hover:bg-surface-alt transition">
                                         <span class="mt-0.5 shrink-0"
                                               :class="item.level === 'danger' ? 'text-danger' : 'text-warning'">
-                                            <svg x-show="item.level === 'danger'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                                            <svg x-show="item.level !== 'danger'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                            <span x-show="item.level === 'danger'"><x-icon name="x-circle" size="w-4 h-4" /></span>
+                                            <span x-show="item.level !== 'danger'"><x-icon name="alert-triangle" size="w-4 h-4" /></span>
                                         </span>
                                         <span class="min-w-0">
                                             <span class="block text-xs font-semibold text-text break-words" x-text="item.message"></span>
@@ -322,18 +325,18 @@
 
                 <!-- Tombol Tema Terang / Gelap -->
                 <button @click="toggleTheme()"
-                        class="p-2 rounded-xl text-muted hover:text-text hover:bg-surface-alt transition focus:outline-none focus:ring-2 focus:ring-primary"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:text-text hover:bg-surface-alt transition focus:outline-none focus:ring-2 focus:ring-primary"
                         :title="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
                         aria-label="Mode gelap"
                         :aria-pressed="isDark">
-                    <span x-show="!isDark"><x-icon name="moon" size="w-5 h-5" /></span>
-                    <span x-show="isDark" style="display: none;"><x-icon name="sun" size="w-5 h-5" /></span>
+                    <span x-show="!isDark"><x-icon name="moon" size="w-4 h-4" /></span>
+                    <span x-show="isDark" style="display: none;"><x-icon name="sun" size="w-4 h-4" /></span>
                 </button>
 
                 <!-- Info User Topbar -->
                 <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-border text-xs min-w-0">
                     <span class="font-medium text-text truncate max-w-[8rem]">{{ auth()->user()?->name }}</span>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold uppercase bg-surface-alt text-primary border border-border">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-surface-alt text-primary border border-border">
                         {{ auth()->user()?->role }}
                     </span>
                 </div>
@@ -368,8 +371,8 @@
                  :class="item.level === 'danger' ? 'bg-danger-bg border-danger text-danger-on' : 'bg-warning-bg border-warning text-warning-on'"
                  :role="item.level === 'danger' ? 'alert' : 'status'">
                 <span class="mt-0.5 shrink-0" :class="item.level === 'danger' ? 'text-danger' : 'text-warning'">
-                    <svg x-show="item.level === 'danger'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                    <svg x-show="item.level !== 'danger'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span x-show="item.level === 'danger'"><x-icon name="x-circle" size="w-4 h-4" /></span>
+                    <span x-show="item.level !== 'danger'"><x-icon name="alert-triangle" size="w-4 h-4" /></span>
                 </span>
 
                 <div class="min-w-0 flex-1">
@@ -384,7 +387,7 @@
                 </div>
 
                 <button type="button" @click="dismissToast(item.id)"
-                        class="shrink-0 p-1 rounded-lg hover:bg-surface/60 transition"
+                        class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface/60 transition"
                         aria-label="Tutup notifikasi">
                     <x-icon name="x" size="w-4 h-4" />
                 </button>
