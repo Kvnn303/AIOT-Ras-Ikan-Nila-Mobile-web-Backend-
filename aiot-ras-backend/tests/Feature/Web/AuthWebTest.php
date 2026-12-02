@@ -21,6 +21,33 @@ class AuthWebTest extends TestCase
         $response->assertSee('Masuk');
     }
 
+    public function test_login_form_obeys_password_flag_and_preserves_google_route(): void
+    {
+        config([
+            'auth.password_login_enabled' => true,
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+            'services.google.redirect' => 'http://localhost/auth/google/callback',
+        ]);
+
+        $enabled = $this->get('/login')->assertOk();
+        $enabled->assertSee('name="email"', false)
+            ->assertSee('id="email"', false)
+            ->assertSee('autocomplete="username"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('id="password"', false)
+            ->assertSee('autocomplete="current-password"', false)
+            ->assertSeeInOrder(['Masuk dengan Google', 'atau', 'Alamat email', 'Kata sandi'])
+            ->assertSee('href="'.route('auth.google.redirect').'"', false);
+
+        config(['auth.password_login_enabled' => false]);
+
+        $disabled = $this->get('/login')->assertOk();
+        $disabled->assertDontSee('name="password"', false)
+            ->assertSee('Masuk dengan email dan kata sandi dinonaktifkan', false)
+            ->assertSee('href="'.route('auth.google.redirect').'"', false);
+    }
+
     public function test_guest_is_redirected_to_login_from_dashboard(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

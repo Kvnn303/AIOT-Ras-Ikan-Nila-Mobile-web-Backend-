@@ -27,7 +27,9 @@ class GoogleLoginTest extends TestCase
 
     public function test_login_page_offers_google_and_google_route_redirects_to_provider(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk dengan Google');
+        $this->get('/login')->assertOk()
+            ->assertSee('Masuk dengan Google')
+            ->assertSee('href="'.route('auth.google.redirect').'"', false);
         $provider = Mockery::mock(Provider::class);
         $provider->shouldReceive('redirect')->once()->andReturn(redirect('https://accounts.google.test/authorize'));
         Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);

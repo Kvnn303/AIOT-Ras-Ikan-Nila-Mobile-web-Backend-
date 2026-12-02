@@ -85,6 +85,19 @@ class LogoTest extends TestCase
         $response->assertDontSee('unauthorized');
     }
 
+    public function test_forbidden_page_uses_shared_error_layout_and_return_action(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_PETUGAS]);
+
+        $this->actingAs($user)->get('/admin/users')
+            ->assertStatus(403)
+            ->assertSee('<main', false)
+            ->assertSee('<h1', false)
+            ->assertSee('Akses ditolak')
+            ->assertSee('Kembali ke dasbor')
+            ->assertSee('min-h-11', false);
+    }
+
     public function test_layout_declares_favicon_and_theme_color(): void
     {
         $response = $this->get('/login');

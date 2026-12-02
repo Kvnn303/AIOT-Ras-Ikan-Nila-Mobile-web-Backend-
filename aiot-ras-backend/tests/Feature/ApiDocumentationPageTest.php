@@ -28,6 +28,9 @@ class ApiDocumentationPageTest extends TestCase
         $page = $this->actingAs($admin)->get('/docs/api')->assertOk();
         $page->assertSee('Dokumentasi API v1');
         $page->assertSee('Authorize');
+        $page->assertSee('Dokumentasi khusus admin');
+        $page->assertSee('href="'.route('web.dashboard').'"', false);
+        $page->assertSee('swagger-shell', false);
         preg_match_all('~https?://[^\s"\'<>]+~i', $page->getContent(), $absoluteUrls);
         foreach ($absoluteUrls[0] as $absoluteUrl) {
             $host = parse_url($absoluteUrl, PHP_URL_HOST);

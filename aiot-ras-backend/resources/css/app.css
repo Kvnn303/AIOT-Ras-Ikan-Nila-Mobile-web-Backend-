@@ -250,43 +250,111 @@ body {
 }
 
 /* Diagram alur halaman publik: warna hanya dari token DESIGN.md. */
-.flow-node {
-  fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 1;
+.welcome-hero {
+  background-color: var(--surface);
 }
 
-.flow-node-accent {
-  fill: var(--primary-tint);
-  stroke: var(--primary);
-  stroke-width: 1;
+.welcome-water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.flow-badge {
-  fill: var(--primary-tint);
+.welcome-water::before {
+  position: absolute;
+  top: -11rem;
+  right: -8rem;
+  width: min(70vw, 42rem);
+  height: 28rem;
+  border-radius: 0 0 48% 52%;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  content: '';
+  transform: rotate(-12deg);
 }
 
-.flow-connector {
-  stroke: var(--muted);
-  stroke-width: 2;
-}
-
-.flow-arrow {
-  fill: var(--muted);
-}
-
-.flow-step {
+.swagger-shell .swagger-ui {
+  color: var(--text);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  fill: var(--text);
 }
 
-.flow-number {
+.swagger-shell .swagger-ui .info .title,
+.swagger-shell .swagger-ui .info p,
+.swagger-shell .swagger-ui .opblock-tag,
+.swagger-shell .swagger-ui .opblock-description-wrapper p,
+.swagger-shell .swagger-ui .renderedMarkdown p,
+.swagger-shell .swagger-ui .model-title,
+.swagger-shell .swagger-ui .parameter__name,
+.swagger-shell .swagger-ui .response-col_status {
+  color: var(--text);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  fill: var(--primary);
+}
+
+.swagger-shell .swagger-ui .scheme-container,
+.swagger-shell .swagger-ui .opblock,
+.swagger-shell .swagger-ui section.models,
+.swagger-shell .swagger-ui .model-box,
+.swagger-shell .swagger-ui .responses-wrapper,
+.swagger-shell .swagger-ui .parameters-container {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.swagger-shell .swagger-ui .topbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.swagger-shell .swagger-ui .topbar .download-url-wrapper .select-label,
+.swagger-shell .swagger-ui .opblock .opblock-summary-description,
+.swagger-shell .swagger-ui .response-col_description,
+.swagger-shell .swagger-ui .parameter__type,
+.swagger-shell .swagger-ui .parameter__in {
+  color: var(--muted);
+  font-family: var(--font-sans);
+}
+
+.swagger-shell .swagger-ui .opblock .opblock-summary,
+.swagger-shell .swagger-ui .opblock-tag,
+.swagger-shell .swagger-ui section.models h4 {
+  border-color: var(--border);
+}
+
+.swagger-shell .swagger-ui .opblock .opblock-summary-method {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  color: var(--primary);
+  text-shadow: none;
+}
+
+.swagger-shell .swagger-ui input,
+.swagger-shell .swagger-ui select,
+.swagger-shell .swagger-ui textarea {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.swagger-shell .swagger-ui button:focus-visible,
+.swagger-shell .swagger-ui input:focus-visible,
+.swagger-shell .swagger-ui select:focus-visible,
+.swagger-shell .swagger-ui textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.swagger-shell .swagger-ui .btn {
+  min-height: 2.75rem;
+  border-color: var(--border);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.swagger-shell .swagger-ui .btn.authorize {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Gerak: gulir halus hanya bila pengguna tidak meminta pengurangan animasi. */

@@ -21,7 +21,7 @@ class WelcomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Pantau kualitas air kolam nila Anda secara real-time');
+        $response->assertSee('Pantau kualitas air kolam nila secara langsung');
         $response->assertSee('lang="id"', false);
         $response->assertSee('<meta name="description"', false);
         $response->assertSee('href="'.route('login').'"', false);
@@ -68,6 +68,19 @@ class WelcomePageTest extends TestCase
 
         $html = (string) $response->getContent();
         $this->assertStringContainsString('role="status"', $html);
+    }
+
+    public function test_landing_hero_previews_all_parameters_and_statuses_from_shared_components(): void
+    {
+        $html = (string) $this->get('/')->getContent();
+
+        foreach (SensorParameter::all() as $parameter) {
+            $this->assertStringContainsString('data-testid="welcome-parameter-'.$parameter.'"', $html);
+        }
+
+        foreach (['normal', 'warning', 'danger', 'offline', 'no_data'] as $status) {
+            $this->assertStringContainsString('data-testid="welcome-status-'.$status.'"', $html);
+        }
     }
 
     public function test_authenticated_user_is_redirected_from_home_to_dashboard(): void

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>AIoT RAS - Pemantauan Kualitas Air Kolam Nila</title>
-    <meta name="description" content="Sistem monitoring kolam terpal ikan nila dengan recirculating aquaculture system (RAS) berbasis AIoT: pH, suhu, amonia, kekeruhan, oksigen terlarut, dan level air.">
+    <meta name="description" content="Sistem pemantauan kolam terpal ikan nila dengan sistem resirkulasi air (RAS) berbasis AIoT: pH, suhu, amonia, kekeruhan, oksigen terlarut, dan level air.">
     <meta name="theme-color" content="{{ config('aiot.theme_color') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
 
@@ -59,7 +59,7 @@
                 <x-logo size="sm" />
                 <div class="min-w-0">
                     <span class="block whitespace-nowrap text-sm font-bold leading-tight text-text">AIoT RAS</span>
-                    <span class="block whitespace-nowrap text-xs leading-tight text-muted">Monitoring Kolam</span>
+                    <span class="block whitespace-nowrap text-xs leading-tight text-muted">Pemantauan kolam</span>
                 </div>
             </div>
 
@@ -86,26 +86,34 @@
     <main id="konten" tabindex="-1">
 
         {{-- Hero --}}
-        <section class="mx-auto w-full max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-16 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
+        <section class="welcome-hero relative isolate mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 overflow-hidden rounded-b-[2rem] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div class="welcome-water" aria-hidden="true"></div>
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-primary">
-                    Sistem Monitoring Kolam Terpal
+                <div class="mb-5 flex items-center gap-3">
+                    <x-logo size="md" />
+                    <div>
+                        <p class="text-sm font-semibold text-text">AIoT RAS</p>
+                        <p class="text-xs text-muted">Pemantauan kolam nila</p>
+                    </div>
+                </div>
+                <p class="text-sm font-medium text-primary">
+                    Sistem pemantauan kolam terpal
                 </p>
-                <h1 class="mt-3 text-3xl font-bold leading-tight text-text sm:text-4xl">
-                    Pantau kualitas air kolam nila Anda secara real-time
+                <h1 class="mt-3 max-w-xl text-3xl font-semibold leading-tight text-text sm:text-4xl">
+                    Pantau kualitas air kolam nila secara langsung
                 </h1>
                 <p class="mt-4 max-w-prose text-sm leading-relaxed text-muted">
-                    Sistem monitoring kolam terpal ikan nila dengan recirculating aquaculture system (RAS) berbasis AIoT
+                    Sistem pemantauan kolam terpal ikan nila dengan sistem resirkulasi air (RAS) berbasis AIoT
                     yang menampilkan kondisi air terkini beserta peringatan ketika nilainya keluar dari rentang normal.
                 </p>
 
                 <div class="mt-6 flex flex-wrap items-center gap-3">
                     <a href="{{ route('login') }}"
-                       class="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                       class="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-contrast transition-colors duration-150 hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         Masuk
                     </a>
                     <a href="#cara-kerja"
-                       class="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                       class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                         Lihat cara kerja
                         <x-icon name="chevron-down" size="w-4 h-4" class="text-muted" />
                     </a>
@@ -116,61 +124,35 @@
                 </p>
             </div>
 
-            {{-- Diagram alur: sensor -> server -> ambang batas -> peringatan -> dasbor --}}
-            <div class="mx-auto mt-10 w-full max-w-[360px] lg:mt-0 lg:max-w-[380px]">
-                <svg viewBox="0 0 328 460" class="h-auto w-full" role="img" aria-labelledby="alurJudul" aria-describedby="alurDeskripsi">
-                    <title id="alurJudul">Alur sistem monitoring kolam</title>
-                    <desc id="alurDeskripsi">Sensor mengirim data ke server, sistem membandingkan dengan ambang batas, peringatan dibuat bila di luar normal, lalu petugas melihat status di dasbor.</desc>
+            {{-- Pratinjau memakai label parameter dan chip status yang sama dengan aplikasi. --}}
+            <div class="welcome-preview relative mx-auto mt-2 w-full max-w-xl rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5 lg:mt-0" aria-label="Ringkasan pemantauan kolam">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                    <div>
+                        <p class="text-sm font-semibold text-text">Ringkasan pemantauan</p>
+                        <p class="mt-1 text-xs text-muted">Enam parameter kualitas air</p>
+                    </div>
+                    <x-icon name="activity" size="w-5 h-5" class="text-primary" />
+                </div>
 
-                    {{-- Konten SVG disembunyikan dari pembaca layar (deskripsi sudah ada di <desc>) --}}
-                    <g aria-hidden="true">
-                    {{-- Penghubung --}}
-                    <g class="flow-connector" stroke-linecap="round">
-                        <line x1="52" y1="72" x2="52" y2="96" />
-                        <line x1="52" y1="156" x2="52" y2="180" />
-                        <line x1="52" y1="240" x2="52" y2="264" />
-                        <line x1="52" y1="324" x2="52" y2="348" />
-                    </g>
-                    <g class="flow-arrow">
-                        <polygon points="52,103 47,95 57,95" />
-                        <polygon points="52,187 47,179 57,179" />
-                        <polygon points="52,271 47,263 57,263" />
-                        <polygon points="52,355 47,347 57,347" />
-                    </g>
+                <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="list" aria-label="Parameter yang dipantau">
+                    @foreach(\App\Support\SensorParameter::all() as $parameter)
+                        <li data-testid="welcome-parameter-{{ $parameter }}" class="min-w-0 rounded-xl border border-border bg-surface-alt/50 p-3">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <x-icon :name="\App\Support\SensorParameter::icon($parameter)" size="w-4 h-4" class="shrink-0 text-muted" />
+                                <span class="min-w-0 text-xs font-medium text-text">{{ \App\Support\SensorParameter::label($parameter) }}</span>
+                            </div>
+                            <p class="mt-1 pl-6 text-xs text-muted">{{ \App\Support\SensorParameter::unit($parameter) }}</p>
+                        </li>
+                    @endforeach
+                </ul>
 
-                    {{-- Langkah --}}
-                    <g>
-                        <rect class="flow-node" x="12" y="16" width="304" height="56" rx="12" />
-                        <circle class="flow-badge" cx="52" cy="44" r="15" />
-                        <text class="flow-number" x="52" y="48" text-anchor="middle">1</text>
-                        <text class="flow-step" x="80" y="49">Sensor</text>
-                    </g>
-                    <g>
-                        <rect class="flow-node" x="12" y="100" width="304" height="56" rx="12" />
-                        <circle class="flow-badge" cx="52" cy="128" r="15" />
-                        <text class="flow-number" x="52" y="132" text-anchor="middle">2</text>
-                        <text class="flow-step" x="80" y="133">Server</text>
-                    </g>
-                    <g>
-                        <rect class="flow-node" x="12" y="184" width="304" height="56" rx="12" />
-                        <circle class="flow-badge" cx="52" cy="212" r="15" />
-                        <text class="flow-number" x="52" y="216" text-anchor="middle">3</text>
-                        <text class="flow-step" x="80" y="217">Ambang batas</text>
-                    </g>
-                    <g>
-                        <rect class="flow-node" x="12" y="268" width="304" height="56" rx="12" />
-                        <circle class="flow-badge" cx="52" cy="296" r="15" />
-                        <text class="flow-number" x="52" y="300" text-anchor="middle">4</text>
-                        <text class="flow-step" x="80" y="301">Peringatan</text>
-                    </g>
-                    <g>
-                        <rect class="flow-node-accent" x="12" y="352" width="304" height="56" rx="12" />
-                        <circle class="flow-badge" cx="52" cy="380" r="15" />
-                        <text class="flow-number" x="52" y="384" text-anchor="middle">5</text>
-                        <text class="flow-step" x="80" y="385">Dasbor</text>
-                    </g>
-                    </g>{{-- /aria-hidden --}}
-                </svg>
+                <div class="mt-4 flex flex-wrap items-center gap-2" aria-label="Kategori status kolam">
+                    @foreach(['normal', 'warning', 'danger', 'offline', 'no_data'] as $status)
+                        <span data-testid="welcome-status-{{ $status }}">
+                            <x-status-chip :status="$status" />
+                        </span>
+                    @endforeach
+                </div>
             </div>
         </section>
 
