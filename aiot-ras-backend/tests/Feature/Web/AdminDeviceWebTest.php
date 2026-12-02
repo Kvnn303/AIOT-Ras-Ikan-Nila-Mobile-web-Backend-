@@ -101,6 +101,19 @@ class AdminDeviceWebTest extends TestCase
             ->assertSee('Node Online');
     }
 
+    public function test_device_admin_list_keeps_one_time_key_panel_and_accessible_actions(): void
+    {
+        $this->makeDevice('Node Audit', $this->pond);
+
+        $response = $this->actingAs($this->admin)->get('/admin/devices');
+
+        $response->assertOk();
+        $response->assertSee('admin-list-count', false);
+        $response->assertSee('flex-wrap', false);
+        $response->assertSee('min-h-11', false);
+        $response->assertSee('role="dialog" aria-modal="true"', false);
+    }
+
     // ----------------------------------------------------------------
     // Daftar: pencarian, filter kolam, paginasi
     // ----------------------------------------------------------------

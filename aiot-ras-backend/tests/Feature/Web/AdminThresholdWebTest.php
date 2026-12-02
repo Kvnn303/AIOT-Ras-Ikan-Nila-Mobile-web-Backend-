@@ -79,6 +79,21 @@ class AdminThresholdWebTest extends TestCase
         $response->assertSee('6.5');
     }
 
+    public function test_threshold_editor_groups_semantic_ranges_and_uses_parameter_precision(): void
+    {
+        Threshold::create($this->phThreshold());
+
+        $response = $this->actingAs($this->admin)->get('/admin/thresholds');
+
+        $response->assertOk();
+        $response->assertSee('threshold-range-legend', false);
+        $response->assertSee('Waspada');
+        $response->assertSee('Bahaya');
+        $response->assertSee('Normal');
+        $response->assertSee('step="0.01"', false);
+        $response->assertSee('min-h-11', false);
+    }
+
     public function test_parameters_without_a_threshold_row_are_not_added_automatically(): void
     {
         Threshold::create($this->phThreshold());

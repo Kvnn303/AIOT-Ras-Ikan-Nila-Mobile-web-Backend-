@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Device;
 use App\Models\Pond;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -80,19 +81,25 @@ class ApiV1ContractTest extends TestCase
 
     public function test_v1_login_returns_the_same_success_shape_as_legacy_login(): void
     {
-        User::factory()->create([
-            'email' => 'contract@example.test',
-            'password' => 'password123',
-            'role' => User::ROLE_PETUGAS,
-        ]);
-        $payload = ['email' => 'contract@example.test', 'password' => 'password123'];
+        Carbon::setTestNow(Carbon::parse('2026-11-26T08:00:00Z'));
 
-        $legacy = $this->postJson('/api/login', $payload);
-        $versioned = $this->postJson('/api/v1/login', $payload);
+        try {
+            User::factory()->create([
+                'email' => 'contract@example.test',
+                'password' => 'password123',
+                'role' => User::ROLE_PETUGAS,
+            ]);
+            $payload = ['email' => 'contract@example.test', 'password' => 'password123'];
 
-        $legacy->assertOk()->assertJsonStructure(['token', 'user']);
-        $versioned->assertOk()->assertJsonStructure(['token', 'user']);
-        $this->assertSame($legacy->json('user'), $versioned->json('user'));
+            $legacy = $this->postJson('/api/login', $payload);
+            $versioned = $this->postJson('/api/v1/login', $payload);
+
+            $legacy->assertOk()->assertJsonStructure(['token', 'user']);
+            $versioned->assertOk()->assertJsonStructure(['token', 'user']);
+            $this->assertSame($legacy->json('user'), $versioned->json('user'));
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_v1_ponds_success_json_matches_the_legacy_route(): void

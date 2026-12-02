@@ -108,7 +108,36 @@ class AdminUserWebTest extends TestCase
         $this->actingAs($this->admin)->get("/admin/users/{$target->id}/edit")
             ->assertStatus(200)
             ->assertSee('Ahmad Teknisi')
-            ->assertSee('Atur Ulang Kata Sandi');
+            ->assertSee('Atur ulang kata sandi');
+    }
+
+    public function test_user_admin_list_shows_login_method_and_touch_sized_confirm_actions(): void
+    {
+        $this->petugas('Petugas Login', 'login@ras.local')->forceFill([
+            'last_login_method' => 'password',
+            'last_login_at' => now(),
+        ])->save();
+
+        $response = $this->actingAs($this->admin)->get('/admin/users');
+
+        $response->assertOk();
+        $response->assertSee('admin-list-count', false);
+        $response->assertSee('Metode login');
+        $response->assertSee('Kata sandi');
+        $response->assertSee('min-h-11', false);
+        $response->assertSee('role="dialog" aria-modal="true"', false);
+    }
+
+    public function test_password_reset_requires_an_accessible_confirmation_dialog(): void
+    {
+        $target = $this->petugas('Target Reset', 'reset@ras.local');
+
+        $response = $this->actingAs($this->admin)->get("/admin/users/{$target->id}/edit");
+
+        $response->assertOk();
+        $response->assertSee('reset-password-confirm-dialog', false);
+        $response->assertSee('aria-modal="true"', false);
+        $response->assertSee('password_confirmation', false);
     }
 
     // ----------------------------------------------------------------

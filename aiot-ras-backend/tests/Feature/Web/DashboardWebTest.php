@@ -92,12 +92,12 @@ class DashboardWebTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/devices')
             ->assertStatus(200)
-            ->assertSee('Manajemen Perangkat')
+            ->assertSee('Manajemen perangkat')
             ->assertDontSee('Segera hadir', false);
 
         $this->actingAs($admin)->get('/admin/users')
             ->assertStatus(200)
-            ->assertSee('Manajemen Pengguna')
+            ->assertSee('Manajemen pengguna')
             ->assertDontSee('Segera hadir', false);
     }
 

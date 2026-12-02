@@ -80,6 +80,19 @@ class AdminPondWebTest extends TestCase
             ->assertSee('Kolam Beta');
     }
 
+    public function test_pond_admin_list_uses_wrapping_filters_touch_targets_and_confirm_dialog(): void
+    {
+        Pond::factory()->create(['name' => 'Kolam Audit']);
+
+        $response = $this->actingAs($this->admin)->get('/admin/ponds');
+
+        $response->assertOk();
+        $response->assertSee('admin-list-count', false);
+        $response->assertSee('flex-wrap', false);
+        $response->assertSee('min-h-11', false);
+        $response->assertSee('role="dialog" aria-modal="true"', false);
+    }
+
     // ----------------------------------------------------------------
     // Daftar: pencarian, filter status, paginasi
     // ----------------------------------------------------------------
