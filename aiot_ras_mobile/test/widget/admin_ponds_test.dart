@@ -319,26 +319,25 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final navigation = tester.widget<NavigationBar>(
-          find.byType(NavigationBar),
-        );
-        expect(navigation.destinations.length, role == 'admin' ? 5 : 4);
-        expect(tester.getSize(find.byType(NavigationBar)).height, 64);
+        final navigation = find.byKey(const Key('main-nav-bar'));
+        expect(navigation, findsOneWidget);
+        expect(tester.getSize(navigation).height, 64);
 
-        final labels = [
-          'Beranda',
-          'Riwayat',
-          'Peringatan',
-          'Akun',
-          if (role == 'admin') 'Kelola',
+        final destinations = [
+          ('home', 'Beranda'),
+          ('history', 'Riwayat'),
+          ('alerts', 'Peringatan'),
+          ('account', 'Akun'),
+          if (role == 'admin') ('manage', 'Kelola'),
         ];
-        for (final label in labels) {
+        expect(destinations.length, role == 'admin' ? 5 : 4);
+        for (final (id, label) in destinations) {
           final destinationLabel = find.descendant(
-            of: find.byType(NavigationBar),
+            of: find.byKey(Key('main-nav-$id')),
             matching: find.text(label),
           );
           expect(destinationLabel, findsOneWidget);
-          await tester.tap(destinationLabel);
+          await tester.tap(find.byKey(Key('main-nav-$id')));
           await tester.pumpAndSettle();
           expect(
             tester.takeException(),

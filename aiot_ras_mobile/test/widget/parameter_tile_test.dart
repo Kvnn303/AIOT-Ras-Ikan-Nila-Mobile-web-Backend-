@@ -1,6 +1,7 @@
 import 'package:aiot_ras_mobile/core/constants/sensor_constants.dart';
 import 'package:aiot_ras_mobile/features/pond/data/pond_model.dart';
 import 'package:aiot_ras_mobile/shared/widgets/parameter_tile.dart';
+import 'package:aiot_ras_mobile/shared/widgets/skeleton_box.dart';
 import 'package:aiot_ras_mobile/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -140,6 +141,7 @@ void main() {
         ),
       );
       await tester.pump();
+      expect(find.text('Baru diperbarui'), findsOneWidget);
 
       final renderedValues = tester
           .widgetList<Text>(find.byKey(const Key('parameter-tile-value-ph')))
@@ -149,6 +151,108 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(find.text('8'), findsOneWidget);
+      expect(find.text('Baru diperbarui'), findsNothing);
     });
+
+    testWidgets(
+      'grid ubin dua kolom menyesuaikan isi pada layar sempit dan skala teks',
+      (tester) async {
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final cases = <(double, double)>[
+          (360, 1),
+          (360, 1.3),
+          (507, 1),
+          (507, 1.3),
+          (768, 1),
+          (768, 1.3),
+        ];
+
+        for (final (screenWidth, textScale) in cases) {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = Size(screenWidth, 900);
+          final tiles = <Widget>[];
+          for (
+            var index = 0;
+            index < SensorConstants.parameters.length;
+            index++
+          ) {
+            final meta = SensorConstants.parameters[index];
+            if (index == 1) {
+              tiles.add(
+                SkeletonBox(
+                  key: Key('parameter-tile-${meta.key}'),
+                  height: 72,
+                  animate: false,
+                ),
+              );
+              continue;
+            }
+
+            final fixture = switch (index) {
+              0 => const PondParameterLatest(
+                value: 7.15,
+                unit: 'pH',
+                status: 'normal',
+              ),
+              2 => const PondParameterLatest(
+                value: 0.125,
+                unit: 'mg/L',
+                status: 'normal',
+              ),
+              3 => const PondParameterLatest(
+                value: 18.5,
+                unit: 'NTU',
+                status: 'warning',
+              ),
+              4 => const PondParameterLatest(
+                value: 3.1,
+                unit: 'mg/L',
+                status: 'danger',
+              ),
+              _ => const PondParameterLatest(
+                value: 12345.678,
+                unit: '%',
+                status: 'normal',
+              ),
+            };
+            tiles.add(
+              ParameterTile(
+                meta: meta,
+                latest: fixture,
+                offline: index == 2,
+              ),
+            );
+          }
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light(),
+              home: MediaQuery(
+                data: MediaQueryData(
+                  size: Size(screenWidth, 900),
+                  textScaler: TextScaler.linear(textScale),
+                ),
+                child: Scaffold(
+                  body: Center(
+                    child: SizedBox(
+                      width: 224,
+                      child: ParameterTileGrid(tiles: tiles),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(const Key('parameter-tile-ph')), findsOneWidget);
+          expect(
+            find.byKey(const Key('parameter-tile-temperature')),
+            findsOneWidget,
+          );
+        }
+      },
+    );
   });
 }

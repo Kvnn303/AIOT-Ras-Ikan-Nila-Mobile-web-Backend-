@@ -10,11 +10,15 @@ class PressableScale extends StatefulWidget {
     required this.onPressed,
     required this.child,
     this.enabled = true,
+    this.borderRadius,
+    this.haptic = true,
   });
 
   final VoidCallback? onPressed;
   final Widget child;
   final bool enabled;
+  final BorderRadius? borderRadius;
+  final bool haptic;
 
   @override
   State<PressableScale> createState() => _PressableScaleState();
@@ -32,10 +36,17 @@ class _PressableScaleState extends State<PressableScale> {
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       child: Material(
         color: Colors.transparent,
+        borderRadius: widget.borderRadius,
+        clipBehavior: widget.borderRadius == null
+            ? Clip.none
+            : Clip.antiAlias,
         child: InkWell(
+          borderRadius: widget.borderRadius,
           onTap: canPress
               ? () {
-                  unawaited(AppHaptics.selectionClick());
+                  if (widget.haptic) {
+                    unawaited(AppHaptics.selectionClick());
+                  }
                   widget.onPressed!();
                 }
               : null,

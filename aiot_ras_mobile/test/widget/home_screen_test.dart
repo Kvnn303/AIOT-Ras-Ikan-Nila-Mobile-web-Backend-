@@ -19,6 +19,7 @@ import 'package:aiot_ras_mobile/features/pond/pond_providers.dart';
 import 'package:aiot_ras_mobile/features/pond/screens/home_screen.dart';
 import 'package:aiot_ras_mobile/theme/app_theme.dart';
 import 'package:aiot_ras_mobile/shared/widgets/skeleton_box.dart';
+import 'package:aiot_ras_mobile/shared/widgets/summary_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -198,6 +199,7 @@ void main() {
   Future<void> pumpHome(
     WidgetTester tester, {
     double width = 360,
+    double height = 2600,
     double textScale = 1,
     String role = 'petugas',
     String name = 'Petugas Kolam',
@@ -212,10 +214,11 @@ void main() {
     _FakeAdminSummaryRepository? summaryRepository,
     bool overrideAdminListProviders = false,
     VoidCallback? onAdminAlertsTap,
+    VoidCallback? onAlertsTap,
   }) async {
     // Layar tinggi agar kedua kartu kolam ikut dibangun (bukan hanya yang
     // terlihat) sehingga dapat diperiksa tanpa menggulir.
-    tester.view.physicalSize = Size(width, 2600);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.resetPhysicalSize);
@@ -262,6 +265,7 @@ void main() {
               nowProvider: nowProvider,
               animateLiveIndicators: false,
               onAdminAlertsTap: onAdminAlertsTap,
+              onAlertsTap: onAlertsTap,
             ),
           ),
         ),
@@ -536,28 +540,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'hero ringkas dan ringkasan overlap konsisten pada lebar ponsel',
-      (tester) async {
-        for (final width in [360.0, 375.0, 390.0, 412.0, 480.0]) {
-          await pumpHome(tester, width: width, reduceMotion: true);
+    testWidgets('kartu kesehatan menimpa hero dan konten tetap di bawahnya', (
+      tester,
+    ) async {
+      await pumpHome(tester, height: 1200, reduceMotion: true);
 
-          final hero = find.byKey(const Key('home-hero'));
-          final summary = find.byKey(const Key('summary-strip'));
-          final heroHeight = tester.getSize(hero).height;
-          final overlap =
-              tester.getTopLeft(hero).dy +
-              heroHeight -
-              tester.getTopLeft(summary).dy;
+      final hero = tester.getRect(find.byKey(const Key('home-hero')));
+      final healthCard = tester.getRect(
+        find.byKey(const Key('pond-health-summary')),
+      );
+      final summary = tester.getRect(
+        find.byKey(const Key('summary-strip')),
+      );
 
-          expect(heroHeight, inInclusiveRange(120.0, 160.0));
-          expect(overlap, inInclusiveRange(24.0, 32.0));
-          expect(tester.takeException(), isNull);
+      expect(hero.bottom - healthCard.top, inInclusiveRange(24.0, 32.0));
+      expect(summary.top, greaterThanOrEqualTo(healthCard.bottom));
+      expect(tester.takeException(), isNull);
 
-          await tester.pumpWidget(const SizedBox.shrink());
-        }
-      },
-    );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
     testWidgets('menampilkan sapaan, tanggal WIB, dan enam nilai per kolam', (
       tester,
@@ -651,6 +652,203 @@ void main() {
       expect(countOf('no_data').data, '0');
 
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('kartu kesehatan menampilkan 3 dari 4 tanpa menghitung offline', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await pumpHome(
+          tester,
+          height: 1200,
+          reduceMotion: true,
+          ponds: [
+            _basePonds.first,
+            _criticalPond(3, 'normal'),
+            _criticalPond(4, 'normal'),
+            _basePonds[1],
+          ],
+        );
+
+        expect(find.byKey(const Key('pond-health-summary')), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('pond-health-normal-count'))).data,
+          '3/4',
+        );
+        expect(find.bySemanticsLabel('3 dari 4 kolam Normal'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        try {
+          await tester.pumpWidget(const SizedBox.shrink());
+        } finally {
+          semantics.dispose();
+        }
+      }
+    });
+
+    testWidgets('ketuk ubin ringkasan memilih filter status yang sesuai', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        height: 1200,
+        reduceMotion: true,
+        ponds: [..._basePonds, _criticalPond(4, 'warning')],
+      );
+
+      await tester.tap(find.byKey(const Key('summary-tile-warning')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<ChoiceChip>(find.byKey(const Key('home-filter-warning')))
+            .selected,
+        isTrue,
+      );
+      expect(find.byKey(const Key('pond-card-4')), findsOneWidget);
+      expect(find.byKey(const Key('home-filter-count')), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('hero menyusut saat digulir dan kontrol tetap dapat diketuk', (
+      tester,
+    ) async {
+      var alertsTapped = false;
+      await pumpHome(
+        tester,
+        height: 800,
+        reduceMotion: true,
+        onAlertsTap: () => alertsTapped = true,
+      );
+
+      final hero = find.byKey(const Key('home-hero'));
+      final firstSummaryTile = find.byKey(const Key('summary-tile-normal'));
+      expect(
+        tester.getTopLeft(firstSummaryTile).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(hero).dy),
+      );
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(hero).height, lessThanOrEqualTo(kToolbarHeight));
+      final alertsButton = find.byKey(const Key('home-alerts'));
+      expect(tester.getRect(alertsButton).height, greaterThanOrEqualTo(48));
+      expect(tester.getRect(alertsButton).right, lessThanOrEqualTo(360));
+      expect(find.byKey(const Key('pond-card-1')), findsOneWidget);
+      await tester.tap(alertsButton);
+      expect(alertsTapped, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('jalur ringkasan responsif dan menampilkan ikon, kata, angka', (
+      tester,
+    ) async {
+      for (final width in [360.0, 507.0, 768.0]) {
+        await pumpHome(
+          tester,
+          width: width,
+          height: 1200,
+          textScale: 1.3,
+          reduceMotion: true,
+        );
+
+        final strip = find.byKey(const Key('summary-strip-scroll'));
+        if (width < 480) {
+          expect(strip, findsOneWidget);
+          final stripRect = tester.getRect(strip);
+          final fifth = tester.getRect(
+            find.byKey(const Key('summary-tile-no_data')),
+          );
+          expect(fifth.left, lessThan(stripRect.right));
+          expect(fifth.right, greaterThan(stripRect.right));
+        } else {
+          expect(strip, findsNothing);
+          final rects = SummaryStrip.levels
+              .map((level) =>
+                  tester.getRect(find.byKey(Key('summary-tile-$level'))))
+              .toList();
+          expect(rects.map((rect) => rect.top).toSet(), hasLength(1));
+          expect(rects.last.right, lessThanOrEqualTo(width));
+        }
+        for (final level in SummaryStrip.levels) {
+          final tileFinder = find.byKey(Key('summary-tile-$level'));
+          expect(
+            find.descendant(of: tileFinder, matching: find.byType(Icon)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: tileFinder, matching: find.byType(Text)),
+            findsNWidgets(2),
+          );
+        }
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('hero skala teks 1,3 tetap aman di posisi awal dan menyusut', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        height: 900,
+        textScale: 1.3,
+        reduceMotion: true,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byKey(const Key('home-hero'))).height,
+          lessThanOrEqualTo(kToolbarHeight * 1.3));
+      expect(tester.getRect(find.byKey(const Key('home-alerts'))).height,
+          greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('hero dan kartu sehat aman pada tiga lebar dan dua skala teks', (
+      tester,
+    ) async {
+      for (final width in [360.0, 507.0, 768.0]) {
+        for (final scale in [1.0, 1.3]) {
+          await pumpHome(
+            tester,
+            width: width,
+            height: 1100,
+            textScale: scale,
+            reduceMotion: true,
+          );
+
+          final heroFinder = find.byKey(const Key('home-hero'));
+          final healthFinder = find.byKey(const Key('pond-health-summary'));
+          final hero = tester.getRect(heroFinder);
+          final health = tester.getRect(healthFinder);
+          expect(hero.bottom - health.top, inInclusiveRange(24.0, 32.0));
+          expect(tester.takeException(), isNull, reason: '$width px, skala $scale');
+
+          await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.getSize(heroFinder).height,
+            lessThanOrEqualTo(kToolbarHeight * scale),
+            reason: '$width px, skala $scale setelah gulir',
+          );
+          for (final key in ['home-alerts', 'home-refresh']) {
+            final rect = tester.getRect(find.byKey(Key(key)));
+            expect(rect.height, greaterThanOrEqualTo(44));
+            expect(rect.right, lessThanOrEqualTo(width));
+          }
+          expect(find.byKey(const Key('pond-card-1')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      }
     });
 
     testWidgets('kolam offline berlabel Data terakhir dan chip Offline', (

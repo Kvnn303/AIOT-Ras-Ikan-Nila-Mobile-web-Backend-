@@ -16,6 +16,8 @@ import 'package:intl/date_symbol_data_local.dart';
 class _FakeReadingRepository implements ReadingRepository {
   _FakeReadingRepository(
     this.points, {
+    this.readings = const [],
+    this.readingsLastPage = 1,
     this.thresholds = const [
       ThresholdModel(
         id: 1,
@@ -31,6 +33,8 @@ class _FakeReadingRepository implements ReadingRepository {
   });
 
   final List<SeriesPoint> points;
+  final List<SensorReadingModel> readings;
+  final int readingsLastPage;
   final List<ThresholdModel> thresholds;
   int seriesCalls = 0;
 
@@ -63,7 +67,11 @@ class _FakeReadingRepository implements ReadingRepository {
     String? parameter,
     int perPage = 15,
     int page = 1,
-  }) async => (data: const <SensorReadingModel>[], lastPage: 1, currentPage: 1);
+  }) async => (
+    data: readings,
+    lastPage: readingsLastPage,
+    currentPage: page,
+  );
 
   @override
   Future<LatestReadingResponse> getLatest(int pondId) async =>
@@ -71,7 +79,7 @@ class _FakeReadingRepository implements ReadingRepository {
         pondId: pondId,
         pondName: 'Kolam Uji',
         readingId: 1,
-        recordedAt: DateTime.now().toUtc().toIso8601String(),
+        recordedAt: '2026-11-25T10:00:00Z',
         deviceOffline: false,
         parameters: const {},
       );
@@ -104,15 +112,33 @@ void main() {
     List<SeriesPoint> points, {
     List<ThresholdModel>? thresholds,
     DateTime Function()? nowProvider,
+    List<SensorReadingModel> readings = const [],
+    int readingsLastPage = 1,
+    double width = 360,
+    double height = 2600,
+    double? textScale,
   }) async {
-    tester.view.physicalSize = const Size(360, 2600);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    if (textScale != null) {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
 
     final repo = thresholds == null
-        ? _FakeReadingRepository(points)
-        : _FakeReadingRepository(points, thresholds: thresholds);
+        ? _FakeReadingRepository(
+            points,
+            readings: readings,
+            readingsLastPage: readingsLastPage,
+          )
+        : _FakeReadingRepository(
+            points,
+            thresholds: thresholds,
+            readings: readings,
+            readingsLastPage: readingsLastPage,
+          );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -307,6 +333,41 @@ void main() {
 
       expect(find.byKey(const Key('series-table')), findsOneWidget);
       expect(find.byType(LineChart), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('paginasi tabel tidak overflow pada layar sempit dan teks besar', (
+      tester,
+    ) async {
+      await pumpHistory(
+        tester,
+        const [],
+        width: 360,
+        height: 900,
+        textScale: 1.3,
+        readingsLastPage: 2,
+        readings: [
+          SensorReadingModel(
+            id: 1,
+            pondId: 1,
+            recordedAt: '2026-11-25T10:00:00Z',
+            ph: 7.2,
+          ),
+        ],
+        nowProvider: () => DateTime.utc(2026, 11, 25, 10),
+      );
+
+      final tableTab = find.text('Tabel');
+      await tester.ensureVisible(tableTab);
+      await tester.tap(tableTab);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Sebelumnya'), findsOneWidget);
+      expect(find.text('Halaman 1 / 2'), findsOneWidget);
+      expect(find.text('Berikutnya'), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

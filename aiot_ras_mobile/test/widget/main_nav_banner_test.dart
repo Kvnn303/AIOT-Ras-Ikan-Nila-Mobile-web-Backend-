@@ -4,6 +4,7 @@ import 'package:aiot_ras_mobile/core/errors/app_exception.dart';
 import 'package:aiot_ras_mobile/core/mock/mock_repositories.dart';
 import 'package:aiot_ras_mobile/core/providers/app_providers.dart';
 import 'package:aiot_ras_mobile/core/screens/main_nav_screen.dart';
+import 'package:aiot_ras_mobile/features/pond/screens/home_screen.dart';
 import 'package:aiot_ras_mobile/features/alerts/data/alert_model.dart';
 import 'package:aiot_ras_mobile/features/alerts/data/alert_repository.dart';
 import 'package:aiot_ras_mobile/features/alerts/data/notification_settings_model.dart';
@@ -20,8 +21,9 @@ import 'package:intl/date_symbol_data_local.dart';
 
 /// Fake NotificationService yang bisa di-trigger manual dari test.
 class _FakeNotificationService implements NotificationService {
-  final _controller =
-      StreamController<InAppNotificationEvent>.broadcast();
+  final _controller = StreamController<InAppNotificationEvent>.broadcast(
+    sync: true,
+  );
 
   @override
   Stream<InAppNotificationEvent> get notificationStream => _controller.stream;
@@ -139,10 +141,15 @@ void main() {
   /// Mengembalikan (repo, fakeNotifService) agar test bisa trigger event manual.
   Future<(_FakeAlertRepository, _FakeNotificationService)> pumpMain(
     WidgetTester tester,
-    List<AlertModel> alerts,
-  ) async {
-    tester.view.physicalSize = const Size(360, 2200);
+    List<AlertModel> alerts, {
+    double width = 360,
+    double height = 2200,
+    List<Widget>? tabScreens,
+  }) async {
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
+    expect(tester.view.physicalSize, Size(width, height));
+    expect(tester.view.devicePixelRatio, 1);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -158,7 +165,10 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
-          home: const MainNavScreen(animateLiveIndicators: false),
+          home: MainNavScreen(
+            animateLiveIndicators: false,
+            testTabScreens: tabScreens,
+          ),
         ),
       ),
     );
@@ -174,7 +184,75 @@ void main() {
     await tester.pump();
   }
 
+  ({
+    Size physicalSize,
+    double devicePixelRatio,
+    Size logicalSize,
+    Rect scaffold,
+    Rect banner,
+    Rect dismissButton,
+    Rect navigation,
+    Rect tabContent,
+  }) bannerGeometry(WidgetTester tester) {
+    final physicalSize = tester.view.physicalSize;
+    final devicePixelRatio = tester.view.devicePixelRatio;
+    final logicalSize = Size(
+      physicalSize.width / devicePixelRatio,
+      physicalSize.height / devicePixelRatio,
+    );
+    final scaffold = find
+        .ancestor(
+          of: find.byKey(const Key('main-nav-bar')),
+          matching: find.byType(Scaffold),
+        )
+        .first;
+    final banner = find.byKey(const Key('alert-banner'));
+    final dismissButton = find.byKey(const Key('alert-banner-dismiss'));
+    final navigation = find.byKey(const Key('main-nav-bar'));
+    final tabContent = find.byType(IndexedStack).first;
+
+    final geometry = (
+      physicalSize: physicalSize,
+      devicePixelRatio: devicePixelRatio,
+      logicalSize: logicalSize,
+      scaffold: tester.getRect(scaffold),
+      banner: tester.getRect(banner),
+      dismissButton: tester.getRect(dismissButton),
+      navigation: tester.getRect(navigation),
+      tabContent: tester.getRect(tabContent),
+    );
+    return geometry;
+  }
+
   group('Widget Tests: Spanduk peringatan', () {
+    testWidgets('bilah navigasi terapung menampilkan label dan mempertahankan layar', (
+      tester,
+    ) async {
+      await pumpMain(tester, [_alert(1, 'warning')]);
+
+      for (final key in [
+        'main-nav-home',
+        'main-nav-history',
+        'main-nav-alerts',
+        'main-nav-account',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget);
+      }
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('Riwayat'), findsOneWidget);
+      expect(find.text('Peringatan'), findsOneWidget);
+      expect(find.text('Akun'), findsOneWidget);
+      expect(find.byKey(const Key('main-nav-bar')), findsOneWidget);
+      expect(find.byKey(const Key('main-nav-alerts-badge')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('main-nav-history')));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const Key('main-nav-selected-indicator')), findsOneWidget);
+      expect(find.byType(HomeScreen, skipOffstage: false), findsOneWidget);
+
+      await disposeMain(tester);
+    });
+
     testWidgets('tidak menampilkan spanduk untuk peringatan lama saat dibuka', (
       tester,
     ) async {
@@ -187,14 +265,23 @@ void main() {
     testWidgets('Bahaya baru tampil dan bertahan sampai ditutup', (
       tester,
     ) async {
-      final (_, fakeNotif) = await pumpMain(tester, [_alert(1, 'warning')]);
+      final (_, fakeNotif) = await pumpMain(
+        tester,
+        [_alert(1, 'warning')],
+        height: 800,
+        tabScreens: List<Widget>.generate(
+          4,
+          (_) => ListView(children: const [Text('Konten tab uji')]),
+        ),
+      );
 
       // Trigger event langsung melalui FakeNotificationService
       fakeNotif.emitAlert(
         InAppNotificationEvent(alert: _alert(2, 'danger')),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 150));
 
       expect(find.byKey(const Key('alert-banner')), findsOneWidget);
       expect(find.text('Peringatan 2'), findsOneWidget);
@@ -203,10 +290,163 @@ void main() {
       await tester.pump(const Duration(seconds: 9));
       expect(find.byKey(const Key('alert-banner')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('alert-banner-dismiss')));
+      final geometry = bannerGeometry(tester);
+      expect(geometry.physicalSize, const Size(360, 800));
+      expect(geometry.devicePixelRatio, 1);
+      expect(geometry.logicalSize, const Size(360, 800));
+      expect(geometry.scaffold.size, geometry.logicalSize);
+      expect(geometry.tabContent.height, greaterThan(0));
+      expect(geometry.navigation.top, greaterThan(geometry.logicalSize.height / 2));
+      expect(
+        geometry.logicalSize.height - geometry.navigation.bottom,
+        lessThanOrEqualTo(24),
+      );
+      expect(geometry.banner.top, lessThan(geometry.navigation.top));
+      expect(geometry.dismissButton.top, greaterThanOrEqualTo(0));
+      expect(
+        geometry.dismissButton.bottom,
+        lessThanOrEqualTo(geometry.logicalSize.height),
+      );
+      expect(
+        geometry.tabContent.bottom,
+        lessThanOrEqualTo(geometry.navigation.top),
+      );
+      final dismissButton = find.byKey(const Key('alert-banner-dismiss'));
+      expect(
+        geometry.banner.contains(geometry.dismissButton.center),
+        isTrue,
+        reason:
+            'Tombol tutup ${geometry.dismissButton} harus berada di dalam spanduk ${geometry.banner}',
+      );
+      expect(
+        geometry.dismissButton.overlaps(geometry.navigation),
+        isFalse,
+        reason:
+            'Tombol tutup ${geometry.dismissButton} bertabrakan dengan navigasi ${geometry.navigation}',
+      );
+      expect(geometry.dismissButton.width, greaterThanOrEqualTo(44));
+      expect(tester.widget<IconButton>(dismissButton).onPressed, isNotNull);
+
+      await tester.tap(dismissButton);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('alert-banner')), findsNothing);
 
+      await disposeMain(tester);
+    });
+
+    testWidgets('tombol tutup spanduk tidak tertutup navigasi pada lebar 507 px', (
+      tester,
+    ) async {
+      final (_, fakeNotif) = await pumpMain(
+        tester,
+        [_alert(1, 'warning')],
+        width: 507,
+        height: 900,
+        tabScreens: List<Widget>.generate(
+          4,
+          (_) => ListView(children: const [Text('Konten tab uji')]),
+        ),
+      );
+
+      fakeNotif.emitAlert(
+        InAppNotificationEvent(alert: _alert(2, 'danger')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 150));
+
+      final geometry = bannerGeometry(tester);
+      expect(geometry.physicalSize, const Size(507, 900));
+      expect(geometry.devicePixelRatio, 1);
+      expect(geometry.logicalSize, const Size(507, 900));
+      expect(geometry.scaffold.size, geometry.logicalSize);
+      expect(geometry.tabContent.height, greaterThan(0));
+      expect(geometry.navigation.top, greaterThan(geometry.logicalSize.height / 2));
+      expect(
+        geometry.logicalSize.height - geometry.navigation.bottom,
+        lessThanOrEqualTo(24),
+      );
+      expect(geometry.banner.top, lessThan(geometry.navigation.top));
+      expect(geometry.dismissButton.top, greaterThanOrEqualTo(0));
+      expect(
+        geometry.dismissButton.bottom,
+        lessThanOrEqualTo(geometry.logicalSize.height),
+      );
+      expect(
+        geometry.tabContent.bottom,
+        lessThanOrEqualTo(geometry.navigation.top),
+      );
+      final dismissButton = find.byKey(const Key('alert-banner-dismiss'));
+      expect(
+        geometry.banner.contains(geometry.dismissButton.center),
+        isTrue,
+        reason:
+            'Tombol tutup ${geometry.dismissButton} harus berada di dalam spanduk ${geometry.banner}',
+      );
+      expect(
+        geometry.dismissButton.overlaps(geometry.navigation),
+        isFalse,
+        reason:
+            'Tombol tutup ${geometry.dismissButton} bertabrakan dengan navigasi ${geometry.navigation}',
+      );
+      expect(geometry.dismissButton.width, greaterThanOrEqualTo(44));
+      expect(tester.widget<IconButton>(dismissButton).onPressed, isNotNull);
+
+      await tester.tap(dismissButton);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('alert-banner')), findsNothing);
+      await disposeMain(tester);
+    });
+
+    testWidgets('kapsul tetap di dasar saat tab tidak punya konten', (
+      tester,
+    ) async {
+      final (_, fakeNotif) = await pumpMain(
+        tester,
+        [_alert(1, 'warning')],
+        width: 360,
+        height: 800,
+        tabScreens: List<Widget>.filled(4, const SizedBox.shrink()),
+      );
+
+      fakeNotif.emitAlert(
+        InAppNotificationEvent(alert: _alert(2, 'danger')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 150));
+
+      final geometry = bannerGeometry(tester);
+      expect(geometry.physicalSize, const Size(360, 800));
+      expect(geometry.devicePixelRatio, 1);
+      expect(geometry.logicalSize, const Size(360, 800));
+      expect(geometry.scaffold.size, geometry.logicalSize);
+      expect(geometry.tabContent.height, greaterThan(0));
+      expect(geometry.navigation.top, greaterThan(geometry.logicalSize.height / 2));
+      expect(
+        geometry.navigation.bottom,
+        inInclusiveRange(776.0, 800.0),
+      );
+      expect(geometry.tabContent.bottom, lessThanOrEqualTo(geometry.navigation.top));
+      expect(geometry.dismissButton.top, greaterThanOrEqualTo(0));
+      expect(
+        geometry.dismissButton.bottom,
+        lessThanOrEqualTo(geometry.logicalSize.height),
+      );
+      expect(
+        geometry.dismissButton.overlaps(geometry.navigation),
+        isFalse,
+      );
+      expect(geometry.dismissButton.width, greaterThanOrEqualTo(44));
+      expect(
+        tester.widget<IconButton>(
+          find.byKey(const Key('alert-banner-dismiss')),
+        ).onPressed,
+        isNotNull,
+      );
+      await tester.tap(find.byKey(const Key('alert-banner-dismiss')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('alert-banner')), findsNothing);
       await disposeMain(tester);
     });
 
