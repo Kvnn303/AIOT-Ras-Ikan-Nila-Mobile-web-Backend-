@@ -1,14 +1,16 @@
-# DESIGN.md — Tema Visual Sistem AIoT RAS Nila (v2.3)
+# DESIGN.md — Tema Visual Sistem AIoT RAS Nila (v2.4)
 
 Satu tema untuk **web Laravel** dan **mobile Flutter**. Sumber kebenaran tunggal untuk warna, tipografi, komponen, dan perilaku tampilan.
 Semua pasangan warna teks/latar di bagian 2 sudah dihitung kontrasnya (WCAG AA, minimal 4.5:1 untuk teks, 3:1 untuk ikon dan garis UI).
 Token warna v1 tidak berubah (web dan mobile yang sudah jadi tetap valid). v2 menambah: token chip mode gelap, token `offline-bg/on`, spesifikasi komponen, layar, data, dan gerak.
 
+**v2.4 (perubahan):** arah visual mobile dinaikkan dari "rapi" menjadi "modern dan berkesan" (6.10a, 6.12): hero dengan bentuk dekoratif air, kartu kesehatan kolam dengan cincin, kartu kolam berlapis dengan sparkline, bilah navigasi melayang, katalog gerak (6.13). **Tidak ada warna baru**; semua dari token, kontras baru dihitung di 2.3. Keputusan implementasi putaran R2 dicatat: hero menyusut saat digulir, filter chip memakai Wrap, nilai sensor tanpa hitung-naik, hitung-naik hanya untuk angka ringkasan admin.
+
 ## 1. Prinsip
 1. **Data dulu.** Layar utama menjawab "apakah kolam saya aman sekarang?" dalam 2 detik. Nilai sensor selalu terlihat tanpa harus membuka layar lain.
 2. **Status tidak hanya warna.** Setiap status = warna + ikon + kata (Normal / Waspada / Bahaya / Offline / Belum ada data).
 3. **Hierarki jelas.** Satu hal paling penting per kartu (status), lalu nilai, lalu keterangan. Warna kuat hanya untuk status dan aksi utama.
-4. **Tidak datar.** Gunakan latar tonal status, wadah ikon berwarna lembut, garis aksen kiri, dan jarak yang lega. Bukan bayangan tebal atau gradien.
+4. **Tidak datar.** Gunakan latar tonal status, wadah ikon berwarna lembut, garis aksen kiri, jarak yang lega, bayangan lembut dua tingkat, dan bentuk dekoratif tipis (6.10a) pada kepala berwarna. Bukan bayangan tebal, bukan gradien warna baru, dan tidak ada warna di luar token.
 5. **Konsisten.** Nama token, radius, jarak, istilah, dan format angka sama di web dan mobile.
 6. **Jujur terhadap data.** Data lama ditandai lama. Tidak ada nilai yang ditampilkan seolah-olah terbaru. Tidak ada angka ambang yang dikarang di antarmuka: selalu dari tabel `thresholds`.
 7. **Bahasa Indonesia** untuk seluruh teks antarmuka.
@@ -71,6 +73,16 @@ Aturan pemakaian: teks pada latar `*-bg` memakai `*-on` (atau `text` / `text-mut
 | `*-on` / `*-bg` (chip) | 6.4 sampai 8.3 | 7.4 sampai 8.3 |
 | `text-muted` / `*-bg` | 5.2 sampai 5.6 | 5.4 sampai 6.6 |
 | `primary` / `primary-tint` | 5.04 | 5.37 |
+
+Tambahan v2.4 (bentuk dekoratif di atas kepala berwarna, lapisan putih/tinta di atas `primary`):
+| Pasangan | Terang | Gelap |
+|---|---|---|
+| teks 100% di atas `primary` + lapisan 8% | 5.04 (putih) | 6.56 (`#06282C`) |
+| teks 100% di atas `primary` + lapisan 12% | 4.69 | 6.08 |
+| teks 85% di atas `primary` + lapisan 8% | **4.12 (GAGAL)** | 5.00 |
+| teks 85% di atas `primary` + lapisan 12% | **3.87 (GAGAL)** | 4.69 |
+
+Aturan turunan: bentuk dekoratif memakai putih (terang) atau `#06282C` (gelap) dengan opasitas **maksimal 8%**. Di mode terang, teks sekunder 85% tidak boleh berada di atas bentuk dekoratif (4.12 gagal): tempatkan bentuk di area tanpa teks (pojok kanan, sisi bawah) atau pakai teks 100% di atasnya. Teks sekunder 85% di atas `primary` polos tetap 4.79 (lolos).
 
 Perubahan warna apa pun wajib dihitung ulang dan tabel ini diperbarui.
 
@@ -153,7 +165,10 @@ Anatomi: wadah ikon 36 + nama (16/600) + StatusChip mini; nilai 32/700 + satuan;
 Penuh lebar di atas detail kolam: latar `*-bg`, ikon besar 28, judul (16/600, `*-on`), keterangan satu baris (14, `text`). Satu spanduk saja; bila ada beberapa masalah, tampilkan yang terparah dan "+N lainnya".
 
 ### 6.5a Jalur ringkasan (Beranda dan Dasbor)
-Lima ubin kecil: Normal, Waspada, Bahaya, Offline, Belum ada data (yang bernilai 0 tetap tampil, redup). Tiap ubin: ikon status, angka 24/700, label 12. Jumlah kelimanya = total kolam. Di mobile dapat digulir horizontal; di web satu baris.
+Lima ubin kecil: Normal, Waspada, Bahaya, Offline, Belum ada data (yang bernilai 0 tetap tampil, redup). Tiap ubin: ikon status, angka 24/700, label 12. Jumlah kelimanya = total kolam. Di web satu baris. Di mobile: lebar >= 480 px kelima ubin sama lebar dalam satu baris tanpa gulir; lebar < 480 px boleh digulir horizontal dengan ubin kelima terlihat sebagian sebagai petunjuk (peek), ujung kanan **tidak boleh terpotong tanpa petunjuk**. Ubin menimpa tepi bawah kepala (6.10 butir 2) dan saat diketuk mengisi filter status (6.5b).
+
+### 6.5b Filter status Beranda (keputusan R2)
+Deretan chip filter (Semua, Normal, Waspada, Bahaya, Offline, Tanpa data) memakai **Wrap** (membungkus ke baris berikutnya), bukan gulir horizontal. Chip terpilih berubah halus (warna `primary-tint` + ikon centang, ukuran naik sedikit) dan memberi haptik `selectionClick`. Mengganti filter menganimasikan daftar (cross-fade). Menampilkan jumlah hasil ("3 kolam").
 
 ### 6.6 Item peringatan
 Garis aksen kiri warna level, ikon level, pesan (14/600), nama kolam + parameter (12), waktu relatif (12), titik penanda belum dibaca. Dikelompokkan: Bahaya, Waspada, Selesai (peringatan yang sudah ditutup, redup dengan centang). Aksi "Tandai dibaca" lewat geser atau tombol.
@@ -215,19 +230,30 @@ Prinsip: petugas tahu ada masalah **tanpa harus membuka halaman peringatan**, da
 ### 6.10 Gaya aplikasi mobile (kesan profesional, tidak datar)
 Tanpa warna baru. Semua dari token; kontras sudah dihitung.
 
-1. **Kepala berwarna (hero header)** pada Beranda, Detail kolam, dan Detail parameter: blok `primary` selebar layar, sudut bawah radius 24, tinggi 120 sampai 160.
+1. **Kepala berwarna (hero header)** pada Beranda, Detail kolam, dan Detail parameter: blok `primary` selebar layar, sudut bawah radius 24, tinggi 120 sampai 160 (disesuaikan dengan skala teks sistem, tidak pernah memotong isi). **Di Beranda kepala menyusut saat digulir** menjadi bilah ramping setinggi bilah aplikasi (judul singkat, lonceng berlencana, tombol segarkan); tanggal, baris pembaruan, dan chip peran memudar. Margin kiri-kanan kepala sama dengan margin halaman.
    Isi: lencana logo kecil, sapaan/judul, tanggal-jam WIB. Teks utama putih penuh (terang) atau `#06282C` penuh (gelap). Teks sekunder di atas kepala:
    putih 85% atau lebih di mode terang (kontras 4.79), `#06282C` 85% atau lebih di mode gelap (5.52). Jangan lebih pucat.
 2. **Kartu menimpa kepala** (overlap): jalur ringkasan status dan kartu kolam pertama naik 24 sampai 32 px menimpa tepi bawah kepala, berlatar `surface`, garis `border`, bayangan sangat ringan.
    Kartu kaca di dalam kepala (bila dipakai) memakai putih 12% (kontras putih 4.69). Jangan 16% atau lebih.
 3. **Hierarki bagian**: judul bagian 16/600 + tautan kecil "Lihat semua" (primary) di kanan; jarak antarbagian 24; jarak antarkartu 12.
-4. **Kartu yang bisa ditekan**: riak (ink) dan sedikit mengecil (0.98) saat ditekan, 120 ms; bayangan ringan; panah kecil di kanan sebagai petunjuk bisa dibuka.
-5. **Navigasi bawah**: tinggi 64, pil `primary-tint` di bawah ikon aktif, ikon terisi saat aktif, label selalu tampil, lencana peringatan dengan warna level terparah.
+4. **Kartu yang bisa ditekan**: riak (ink) dan sedikit mengecil (0.97) saat ditekan, 120 ms; bayangan ringan; panah kecil di kanan sebagai petunjuk bisa dibuka.
+5. **Navigasi bawah (melayang)**: kapsul `surface` dengan garis `border`, bayangan tingkat tinggi, margin 12 dari tepi layar dan dari dasar, radius 24, tinggi 64. Pil `primary-tint` di bawah ikon aktif bergeser halus (150 sampai 200 ms) ke tab yang dipilih; ikon terisi saat aktif; **label tetap tampil untuk semua tab** (keterbacaan); lencana peringatan dengan warna level terparah. Konten halaman diberi padding bawah agar tidak tertutup kapsul. State tab dipertahankan (tidak memuat ulang).
 6. **Kerangka (skeleton) bergerak halus** (berkilau lambat, mati bila "kurangi animasi"), dan transisi antar layar 200 ms (geser halus, bukan loncat).
 7. **Keadaan kosong/galat**: ikon besar dalam lingkaran tonal 72 px, judul, satu kalimat, tombol primer "Coba lagi".
 8. **Splash/masuk**: layar masuk memakai kepala berwarna dengan lencana logo besar, kartu formulir menimpa kepala. Tidak ada animasi menghitung naik atau konfeti.
 9. **Haptik** ringan (opsional, bila diizinkan): ganti tab, peringatan Bahaya baru, tarik-untuk-segarkan selesai.
 10. **Konsistensi**: satu skala jarak (4, 8, 12, 16, 24, 32), satu gaya kartu, satu gaya chip; tidak ada layar yang terlihat "dibuat oleh orang lain".
+
+### 6.10a Bahasa visual v2.4 (mobile): modern dan berkesan
+Tujuan: aplikasi terasa seperti produk konsumen kelas atas, tanpa menambah warna. Semua hanya memakai token, bentuk, jarak, bayangan, dan gerak.
+
+1. **Bentuk dekoratif air pada kepala berwarna.** Dua sampai tiga lingkaran konsentris atau gelombang tipis di pojok kanan atas kepala, digambar dengan `CustomPaint` (bukan gambar), putih 8% (terang) atau `#06282C` 8% (gelap). Aturan kontras ada di 2.3: bentuk tidak boleh berada di bawah teks sekunder 85% pada mode terang. Statis (tidak beranimasi) kecuali gerak masuk sekali (fade 400 ms). Bukan ilustrasi, bukan maskot, bukan gradien.
+2. **Kartu kesehatan kolam (cincin ringkasan)** menimpa kepala (6.10 butir 2), berlatar `surface`: cincin (arc) besar 96 sampai 112 px dengan segmen per status memakai warna dasar status (`normal`, `warning`, `danger`, `offline`) di atas `surface` (kontras lolos, 2.3). Di tengah cincin: "3/4" (nilai 24/700) dan kata "Normal" (12/600). Di samping cincin: rincian jumlah per status dengan ikon + kata. Segmen digambar sekali saat pertama tampil (400 ms), statis bila "kurangi animasi". Cincin bukan satu-satunya penanda: angka dan kata selalu tampil. Jumlah segmen = total kolam; kolam Offline dan Belum ada data tidak pernah dihitung Normal (5.1).
+3. **Kartu kolam berlapis** (melengkapi 6.2): sudut radius 16, garis aksen kiri 4 px warna status, ubin parameter 2 x 3 dengan wadah ikon tonal 28 px, nilai 20/700 + satuan, dan **sparkline mini** 40 x 16 di ubin hanya bila data seri sudah tersedia tanpa permintaan tambahan (jangan menambah panggilan jaringan per ubin). Status Normal memakai latar `surface`; Waspada/Bahaya memakai `*-bg` 40% (6.2). Baris bawah: peringatan aktif + Online/Offline + `Diperbarui 08:33 · 11 menit lalu`; titik denyut "live" hanya saat perangkat Online dan animasi diizinkan.
+4. **Hierarki tipografi tegas.** Judul bagian 16/600, angka ringkasan 24/700, nilai parameter 20/700 (kartu) dan 32/700 (detail), label 12/600; satu angka dominan per kartu. Jarak antarbagian 24, antarkartu 12; ruang napas lebih lega daripada v2.3 (padding kartu 16, bukan 12).
+5. **Bayangan lembut dua tingkat.** Rendah (kartu, ubin yang bisa ditekan) dan tinggi (bilah navigasi melayang, tombol aksi mengambang). Bayangan memakai tinta `text` pada opasitas rendah; di mode gelap diganti garis `border` yang lebih terang (bayangan tidak terlihat di latar gelap).
+6. **Ikon.** Satu keluarga garis tipis di seluruh aplikasi (4.): ikon parameter di setiap ubin, ikon status di setiap chip dan ubin ringkasan, ikon besar tonal pada keadaan kosong/galat.
+7. **Dilarang:** gambar atau ilustrasi dari aplikasi lain, maskot, gradasi warna di luar token, animasi menghitung-naik pada nilai sensor, konfeti, dan elemen yang hanya dibedakan oleh warna.
 
 ### 6.11 Layar pembuka (splash) dan pengaturan notifikasi (mobile)
 **Splash dalam aplikasi** (Flutter): latar `primary` penuh layar, lencana logo original di tengah (wadah membulat radius 12, garis `border`, tidak diedit),
@@ -247,6 +273,28 @@ Rute sesudah splash: sudah login -> Beranda; belum -> Masuk; token kedaluwarsa -
 Notifikasi "Pulih" muncul sekali saat peringatan ditutup (resolved) dan hanya bila tingkat yang dipilih mencakupnya.
 Kode notifikasi dipisah di balik satu antarmuka (mis. NotificationService) sehingga implementasi dalam-aplikasi sekarang bisa ditambah implementasi
 notifikasi sistem (kanal Android, FCM) pada tahap 2C tanpa mengubah layar.
+
+### 6.12 Layar-layar dan keadaan v2.4
+- **Beranda**: kepala menyusut (6.10 butir 1) berisi sapaan + nama, tanggal-jam WIB, lonceng berlencana, tombol segarkan; kartu kesehatan kolam (6.10a butir 2) menimpa kepala; jalur ringkasan (6.5a) dan filter (6.5b); daftar kartu kolam (6.10a butir 3); bilah navigasi melayang.
+- **Detail kolam**: kepala berwarna (judul + chip), spanduk status (6.5), kartu parameter (6.4) dengan sparkline, grafik (6.7) dengan segmen rentang yang hanya menampilkan rentang yang didukung endpoint seri, tautan ke Riwayat dengan kolam dan parameter terpilih.
+- **Peringatan**: item muncul berurutan sekali, geser/tombol "Tandai dibaca" dengan haptik, lencana tab dan lonceng berkurang dengan transisi.
+- **Kelola (admin)**: kartu ringkasan 2 kolom dengan angka hitung-naik (satu-satunya tempat hitung-naik), daftar dengan pencarian (debounce 300 ms), filter Wrap, saklar optimistis dengan pembatalan otomatis dan pesan, tombol Simpan dengan keadaan memuat, snackbar berikon.
+- **Keadaan memuat/kosong/galat**: 6.8, dengan skeleton berkilau lambat dan ikon tonal 72 px.
+
+### 6.13 Katalog gerak (mobile)
+Semua gerak hormati "kurangi animasi" (durasi 0, tanpa geser, hasil akhir langsung benar). Durasi: cepat 150 ms, dasar 250 ms, lambat 400 ms; jeda antar item (stagger) 40 ms; kurva masuk `easeOutCubic`, transisi `easeInOut`. Gerak masuk dimainkan **sekali** per pemasangan layar, tidak berulang saat menggulir.
+| Pola | Aturan |
+|---|---|
+| Masuk berurutan | fade + geser naik 12 px, jeda 40 ms per item, sekali |
+| Tekan kartu/tombol | skala 0.97, 120 ms, area sentuh >= 44 px |
+| Tombol proses | label diganti spinner, ukuran tetap, nonaktif selama proses |
+| Perubahan status | cross-fade ikon + kata (AnimatedSwitcher), tidak hanya warna |
+| Nilai sensor berubah | cross-fade atau sorot latar halus sekitar 600 ms **plus** penanda teks kecil; **tanpa hitung-naik** |
+| Angka ringkasan admin | boleh hitung-naik <= 400 ms, nilai akhir selalu tepat |
+| Titik "live" | denyut halus hanya saat Online; statis bila animasi dimatikan; dapat dimatikan di tes |
+| Transisi layar | fade/geser 200 ms |
+| Ukuran berubah (banner galat, dll.) | animasi ukuran bila durasi > 0; bila durasi 0, render langsung (tanpa AnimatedSize) |
+| Haptik | selectionClick (ganti tab/filter), mediumImpact (aksi destruktif/Bahaya); aman bila tidak didukung |
 
 ## 7. Layar mobile
 Navigasi bawah 4 tab: Beranda, Riwayat, Peringatan, Akun. Lebar konten maks 480 px, di tengah pada layar lebar. Hanya Petugas Kolam yang memakai aplikasi (tampilan data saja, tanpa kontrol).
@@ -273,7 +321,7 @@ Rabu, 18 Nov · 08:44             [ SPANDUK STATUS penuh lebar ]
 Sidebar kiri 240 px (Dasbor, Kolam, Riwayat, Peringatan; khusus admin: Perangkat, Ambang Batas, Pengguna), bilah atas (judul halaman, tombol tema, nama + peran). Layar < 768 px: sidebar menjadi drawer. Dasbor memakai jalur ringkasan (6.5a) + kartu kolam (6.2) yang sama dengan mobile. Detail kolam memakai kartu parameter (6.4) dalam grid 3 kolom di >= 1024 px. Halaman admin: tabel dengan pencarian, filter, paginasi, form per kolom dengan galat di bawah kolom, dialog konfirmasi untuk hapus/putar kunci. Web wajib nyaman dari 360 sampai 1440 px.
 
 ## 9. Gerak dan aksesibilitas
-- Gerak halus: transisi 150 sampai 200 ms (easing standar); angka tidak "menghitung naik". Hormati pengaturan "kurangi animasi" (tanpa transisi, tanpa denyut).
+- Gerak halus: transisi 150 sampai 250 ms (easing standar); **nilai sensor tidak "menghitung naik"** (hitung-naik hanya untuk angka ringkasan admin, 6.13). Hormati pengaturan "kurangi animasi" (tanpa transisi, tanpa denyut).
 - Penanda "baru diperbarui": kedipan lembut satu kali pada nilai yang berubah, hanya bila animasi diizinkan.
 - Target sentuh minimal 44 x 44 px. Fokus keyboard terlihat (cincin `primary` 2 px, offset 2 px) di web.
 - Pembaca layar: kartu kolam dibaca sebagai satu kalimat ("Kolam Demo RAS 1, status Offline, 0 peringatan aktif, diperbarui 11 menit lalu"). Ubin dan kartu parameter: "pH 7,2, Normal".
@@ -324,3 +372,4 @@ Catatan: web yang sudah jadi memakai nama token sendiri di `app.css` (mis. `--co
 12. Ikon dan warna: ikon tab, status, dan aplikasi memakai token; tidak ada ikon berwarna di luar token.
 14. Splash (6.11): tampil minimal 1,0 detik, rute sesudahnya benar (login/masuk/sesi berakhir), teks kontras, hormati kurangi animasi; pengaturan notifikasi tersimpan dan berlaku segera.
 13. Mobile (6.10): kepala berwarna dengan kartu menimpa, hierarki bagian, kartu yang bisa ditekan, navigasi bawah, skeleton, dan keadaan kosong/galat konsisten di semua layar.
+15. Mobile v2.4 (6.10a, 6.13): kepala menyusut tanpa menutupi konten dan tanpa overflow pada skala teks 1,0 dan 1,3; cincin kesehatan kolam menampilkan angka + kata (bukan hanya warna); jalur ringkasan tidak terpotong tanpa petunjuk; filter memakai Wrap; bentuk dekoratif tidak melanggar kontras; bilah navigasi melayang tidak menutupi konten; nilai sensor tanpa hitung-naik; gerak masuk sekali dan patuh "kurangi animasi".
