@@ -99,7 +99,7 @@ if (!empty($series) && count($series) > 1) {
     <div class="my-2">
         @if($hasData)
             <div class="flex flex-wrap items-baseline gap-2">
-                <span class="font-tabular text-3xl font-bold tracking-tight {{ $isOffline ? 'text-muted' : 'text-text' }}">
+                <span class="font-tabular text-xl font-bold tracking-tight {{ $isOffline ? 'text-muted' : 'text-text' }}">
                     {{ SensorParameter::formatDisplay($parameter, (float) $value) }}
                 </span>
                 <span class="text-xs font-medium text-muted">{{ $unit }}</span>

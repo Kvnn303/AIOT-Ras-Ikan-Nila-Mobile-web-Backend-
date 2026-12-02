@@ -41,7 +41,16 @@ export function createRASChart(target, options = {}) {
     isDark = false,
     statuses = [],
     ariaLiveId = null,
+    decimals = 2,
   } = options;
+
+  const fractionDigits = Number.isInteger(decimals) ? Math.max(0, Math.min(20, decimals)) : 2;
+  const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: fractionDigits });
+  const formatNumber = value => value !== null && value !== undefined && Number.isFinite(Number(value))
+    ? numberFormatter.format(Number(value))
+    : '-';
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const wibLabels = data.map(item => {
     try {
@@ -132,7 +141,7 @@ export function createRASChart(target, options = {}) {
   // Tambahkan pita dan garis batas normal dari tabel thresholds
   if (normalMin !== null && normalMax !== null && data.length > 0) {
     datasets.push({
-      label: `Batas normal bawah (${normalMin} ${unit})`,
+      label: `Batas normal bawah (${formatNumber(normalMin)} ${unit})`,
       data: wibLabels.map(() => normalMin),
       borderColor: normalColor,
       borderWidth: 1.5,
@@ -141,7 +150,7 @@ export function createRASChart(target, options = {}) {
       fill: false,
     });
     datasets.push({
-      label: `Batas normal atas (${normalMax} ${unit})`,
+      label: `Batas normal atas (${formatNumber(normalMax)} ${unit})`,
       data: wibLabels.map(() => normalMax),
       borderColor: normalColor,
       borderWidth: 1.5,
@@ -200,6 +209,7 @@ export function createRASChart(target, options = {}) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 180 },
       interaction: {
         mode: 'index',
         intersect: false,
@@ -215,10 +225,12 @@ export function createRASChart(target, options = {}) {
           borderColor: tooltipBorder,
           borderWidth: 1,
           padding: 10,
+          titleFont: { family: 'Inter', size: 12 },
+          bodyFont: { family: 'Inter', size: 12 },
           callbacks: {
             label: function (context) {
               const val = context.parsed.y;
-              return `${context.dataset.label}: ${val !== null ? val.toFixed(2) : '-'} ${unit}`;
+              return `${context.dataset.label}: ${formatNumber(val)} ${unit}`;
             }
           }
         }
@@ -228,7 +240,7 @@ export function createRASChart(target, options = {}) {
           grid: { color: gridColor },
           ticks: {
             color: textColor,
-            font: { family: 'Inter', size: 11 },
+            font: { family: 'Inter', size: 12 },
             maxRotation: 45,
             autoSkip: true,
             maxTicksLimit: 12,
@@ -238,8 +250,8 @@ export function createRASChart(target, options = {}) {
           grid: { color: gridColor },
           ticks: {
             color: textColor,
-            font: { family: 'Inter', size: 11 },
-            callback: value => `${value} ${unit}`,
+            font: { family: 'Inter', size: 12 },
+            callback: value => `${formatNumber(value)} ${unit}`,
           }
         }
       }
@@ -263,7 +275,7 @@ export function createRASChart(target, options = {}) {
     }
     const status = statuses[idx] ?? item.status ?? 'normal';
     const statusWord = status === 'danger' ? 'Bahaya' : status === 'warning' ? 'Waspada' : 'Normal';
-    el.textContent = `${label} ${Number(item.avg).toFixed(2)} ${unit}, ${statusWord}, ${wibLabels[idx]}`;
+    el.textContent = `${label} ${formatNumber(item.avg)} ${unit}, ${statusWord}, ${wibLabels[idx]}`;
   };
 
   const setIndex = (idx) => {

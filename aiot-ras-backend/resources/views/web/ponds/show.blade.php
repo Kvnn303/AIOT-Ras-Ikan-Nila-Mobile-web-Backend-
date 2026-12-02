@@ -22,6 +22,13 @@
     }
 
     $displayStatus = !$hasReading ? 'no_data' : ($isOffline ? 'offline' : $worstLevel);
+    $statusAccent = match ($displayStatus) {
+        'danger' => 'border-l-danger',
+        'warning' => 'border-l-warning',
+        'offline' => 'border-l-offline',
+        'normal' => 'border-l-normal',
+        default => 'border-l-muted',
+    };
 
     // Threshold normal boundaries mapping for chart reference
     $thresholdBounds = [];
@@ -32,25 +39,33 @@
             'normal_max' => $th ? ($th->normal_max !== null ? (float)$th->normal_max : null) : null,
             'unit'       => \App\Support\SensorParameter::unit($p),
             'label'      => \App\Support\SensorParameter::label($p),
+            'decimals'   => \App\Support\SensorParameter::decimals($p),
         ];
     }
     @endphp
 
     <!-- Header Kolam -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border p-5 rounded-2xl shadow-2xs">
-        <div>
-            <div class="flex items-center gap-3">
-                <h2 class="text-xl font-bold text-text">
+    <section class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-border border-l-4 {{ $statusAccent }} p-5 rounded-2xl shadow-2xs ring-1 ring-inset ring-border/50" aria-labelledby="pond-detail-title">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h2 id="pond-detail-title" class="text-xl font-semibold text-text break-words">
                     {{ $pond->name }}
                 </h2>
                 <x-status-chip :status="$displayStatus" size="sm" />
             </div>
-            <p class="text-xs text-muted mt-1">
-                Lokasi: {{ $pond->location ?: '-' }} &bull; Perangkat: {{ $latest['device']['name'] ?? 'Tidak ada perangkat aktif' }}
-            </p>
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+                <span class="inline-flex min-w-0 items-center gap-1.5">
+                    <x-icon name="pin" size="w-4 h-4" class="shrink-0" />
+                    <span class="break-words">Lokasi: {{ $pond->location ?: '-' }}</span>
+                </span>
+                <span class="inline-flex min-w-0 items-center gap-1.5">
+                    <x-icon name="cpu" size="w-4 h-4" class="shrink-0" />
+                    <span class="break-words">Perangkat: {{ $latest['device']['name'] ?? 'Tidak ada perangkat aktif' }}</span>
+                </span>
+            </div>
         </div>
 
-        <div class="text-xs text-muted flex items-center gap-1.5 self-start sm:self-center">
+        <div class="text-xs text-muted flex items-start gap-1.5 self-start sm:self-center sm:max-w-64">
             <x-icon name="clock" size="w-4 h-4" />
             <span>
                 @if($recordedAt)
@@ -62,7 +77,7 @@
                 @endif
             </span>
         </div>
-    </div>
+    </section>
 
     <!-- 6 Parameter Cards Grid -->
     <div class="mb-8">
@@ -72,7 +87,7 @@
 
         @if(!$hasReading)
             <div class="mb-4">
-                <x-empty-state title="Belum Ada Data Sensor" description="Perangkat belum mengirimkan pembacaan data sensor untuk kolam ini." />
+                <x-empty-state title="Belum ada data sensor" description="Perangkat belum mengirimkan pembacaan data sensor untuk kolam ini." />
             </div>
         @endif
 
@@ -159,7 +174,8 @@
             },
             fmt(value) {
                 if (value === null || value === undefined || Number.isNaN(Number(value))) return '-';
-                return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 }).format(Number(value));
+                const decimals = this.bounds[this.activeParam]?.decimals ?? 2;
+                return new Intl.NumberFormat('id-ID', { maximumFractionDigits: decimals }).format(Number(value));
             },
             formatTime(iso) {
                 try {
@@ -224,6 +240,7 @@
                         data: this.data,
                         label: bound.label || this.activeParam,
                         unit: bound.unit || '',
+                        decimals: bound.decimals ?? 2,
                         normalMin: bound.normal_min,
                         normalMax: bound.normal_max,
                         isDark: isDark,
@@ -261,19 +278,19 @@
                     <button type="button"
                             @click="activeRange = '24h'; loadData()"
                             :class="activeRange === '24h' ? 'bg-surface text-text font-semibold shadow-2xs' : 'text-muted hover:text-text'"
-                            class="px-2.5 py-1 rounded-lg transition">
+                            class="min-h-11 px-3 rounded-lg transition duration-150">
                         24 Jam
                     </button>
                     <button type="button"
                             @click="activeRange = '7d'; loadData()"
                             :class="activeRange === '7d' ? 'bg-surface text-text font-semibold shadow-2xs' : 'text-muted hover:text-text'"
-                            class="px-2.5 py-1 rounded-lg transition">
+                            class="min-h-11 px-3 rounded-lg transition duration-150">
                         7 Hari
                     </button>
                     <button type="button"
                             @click="activeRange = '30d'; loadData()"
                             :class="activeRange === '30d' ? 'bg-surface text-text font-semibold shadow-2xs' : 'text-muted hover:text-text'"
-                            class="px-2.5 py-1 rounded-lg transition">
+                            class="min-h-11 px-3 rounded-lg transition duration-150">
                         30 Hari
                     </button>
                 </div>
@@ -284,7 +301,7 @@
                             @click="setView('chart')"
                             :class="view === 'chart' ? 'bg-surface text-text font-semibold shadow-2xs' : 'text-muted hover:text-text'"
                             :aria-pressed="view === 'chart'"
-                            class="px-2.5 py-1 rounded-lg transition">
+                            class="min-h-11 px-3 rounded-lg transition duration-150">
                         Grafik
                     </button>
                     <button type="button"
@@ -300,7 +317,7 @@
                         x-show="zoomed"
                         x-cloak
                         @click="resetZoom()"
-                        class="px-2.5 py-1 rounded-xl text-xs font-semibold text-primary bg-primary-tint border border-primary/30 hover:opacity-90 transition">
+                        class="min-h-11 px-3 rounded-xl text-xs font-semibold text-primary bg-primary-tint border border-primary/30 hover:opacity-90 transition duration-150">
                     Reset zoom
                 </button>
             </div>
@@ -309,24 +326,24 @@
         <!-- Ringkasan Min / Rata-rata / Maks untuk rentang yang tampil -->
         <div x-show="data.length > 0" x-cloak class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
             <div class="rounded-xl border border-border bg-surface-alt px-3 py-2">
-                <span class="text-[11px] text-muted block">Nilai terkini</span>
+                <span class="text-xs text-muted block">Nilai terkini</span>
                 <span class="font-tabular text-lg font-bold text-text" x-text="fmt(latestValue)"></span>
-                <span class="text-[11px] text-muted" x-text="unit"></span>
+                <span class="text-xs text-muted" x-text="unit"></span>
             </div>
             <div class="rounded-xl border border-border bg-surface-alt px-3 py-2">
-                <span class="text-[11px] text-muted block">Min</span>
+                <span class="text-xs text-muted block">Min</span>
                 <span class="font-tabular text-lg font-bold text-text" x-text="fmt(minValue)"></span>
-                <span class="text-[11px] text-muted" x-text="unit"></span>
+                <span class="text-xs text-muted" x-text="unit"></span>
             </div>
             <div class="rounded-xl border border-border bg-surface-alt px-3 py-2">
-                <span class="text-[11px] text-muted block">Rata-rata</span>
+                <span class="text-xs text-muted block">Rata-rata</span>
                 <span class="font-tabular text-lg font-bold text-text" x-text="fmt(avgValue)"></span>
-                <span class="text-[11px] text-muted" x-text="unit"></span>
+                <span class="text-xs text-muted" x-text="unit"></span>
             </div>
             <div class="rounded-xl border border-border bg-surface-alt px-3 py-2">
-                <span class="text-[11px] text-muted block">Maks</span>
+                <span class="text-xs text-muted block">Maks</span>
                 <span class="font-tabular text-lg font-bold text-text" x-text="fmt(maxValue)"></span>
-                <span class="text-[11px] text-muted" x-text="unit"></span>
+                <span class="text-xs text-muted" x-text="unit"></span>
             </div>
         </div>
 
@@ -341,9 +358,17 @@
 
         <!-- Area grafik -->
         <div x-show="view === 'chart'" class="relative min-h-72 sm:min-h-80 w-full">
-            <div x-show="loading" x-cloak class="absolute inset-0 bg-surface/70 backdrop-blur-2xs flex items-center justify-center z-10">
-                <span class="text-xs text-primary font-semibold animate-pulse">Memuat data grafik...</span>
+            <div x-show="loading" x-cloak class="absolute inset-0 z-10 rounded-xl border border-border bg-surface/95 p-4" aria-hidden="true">
+                <div class="flex h-full flex-col justify-end gap-3">
+                    <div class="flex-1 rounded-lg border-b border-l border-border bg-surface-alt/50"></div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="h-3 w-20 rounded bg-surface-alt"></span>
+                        <span class="h-3 w-12 rounded bg-surface-alt"></span>
+                        <span class="h-3 w-16 rounded bg-surface-alt"></span>
+                    </div>
+                </div>
             </div>
+            <span x-show="loading" x-cloak class="sr-only" role="status">Memuat data grafik</span>
 
             <!-- Keadaan kosong: 0 titik -->
             <div x-show="!loading && data.length === 0" x-cloak
@@ -386,9 +411,9 @@
             </div>
 
             <div x-show="data.length > 0" class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-text">
+                <table class="w-full text-left text-xs text-text table-stack">
                     <caption class="sr-only">Tabel data grafik <span x-text="paramLabel"></span> per rentang waktu</caption>
-                    <thead class="bg-surface-alt text-[11px] uppercase tracking-wider text-muted">
+                    <thead class="bg-surface-alt text-xs text-muted">
                         <tr>
                             <th scope="col" class="px-3 py-2 font-semibold">Waktu (WIB)</th>
                             <th scope="col" class="px-3 py-2 font-semibold text-right">Nilai (<span x-text="unit"></span>)</th>
@@ -399,14 +424,14 @@
                     <tbody class="divide-y divide-border">
                         <template x-for="point in pageData" :key="point.bucket_start">
                             <tr class="hover:bg-surface-alt/50">
-                                <td class="px-3 py-2 font-tabular text-muted" x-text="formatTime(point.bucket_start)"></td>
-                                <td class="px-3 py-2 font-tabular text-right font-semibold" x-text="fmt(point.avg)"></td>
-                                <td class="px-3 py-2 font-tabular text-right text-muted" x-text="point.count ?? '-'"></td>
-                                <td class="px-3 py-2">
+                                <td class="px-3 py-2 font-tabular text-muted" data-label="Waktu (WIB)" x-text="formatTime(point.bucket_start)"></td>
+                                <td class="px-3 py-2 font-tabular text-right font-semibold" data-label="Nilai" x-text="fmt(point.avg)"></td>
+                                <td class="px-3 py-2 font-tabular text-right text-muted" data-label="Jumlah sampel" x-text="point.count ?? '-'"></td>
+                                <td class="px-3 py-2" data-label="Status">
                                     <span class="inline-flex items-center gap-1.5" :class="statusClass(point)">
-                                        <svg x-show="statusOf(point) === 'normal'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                        <svg x-show="statusOf(point) === 'warning'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                        <svg x-show="statusOf(point) === 'danger'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                        <span x-show="statusOf(point) === 'normal'"><x-icon name="check-circle" size="w-4 h-4" /></span>
+                                        <span x-show="statusOf(point) === 'warning'"><x-icon name="alert-triangle" size="w-4 h-4" /></span>
+                                        <span x-show="statusOf(point) === 'danger'"><x-icon name="x-circle" size="w-4 h-4" /></span>
                                         <span x-text="statusWord(point)"></span>
                                     </span>
                                 </td>
@@ -421,12 +446,12 @@
                 <div class="flex items-center gap-2">
                     <button type="button" @click="tablePage = Math.max(0, tablePage - 1)"
                             :disabled="tablePage === 0"
-                            class="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-alt disabled:opacity-40 transition">
+                            class="min-h-11 px-3 rounded-lg border border-border bg-surface hover:bg-surface-alt disabled:opacity-40 transition duration-150">
                         Sebelumnya
                     </button>
                     <button type="button" @click="tablePage = Math.min(totalPages - 1, tablePage + 1)"
                             :disabled="tablePage >= totalPages - 1"
-                            class="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-alt disabled:opacity-40 transition">
+                            class="min-h-11 px-3 rounded-lg border border-border bg-surface hover:bg-surface-alt disabled:opacity-40 transition duration-150">
                         Berikutnya
                     </button>
                 </div>

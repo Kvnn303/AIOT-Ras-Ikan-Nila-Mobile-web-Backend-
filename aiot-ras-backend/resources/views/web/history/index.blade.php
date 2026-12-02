@@ -5,9 +5,9 @@
 
     <!-- Filter Form -->
     <div class="bg-surface border border-border rounded-xl p-5 shadow-2xs mb-6">
-        <form action="{{ route('web.history') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form action="{{ route('web.history') }}" method="GET" class="flex flex-wrap items-end gap-3">
             <!-- Kolam -->
-            <div>
+            <div class="min-w-[9rem] flex-1">
                 <label for="pond_id" class="block text-xs font-semibold text-text mb-1">
                     Pilih Kolam
                 </label>
@@ -22,7 +22,7 @@
             </div>
 
             <!-- Parameter -->
-            <div>
+            <div class="min-w-[9rem] flex-1">
                 <label for="parameter" class="block text-xs font-semibold text-text mb-1">
                     Parameter
                 </label>
@@ -36,7 +36,7 @@
             </div>
 
             <!-- Tanggal Dari -->
-            <div>
+            <div class="min-w-[9rem] flex-1">
                 <label for="from" class="block text-xs font-semibold text-text mb-1">
                     Dari Tanggal
                 </label>
@@ -44,7 +44,7 @@
             </div>
 
             <!-- Tanggal Sampai -->
-            <div>
+            <div class="min-w-[9rem] flex-1">
                 <label for="to" class="block text-xs font-semibold text-text mb-1">
                     Sampai Tanggal
                 </label>
@@ -52,8 +52,8 @@
             </div>
 
             <!-- Tombol Filter -->
-            <div>
-                <button type="submit" class="w-full py-2 px-4 rounded-lg text-xs font-semibold text-primary-contrast bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary transition shadow-2xs">
+            <div class="min-w-[9rem] flex-1">
+                <button type="submit" class="w-full min-h-11 py-2 px-4 rounded-lg text-xs font-semibold text-primary-contrast bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary transition shadow-2xs">
                     Terapkan Filter
                 </button>
             </div>
@@ -61,7 +61,7 @@
     </div>
 
     @if(!$pond)
-        <x-empty-state title="Pilih Kolam" description="Silakan pilih kolam terlebih dahulu untuk melihat grafik dan tabel riwayat sensor." icon="pond" />
+        <x-empty-state title="Pilih kolam" description="Silakan pilih kolam terlebih dahulu untuk melihat grafik dan tabel riwayat sensor." icon="pond" />
     @else
         <!-- Bagian Grafik Riwayat -->
         @if(!empty($seriesData))
@@ -70,6 +70,7 @@
                     chartData: {{ Js::from($seriesData) }},
                     paramLabel: '{{ \App\Support\SensorParameter::label($parameter) }}',
                     paramUnit: '{{ \App\Support\SensorParameter::unit($parameter) }}',
+                    paramDecimals: {{ \App\Support\SensorParameter::decimals($parameter) }},
                     init() {
                         const isDark = document.documentElement.classList.contains('dark');
                         if (window.createRASChart) {
@@ -77,6 +78,7 @@
                                 data: this.chartData,
                                 label: this.paramLabel,
                                 unit: this.paramUnit,
+                                decimals: this.paramDecimals,
                                 isDark: isDark
                             });
                         }
@@ -104,12 +106,12 @@
 
             @if(!$readings || $readings->isEmpty())
                 <div class="p-8">
-                    <x-empty-state title="Tidak Ada Data Pembacaan" description="Tidak ditemukan catatan sensor untuk filter tanggal dan parameter yang dipilih." />
+                        <x-empty-state title="Tidak ada data pembacaan" description="Tidak ditemukan catatan sensor untuk filter tanggal dan parameter yang dipilih." />
                 </div>
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs text-text table-stack">
-                        <thead class="bg-surface-alt text-muted font-semibold border-b border-border uppercase tracking-wider text-[11px]">
+                        <thead class="bg-surface-alt text-muted font-semibold border-b border-border uppercase tracking-wider text-xs">
                             <tr>
                                 <th class="px-5 py-3">Waktu Pencatatan</th>
                                 <th class="px-5 py-3">{{ \App\Support\SensorParameter::label($parameter) }}</th>

@@ -44,6 +44,16 @@ class AlertsWebTest extends TestCase
         $response->assertSee('pH terlalu rendah', false);
     }
 
+    public function test_alert_filter_wraps_and_has_large_keyboard_accessible_targets(): void
+    {
+        $response = $this->actingAs($this->petugas())->get('/alerts');
+
+        $response->assertOk();
+        $response->assertSee('flex flex-wrap', false);
+        $response->assertSee('min-h-11', false);
+        $response->assertSee('aria-current="page"', false);
+    }
+
     public function test_alerts_page_filter_active_shows_only_unresolved(): void
     {
         $pond = Pond::factory()->create();

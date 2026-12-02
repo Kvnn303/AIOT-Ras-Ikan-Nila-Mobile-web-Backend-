@@ -96,6 +96,22 @@ class PondWebTest extends TestCase
         $response->assertSee('Suhu', false);
     }
 
+    public function test_pond_detail_keeps_layered_header_and_accessible_stacked_chart_table(): void
+    {
+        $pond = Pond::factory()->create(['name' => 'Kolam Operasional', 'location' => 'Sisi timur']);
+
+        $response = $this->actingAs($this->petugas())->get("/ponds/{$pond->id}");
+
+        $response->assertOk();
+        $response->assertSee('Kolam Operasional');
+        $response->assertSee('Lokasi: Sisi timur');
+        $response->assertSee('Perangkat:');
+        $response->assertSee('Grafik Riwayat Parameter');
+        $response->assertSee('pondChartAriaLive', false);
+        $response->assertSee('table-stack', false);
+        $response->assertSee('Status', false);
+    }
+
     // ----------------------------------------------------------------
     // Chart data endpoint
     // ----------------------------------------------------------------

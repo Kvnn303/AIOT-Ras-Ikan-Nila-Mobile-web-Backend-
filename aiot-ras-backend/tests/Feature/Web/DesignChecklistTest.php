@@ -502,4 +502,15 @@ class DesignChecklistTest extends TestCase
         $response->assertSee('7,2');
         $response->assertDontSee('01:33');
     }
+
+    public function test_chart_module_localizes_values_and_respects_reduced_motion(): void
+    {
+        $chartModule = file_get_contents(resource_path('js/chart-module.js'));
+
+        $this->assertStringContainsString("Intl.NumberFormat('id-ID'", $chartModule);
+        $this->assertStringContainsString("matchMedia('(prefers-reduced-motion: reduce)')", $chartModule);
+        $this->assertStringContainsString('animation: reduceMotion ? false', $chartModule);
+        $this->assertStringContainsString('size: 12', $chartModule);
+        $this->assertStringNotContainsString('.toFixed(', $chartModule);
+    }
 }
