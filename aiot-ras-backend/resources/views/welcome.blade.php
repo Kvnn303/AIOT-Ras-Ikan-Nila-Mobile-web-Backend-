@@ -232,6 +232,9 @@
             </div>
         </section>
 
+        {{-- Model 3D contoh --}}
+        <x-ras-model />
+
         {{-- Status yang Anda lihat --}}
         <section class="border-t border-border bg-surface-alt/40" aria-labelledby="judul-status">
             <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -359,6 +362,46 @@
                 </ul>
             </div>
         </section>
+
+        {{-- Lokasi publik (opsional, dari konfigurasi) --}}
+        @php
+            $location = config('site.location', []);
+            $locationName = trim((string) ($location['name'] ?? ''));
+            $locationLat = $location['lat'] ?? null;
+            $locationLon = $location['lon'] ?? null;
+            $hasCoordinates = is_numeric($locationLat) && is_numeric($locationLon);
+        @endphp
+
+        @if($locationName !== '')
+            <section class="border-t border-border bg-surface-alt/40" aria-labelledby="judul-lokasi">
+                <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+                    <h2 id="judul-lokasi" class="text-xl font-semibold text-text sm:text-2xl">
+                        Lokasi
+                    </h2>
+                    <div class="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-surface p-5">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
+                            <x-icon name="pin" size="w-5 h-5" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-base font-semibold text-text">{{ $locationName }}</p>
+                            @if($hasCoordinates)
+                                <p class="mt-1 text-sm text-muted">
+                                    {{ number_format((float) $locationLat, 5, '.', '') }},
+                                    {{ number_format((float) $locationLon, 5, '.', '') }}
+                                </p>
+                                <a href="https://www.openstreetmap.org/?mlat={{ rawurlencode((string) $locationLat) }}&amp;mlon={{ rawurlencode((string) $locationLon) }}#map=16/{{ rawurlencode((string) $locationLat) }}/{{ rawurlencode((string) $locationLon) }}"
+                                   class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Lihat di OpenStreetMap
+                                    <span class="sr-only">(terbuka di tab baru)</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
     </main>
 
     {{-- Pita bawah --}}

@@ -418,3 +418,52 @@ Alpine.start();
         }
     });
 })();
+
+// Model 3D hanya dimuat di halaman yang memuat wadahnya, dan hanya saat
+// wadah mendekati viewport. Three.js tidak diunduh bila model tidak dibuka.
+(() => {
+    const roots = Array.from(document.querySelectorAll('[data-ras-model]'));
+    if (!roots.length) return;
+
+    let started = false;
+
+    const showUnavailable = () => {
+        roots.forEach((root) => {
+            root.dataset.rasModelState = 'unavailable';
+            const status = root.querySelector('[data-ras-model-status]');
+            const text = root.querySelector('[data-ras-model-status-text]');
+            const button = root.querySelector('[data-ras-model-load]');
+            if (status) status.hidden = false;
+            if (text) text.textContent = 'Model 3D tidak dapat dimuat. Daftar titik perangkat tetap tersedia di panel samping atau di bawah.';
+            if (button) button.hidden = true;
+        });
+    };
+
+    const start = () => {
+        if (started) return;
+        started = true;
+        import('./ras-model.js')
+            .then((module) => {
+                roots.forEach((root) => module.initRasModel(root));
+            })
+            .catch(showUnavailable);
+    };
+
+    roots.forEach((root) => {
+        const button = root.querySelector('[data-ras-model-load]');
+        if (button) button.addEventListener('click', start);
+
+        if (!('IntersectionObserver' in window)) {
+            start();
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                start();
+            }
+        }, { rootMargin: '320px 0px' });
+        observer.observe(root);
+    });
+})();

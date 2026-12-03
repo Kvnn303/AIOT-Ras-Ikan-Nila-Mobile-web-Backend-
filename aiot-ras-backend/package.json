@@ -19,6 +19,7 @@
         "alpinejs": "^3.17.5",
         "chart.js": "^4.6.1",
         "lucide": "^1.74.0",
-        "swagger-ui-dist": "5.36.0"
+        "swagger-ui-dist": "5.36.0",
+        "three": "0.128.0"
     }
 }

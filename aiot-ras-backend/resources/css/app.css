@@ -449,3 +449,208 @@ html.theme-transition body * {
     transform: none;
   }
 }
+
+/* Model 3D contoh pada halaman welcome. Warna hanya memakai token DESIGN.md. */
+.ras-model-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .ras-model-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+    align-items: start;
+  }
+}
+
+.ras-model-stage {
+  position: relative;
+  height: min(70vh, 560px);
+  min-height: 22rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+}
+
+.ras-model-stage:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ras-model-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.ras-model-stage.is-interacting .ras-model-canvas {
+  touch-action: none;
+  cursor: grabbing;
+}
+
+.ras-model-canvas:focus-visible {
+  outline: none;
+}
+
+.ras-model-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ras-model-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.ras-model-point {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.ras-model-point[aria-pressed='true'] {
+  outline: 3px solid var(--warning);
+  outline-offset: 2px;
+}
+
+.ras-model-status {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  text-align: center;
+}
+
+.ras-model-status[hidden],
+.ras-model-toolbar[hidden],
+[data-ras-model-info-detail][hidden],
+[data-ras-model-info-optional][hidden] {
+  display: none;
+}
+
+.ras-model-toolbar {
+  margin-top: 0.75rem;
+}
+
+.ras-model-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ras-model-button:hover {
+  background: var(--surface-alt);
+}
+
+.ras-model-button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.ras-model-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.ras-model-info {
+  min-height: 5.5rem;
+}
+
+.ras-model-point-list {
+  max-height: 20rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.ras-model-point-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+
+.ras-model-point-row:last-child {
+  border-bottom: 0;
+}
+
+.ras-model-point-row:hover {
+  background: var(--surface-alt);
+}
+
+.ras-model-point-row[aria-pressed='true'] {
+  background: var(--primary-tint);
+}
+
+.ras-model-point-number {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface-alt);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ras-model-canvas[hidden] {
+  display: none;
+}
+
+.ras-model-label {
+  z-index: 1;
+}
+
+.ras-model-point {
+  z-index: 2;
+}
