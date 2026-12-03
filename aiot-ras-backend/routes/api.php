@@ -14,7 +14,7 @@ use App\Http\Controllers\Api\ThresholdController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/v1/health', HealthController::class);
+Route::get('/v1/health', HealthController::class)->middleware('auth:sanctum');
 Route::post('/v1/auth/google', [AuthController::class, 'googleLogin'])->middleware('throttle:api-login');
 
 $registerApiRoutes = function (): void {

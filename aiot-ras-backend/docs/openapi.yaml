@@ -19,6 +19,7 @@ paths:
     get:
       tags: [Health]
       summary: Cek API dan koneksi basis data
+      security: [{ bearerAuth: [] }]
       responses:
         '200':
           description: API dan basis data siap
@@ -31,6 +32,7 @@ paths:
                   status: { type: string, enum: [ok] }
                   time: { type: string, format: date-time, example: '2026-11-26T08:00:00Z' }
               example: { status: ok, time: '2026-11-26T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '500': { $ref: '#/components/responses/ServerError' }
   /api/v1/login:
     post:

@@ -19,7 +19,8 @@ class ApiV1ContractTest extends TestCase
 
     public function test_v1_health_reports_ok_and_database_time_in_utc(): void
     {
-        $this->getJson('/api/v1/health')
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_PETUGAS]))
+            ->getJson('/api/v1/health')
             ->assertOk()
             ->assertJsonStructure(['status', 'time'])
             ->assertJsonPath('status', 'ok');
@@ -209,10 +210,11 @@ class ApiV1ContractTest extends TestCase
 
     public function test_production_api_server_errors_hide_exception_details(): void
     {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         config(['app.debug' => false]);
         DB::shouldReceive('connection')->once()->andThrow(new \RuntimeException('private diagnostic marker'));
 
-        $this->getJson('/api/v1/health')
+        $this->actingAs($admin)->getJson('/api/v1/health')
             ->assertStatus(500)
             ->assertJson([
                 'message' => 'Terjadi kesalahan pada server.',

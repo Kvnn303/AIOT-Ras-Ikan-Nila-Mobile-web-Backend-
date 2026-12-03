@@ -10,14 +10,14 @@ Spesifikasi lengkap endpoint v1 ada di [`openapi.yaml`](openapi.yaml). Respons s
 | Staging | `https://<host-staging>` (ganti dengan host deployment) |
 | Produksi | `https://<host-produksi>` (ganti dengan host deployment) |
 
-Endpoint health publik: `GET /api/v1/health`.
+Endpoint health memerlukan header `Authorization: Bearer <token>` dengan peran apa pun: `GET /api/v1/health`.
 
 ## Autentikasi pengguna dengan Sanctum
 
 1. Kirim `POST /api/v1/login` dengan email dan kata sandi akun pengguna.
 2. Ambil `token` dari respons, simpan di penyimpanan rahasia klien, lalu kirim header `Authorization: Bearer <token>` pada rute terlindungi.
 3. `POST /api/v1/logout` mencabut token yang sedang digunakan. `GET /api/v1/me` mengembalikan profil akun.
-4. Masa berlaku token ditentukan oleh `SANCTUM_EXPIRATION` dalam menit. Tetapkan nilainya di environment deployment.
+4. Masa berlaku token ditentukan oleh `SANCTUM_EXPIRATION` dalam menit (bawaan 720 menit = 12 jam). Tetapkan nilainya di environment deployment.
 
 ### Google SSO
 

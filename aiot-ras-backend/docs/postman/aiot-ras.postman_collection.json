@@ -14,7 +14,7 @@
   "item": [
     {
       "name": "Health",
-      "request": { "method": "GET", "url": "{{base_url}}/api/v1/health", "header": [{ "key": "Accept", "value": "application/json" }] }
+      "request": { "method": "GET", "url": "{{base_url}}/api/v1/health", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }] }
     },
     {
       "name": "Login",
