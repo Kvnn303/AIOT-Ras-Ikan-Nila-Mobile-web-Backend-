@@ -31,7 +31,7 @@
                      if (! text) return;
                      navigator.clipboard.writeText(text).then(() => {
                          this.copied = true;
-                         setTimeout(() => { this.copied = false; }, 2500);
+                     setTimeout(() => { this.copied = false; }, 2000);
                      }).catch(() => {});
                  }
              }">
@@ -53,12 +53,14 @@
                         <code x-ref="keyValue"
                               class="flex-1 min-w-0 rounded-xl border border-warning/40 bg-surface px-3 py-3 font-tabular text-sm text-text break-all">{{ session('device_api_key') }}</code>
 
-                        <button type="button"
+                        <button type="button" data-device-key-copy
                                 @click="copyKey()"
                                 class="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-warning-on bg-surface border border-warning hover:opacity-90 transition-colors duration-150 shrink-0">
                             <x-icon name="check-circle" size="w-3.5 h-3.5" />
-                            <span x-show="!copied">Salin</span>
-                            <span x-show="copied" style="display: none;">Tersalin</span>
+                            <span aria-live="polite">
+                                <span x-show="!copied">Salin</span>
+                                <span x-show="copied" style="display: none;">Tersalin</span>
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -196,7 +198,7 @@
                                                                 class="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-muted bg-surface-alt border border-border hover:text-text transition-colors duration-150">
                                                             Batal
                                                         </button>
-                                                        <form method="POST" action="{{ route('web.admin.devices.rotate', $device) }}">
+                                                        <form method="POST" data-submit-feedback action="{{ route('web.admin.devices.rotate', $device) }}">
                                                             @csrf
                                                             <button type="submit"
                                                                     class="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-warning-on bg-warning-bg border border-warning hover:opacity-90 transition-colors duration-150">
@@ -232,7 +234,7 @@
                                                                 class="min-h-11 px-4 rounded-xl text-xs font-semibold text-muted bg-surface-alt border border-border">
                                                             Batal
                                                         </button>
-                                                        <form method="POST" action="{{ route('web.admin.devices.status', $device) }}">
+                                                        <form method="POST" data-submit-feedback action="{{ route('web.admin.devices.status', $device) }}">
                                                             @csrf
                                                             @method('PATCH')
                                                             <button type="submit"
@@ -283,7 +285,7 @@
                                                                 class="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-muted bg-surface-alt border border-border hover:text-text transition-colors duration-150">
                                                             Batal
                                                         </button>
-                                                        <form method="POST" action="{{ route('web.admin.devices.destroy', $device) }}">
+                                                        <form method="POST" data-submit-feedback action="{{ route('web.admin.devices.destroy', $device) }}">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit"

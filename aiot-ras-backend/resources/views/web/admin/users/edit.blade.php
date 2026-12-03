@@ -17,22 +17,8 @@
             </p>
         </div>
 
-        @if(session('success'))
-            <div class="mb-4 p-4 rounded-2xl bg-normal-bg border border-normal/30 text-normal-on text-sm flex items-center gap-2">
-                <x-icon name="check-circle" size="w-4 h-4" class="text-normal" />
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="mb-4 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm flex items-center gap-2">
-                <x-icon name="alert-triangle" size="w-4 h-4" class="text-danger" />
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
         <form id="user-password-reset-form" method="POST" action="{{ route('web.admin.users.password', $user) }}"
-              class="bg-surface border border-border rounded-2xl p-5 shadow-2xs space-y-5">
+              data-submit-feedback data-unsaved-form class="bg-surface border border-border rounded-2xl p-5 shadow-2xs space-y-5">
             @csrf
             @method('PATCH')
 
@@ -41,6 +27,7 @@
                     Kata sandi baru <span class="text-danger">*</span>
                 </label>
                 <input id="password" name="password" type="password" required minlength="8"
+                       @if($errors->has('password')) aria-invalid="true" @endif
                        autocomplete="new-password"
                        class="w-full min-h-11 rounded-xl border px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary {{ $errors->has('password') ? 'border-danger' : 'border-border focus:border-primary' }}">
                 <p class="mt-1 text-sm text-muted">Minimal 8 karakter.</p>
@@ -54,6 +41,7 @@
                     Ulangi kata sandi baru <span class="text-danger">*</span>
                 </label>
                 <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8"
+                       @if($errors->has('password_confirmation')) aria-invalid="true" @endif
                        autocomplete="new-password"
                        class="w-full min-h-11 rounded-xl border px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary {{ $errors->has('password') ? 'border-danger' : 'border-border focus:border-primary' }}">
             </div>

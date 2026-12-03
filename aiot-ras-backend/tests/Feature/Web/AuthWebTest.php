@@ -48,6 +48,66 @@ class AuthWebTest extends TestCase
             ->assertSee('href="'.route('auth.google.redirect').'"', false);
     }
 
+    public function test_login_interaction_markup_keeps_progressive_enhancement_and_accessibility_hooks(): void
+    {
+        config([
+            'auth.password_login_enabled' => true,
+            'services.google.client_id' => 'test-client-id',
+            'services.google.client_secret' => 'test-client-secret',
+            'services.google.redirect' => 'http://localhost/auth/google/callback',
+        ]);
+
+        $this->get('/login')->assertOk()
+            ->assertSee('data-login-form', false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('aria-pressed="false"', false)
+            ->assertSee('aria-label="Tampilkan kata sandi"', false)
+            ->assertSee('data-caps-lock-warning', false)
+            ->assertSee('aria-live="polite"', false)
+            ->assertSee('data-login-email-error', false)
+            ->assertSee('data-login-password-error', false)
+            ->assertSee('data-login-submit', false)
+            ->assertSee('data-google-login', false)
+            ->assertSee('href="'.route('auth.google.redirect').'"', false)
+            ->assertDontSee('novalidate', false);
+    }
+
+    public function test_logout_confirmation_markup_preserves_post_and_csrf(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/dashboard')->assertOk()
+            ->assertSee('action="'.route('logout').'"', false)
+            ->assertSee('method="POST"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee('data-logout-confirm-trigger', false)
+            ->assertSee('data-logout-confirm-dialog', false)
+            ->assertSee('Keluar dari akun?')
+            ->assertSee('Batal')
+            ->assertSee('data-logout-confirm', false);
+    }
+
+    public function test_logout_flashes_success_message_on_login_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/logout')
+            ->assertRedirect('/login')
+            ->assertSessionHas('status', 'Anda telah keluar.');
+
+        $this->get('/login')->assertOk()
+            ->assertSee('Anda telah keluar.')
+            ->assertSee('data-flash-toast', false);
+    }
+
+    public function test_session_expired_error_page_has_login_action(): void
+    {
+        $this->view('errors.419')
+            ->assertSee('Sesi berakhir')
+            ->assertSee('Masuk lagi')
+            ->assertSee('href="'.route('login').'"', false);
+    }
+
     public function test_guest_is_redirected_to_login_from_dashboard(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

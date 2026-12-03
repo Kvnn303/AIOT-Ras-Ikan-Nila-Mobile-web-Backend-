@@ -9,7 +9,7 @@
     </div>
 
     @if($errors->any())
-        <div class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm" role="alert">
+        <div class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm" role="alert" data-error-summary>
             <div class="flex items-center gap-2 font-semibold">
                 <x-icon name="alert-triangle" size="w-4 h-4" class="text-danger" />
                 <span>Periksa kembali isian berikut</span>
@@ -22,7 +22,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $action }}" class="bg-surface border border-border rounded-2xl p-5 shadow-2xs space-y-5">
+    <form method="POST" action="{{ $action }}" data-submit-feedback data-unsaved-form aria-busy="false" class="bg-surface border border-border rounded-2xl p-5 shadow-2xs space-y-5">
         @csrf
         @if($method !== 'POST')
             @method($method)
@@ -40,6 +40,7 @@
             </label>
             <input id="name" name="name" type="text" required maxlength="255"
                    value="{{ old('name', $pond?->name) }}"
+                   @if($errors->has('name')) aria-invalid="true" @endif
                    class="w-full min-h-11 rounded-xl border px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary {{ $errors->has('name') ? 'border-danger' : 'border-border focus:border-primary' }}">
             @error('name')
                 <p class="mt-1 text-sm text-danger">{{ $message }}</p>
@@ -50,6 +51,7 @@
             <label for="location" class="block text-sm font-medium text-text mb-1">Lokasi</label>
             <input id="location" name="location" type="text" maxlength="255"
                    value="{{ old('location', $pond?->location) }}"
+                   @if($errors->has('location')) aria-invalid="true" @endif
                    placeholder="Contoh: Blok A1"
                    class="w-full min-h-11 rounded-xl border px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary {{ $errors->has('location') ? 'border-danger' : 'border-border focus:border-primary' }}">
             @error('location')
@@ -64,6 +66,7 @@
             <label class="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
                 <input type="hidden" name="is_active" value="0">
                 <input id="is_active" name="is_active" type="checkbox" value="1"
+                       @if($errors->has('is_active')) aria-invalid="true" @endif
                        @checked(old('is_active', $pond?->is_active ?? true))
                        class="w-4 h-4 rounded border-border text-primary focus:ring-primary">
                 <span class="text-sm font-medium text-text">Kolam aktif</span>

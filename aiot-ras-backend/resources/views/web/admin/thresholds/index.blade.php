@@ -37,7 +37,7 @@
     </div>
 
     @if($errors->any())
-        <div class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm" role="alert" aria-labelledby="threshold-errors-title">
+        <div class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm" role="alert" aria-labelledby="threshold-errors-title" data-error-summary>
             <div class="flex items-center gap-2 font-semibold">
                 <x-icon name="alert-triangle" size="w-4 h-4" class="text-danger" />
                 <span id="threshold-errors-title">Periksa kembali nilai ambang batas</span>
@@ -74,6 +74,7 @@
                     @if($threshold)
                         <form id="threshold-form-{{ $parameter }}"
                               method="POST"
+                              data-submit-feedback data-unsaved-form
                               action="{{ route('web.admin.thresholds.update', $parameter) }}">
                             @csrf
                             @method('PATCH')
@@ -94,6 +95,7 @@
                                                name="{{ $field }}"
                                                type="number" step="{{ $step }}"
                                                value="{{ $isSubmitted ? old($field) : $threshold->{$field} }}"
+                                               @if($isSubmitted && $errors->has($field)) aria-invalid="true" @endif
                                                placeholder="Tidak dibatasi"
                                                class="w-full min-w-0 min-h-11 rounded-xl border px-3 py-2 text-sm font-tabular bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary {{ $isSubmitted && $errors->has($field) ? 'border-danger' : 'border-border focus:border-primary' }}">
                                         @if($isSubmitted)

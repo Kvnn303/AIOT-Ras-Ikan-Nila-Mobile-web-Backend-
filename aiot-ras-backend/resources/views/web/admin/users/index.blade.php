@@ -179,7 +179,7 @@
                                                                     class="min-h-11 px-4 rounded-xl text-xs font-semibold text-muted bg-surface-alt border border-border">
                                                                 Batal
                                                             </button>
-                                                            <form method="POST" action="{{ route('web.admin.users.status', $managedUser) }}">
+                                                            <form method="POST" data-submit-feedback action="{{ route('web.admin.users.status', $managedUser) }}">
                                                                 @csrf
                                                                 @method('PATCH')
                                                                 <button type="submit"
@@ -230,7 +230,7 @@
                                                                     class="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold text-muted bg-surface-alt border border-border hover:text-text transition-colors duration-150">
                                                                 Batal
                                                             </button>
-                                                            <form method="POST" action="{{ route('web.admin.users.destroy', $managedUser) }}">
+                                                            <form method="POST" data-submit-feedback action="{{ route('web.admin.users.destroy', $managedUser) }}">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit"

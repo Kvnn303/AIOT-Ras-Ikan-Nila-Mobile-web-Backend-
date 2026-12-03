@@ -34,6 +34,7 @@
 <body class="bg-bg text-text min-h-screen flex"
       x-data="{
           mobileOpen: false,
+          logoutOpen: false,
           isDark: document.documentElement.classList.contains('dark'),
           toggleTheme() {
               this.isDark = !this.isDark;
@@ -232,12 +233,36 @@
                     <span class="text-xs font-semibold text-text block truncate">{{ auth()->user()?->name }}</span>
                     <span class="text-xs text-primary font-medium uppercase tracking-wider">{{ auth()->user()?->role }}</span>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST" data-logout-form data-submit-feedback aria-busy="false">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-danger rounded-xl hover:bg-surface transition" title="Keluar" aria-label="Keluar">
+                    <button type="submit" data-logout-confirm-trigger class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-danger rounded-xl hover:bg-surface transition" title="Keluar" aria-label="Keluar" @click.prevent="logoutOpen = true">
                         <x-icon name="log-out" size="w-4 h-4" />
                     </button>
                 </form>
+            </div>
+            <div x-show="logoutOpen" x-cloak x-transition.opacity.duration.150ms
+                 class="fixed inset-0 z-[70] flex items-center justify-center p-4"
+                 role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" data-logout-confirm-dialog
+                 @keydown.escape.window="logoutOpen = false">
+                <div class="app-scrim absolute inset-0" @click="logoutOpen = false"></div>
+                <div class="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-5 shadow-lg">
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-warning/30 bg-warning-bg text-warning">
+                            <x-icon name="log-out" size="w-5 h-5" />
+                        </span>
+                        <div>
+                            <h2 id="logout-confirm-title" class="text-base font-semibold text-text">Keluar dari akun?</h2>
+                            <p class="mt-2 text-sm text-muted">Sesi pemantauan Anda akan berakhir.</p>
+                        </div>
+                    </div>
+                    <div class="mt-5 flex justify-end gap-2">
+                        <button type="button" class="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface-alt px-4 text-sm font-medium text-text" @click="logoutOpen = false">Batal</button>
+                        <button type="button" data-logout-confirm class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 text-sm font-semibold text-danger-on" @click="$root.querySelector('[data-logout-form]').requestSubmit()">
+                            <x-icon name="log-out" size="w-4 h-4" />
+                            <span data-logout-confirm-label>Keluar</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </aside>
@@ -324,7 +349,7 @@
                 </div>
 
                 <!-- Tombol Tema Terang / Gelap -->
-                <button @click="toggleTheme()"
+                <button data-theme-toggle @click="toggleTheme()"
                         class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted hover:text-text hover:bg-surface-alt transition focus:outline-none focus:ring-2 focus:ring-primary"
                         :title="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'"
                         aria-label="Mode gelap"
@@ -346,16 +371,22 @@
         <!-- Main Content -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
             @if(session('success'))
-                <div role="status" class="mb-5 p-4 rounded-2xl bg-normal-bg border border-normal/30 text-normal-on text-sm flex items-center gap-2">
+            <div role="status" aria-live="polite" data-flash-toast class="mb-5 p-4 rounded-2xl bg-normal-bg border border-normal/30 text-normal-on text-sm flex items-center gap-2">
                     <x-icon name="check-circle" size="w-4 h-4" class="text-normal" />
-                    <span>{{ session('success') }}</span>
+                <span class="min-w-0 flex-1">{{ session('success') }}</span>
+                <button type="button" data-toast-close class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface/60" aria-label="Tutup pesan">
+                    <x-icon name="x" size="w-4 h-4" />
+                </button>
                 </div>
             @endif
 
             @if(session('error'))
-                <div role="alert" class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm flex items-center gap-2">
+                <div role="alert" aria-live="polite" data-flash-toast class="mb-5 p-4 rounded-2xl bg-danger-bg border border-danger/30 text-danger-on text-sm flex items-center gap-2">
                     <x-icon name="alert-triangle" size="w-4 h-4" class="text-danger" />
-                    <span>{{ session('error') }}</span>
+                    <span class="min-w-0 flex-1">{{ session('error') }}</span>
+                    <button type="button" data-toast-close class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface/60" aria-label="Tutup pesan">
+                        <x-icon name="x" size="w-4 h-4" />
+                    </button>
                 </div>
             @endif
 

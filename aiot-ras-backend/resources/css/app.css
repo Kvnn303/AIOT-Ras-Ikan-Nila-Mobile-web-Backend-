@@ -249,6 +249,60 @@ body {
   opacity: 1;
 }
 
+/* Umpan balik kecil untuk aksi; durasi dan warna tetap mengikuti token tema. */
+button:not([disabled]),
+[data-pressable] {
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+button:not([disabled]):active,
+[data-pressable]:active {
+  transform: scale(0.98);
+}
+
+html.theme-transition body,
+html.theme-transition body * {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 9999px;
+  animation: app-spin 800ms linear infinite;
+}
+
+.is-busy {
+  cursor: progress;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.toast-dismissed {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.login-server-error.has-server-error {
+  animation: login-error-shake 160ms ease-in-out 1;
+}
+
+@keyframes app-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes login-error-shake {
+  25% { transform: translateX(-0.2rem); }
+  75% { transform: translateX(0.2rem); }
+}
+
 /* Diagram alur halaman publik: warna hanya dari token DESIGN.md. */
 .welcome-hero {
   background-color: var(--surface);
@@ -375,6 +429,23 @@ body {
   }
 
   .pond-card:hover {
+    transform: none;
+  }
+
+  .loading-spinner {
+    animation: none;
+  }
+
+  button:not([disabled]):active,
+  [data-pressable]:active {
+    transform: none;
+  }
+
+  .login-server-error.has-server-error {
+    animation: none;
+  }
+
+  .toast-dismissed {
     transform: none;
   }
 }

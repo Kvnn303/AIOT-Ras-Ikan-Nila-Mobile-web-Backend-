@@ -40,6 +40,7 @@ $ariaLabel = $pond->name.', status '.$statusSentence.', '.$activeAlerts.' pering
         <div class="flex items-start justify-between gap-3 mb-1.5">
             <div class="min-w-0">
                 <a href="{{ route('web.ponds.show', $pond->id) }}"
+                   data-pressable
                    class="text-base font-semibold text-text hover:text-primary transition focus:outline-none focus:underline">
                     {{ $pond->name }}
                 </a>

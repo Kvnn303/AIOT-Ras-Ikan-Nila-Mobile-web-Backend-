@@ -104,3 +104,317 @@ Alpine.start();
     });
     syncDialog();
 })();
+
+// Enhancement bersama untuk login, formulir admin, dialog keluar, dan pesan flash.
+(() => {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+
+    const setFieldError = (field, message) => {
+        const form = field.closest('[data-login-form]');
+        const error = form?.querySelector(`[data-login-${field.dataset.loginField}-error]`);
+        if (!error) return;
+
+        error.querySelector('[data-login-error-text]').textContent = message;
+        error.hidden = !message;
+        if (message) field.setAttribute('aria-invalid', 'true');
+        else field.removeAttribute('aria-invalid');
+    };
+
+    const loginMessage = (field) => {
+        if (!field.value.trim()) {
+            return field.dataset.loginField === 'email' ? 'Masukkan alamat email.' : 'Masukkan kata sandi.';
+        }
+        if (field.dataset.loginField === 'email' && field.validity.typeMismatch) {
+            return 'Masukkan alamat email yang valid.';
+        }
+        return '';
+    };
+
+    document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+        const field = toggle.closest('div')?.querySelector('#password');
+        if (!field) return;
+
+        toggle.addEventListener('click', () => {
+            const revealing = field.type === 'password';
+            field.type = revealing ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', String(revealing));
+            toggle.setAttribute('aria-label', revealing ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            field.focus();
+        });
+    });
+
+    document.querySelectorAll('[data-login-form]').forEach((form) => {
+        const fields = Array.from(form.querySelectorAll('[data-login-field]'));
+        const summary = form.querySelector('[data-login-error-summary]');
+        const password = fields.find((field) => field.dataset.loginField === 'password');
+        const capsWarning = form.querySelector('[data-caps-lock-warning]');
+
+        fields.forEach((field) => {
+            field.addEventListener('blur', () => {
+                field.dataset.touched = 'true';
+                setFieldError(field, loginMessage(field));
+                if (summary && fields.every((item) => !loginMessage(item))) summary.classList.add('hidden');
+            });
+            field.addEventListener('input', () => {
+                if (field.dataset.touched === 'true') {
+                    setFieldError(field, loginMessage(field));
+                    if (summary && fields.every((item) => !loginMessage(item))) summary.classList.add('hidden');
+                }
+            });
+        });
+
+        form.addEventListener('invalid', (event) => {
+            const field = event.target;
+            if (!(field instanceof HTMLInputElement) || !field.matches('[data-login-field]')) return;
+            event.preventDefault();
+            field.dataset.touched = 'true';
+            setFieldError(field, loginMessage(field));
+            if (summary) {
+                summary.textContent = 'Periksa kembali alamat email dan kata sandi.';
+                summary.classList.remove('hidden');
+            }
+            requestAnimationFrame(() => fields.find((item) => !item.checkValidity())?.focus());
+        }, true);
+
+        password?.addEventListener('keydown', (event) => {
+            if (capsWarning) capsWarning.hidden = !event.getModifierState('CapsLock');
+        });
+        password?.addEventListener('keyup', (event) => {
+            if (capsWarning) capsWarning.hidden = !event.getModifierState('CapsLock');
+        });
+        password?.addEventListener('blur', () => {
+            if (capsWarning) capsWarning.hidden = true;
+        });
+
+        form.addEventListener('submit', (event) => {
+            const invalid = fields.find((field) => Boolean(loginMessage(field)));
+            if (invalid) {
+                event.preventDefault();
+                fields.forEach((field) => {
+                    field.dataset.touched = 'true';
+                    setFieldError(field, loginMessage(field));
+                });
+                if (summary) {
+                    summary.textContent = 'Periksa kembali alamat email dan kata sandi.';
+                    summary.classList.remove('hidden');
+                }
+                invalid.focus();
+                return;
+            }
+
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            form.dataset.submitting = 'true';
+            form.setAttribute('aria-busy', 'true');
+            Array.from(form.elements).forEach((control) => {
+                if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)
+                    || control.disabled || control.type === 'hidden' || !control.name) return;
+
+                if ((control.type === 'checkbox' || control.type === 'radio') && !control.checked) {
+                    control.dataset.loginDisabled = 'true';
+                    control.disabled = true;
+                    return;
+                }
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = control.name;
+                hidden.value = control.value;
+                hidden.dataset.submitPreserved = 'true';
+                form.append(hidden);
+                control.dataset.loginDisabled = 'true';
+                control.disabled = true;
+            });
+
+            const submit = form.querySelector('[data-login-submit]');
+            if (submit) {
+                submit.dataset.originalMarkup = submit.innerHTML;
+                submit.disabled = true;
+                submit.classList.add('is-loading');
+                const spinner = document.createElement('span');
+                spinner.className = 'loading-spinner';
+                spinner.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('span');
+                label.textContent = 'Memproses…';
+                submit.replaceChildren(spinner, label);
+            }
+
+            document.querySelectorAll('[data-google-login]').forEach((link) => {
+                link.setAttribute('aria-disabled', 'true');
+                link.tabIndex = -1;
+                link.classList.add('is-busy');
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-google-login]').forEach((link) => {
+        let redirecting = false;
+        link.addEventListener('click', (event) => {
+            if (redirecting || link.getAttribute('aria-disabled') === 'true') {
+                event.preventDefault();
+                return;
+            }
+            redirecting = true;
+            link.setAttribute('aria-disabled', 'true');
+            link.tabIndex = -1;
+            link.classList.add('is-busy');
+            const label = link.querySelector('[data-google-login-label]');
+            if (label) label.textContent = 'Mengarahkan ke Google…';
+        });
+    });
+
+    // Login yang dirender kembali setelah galat server selalu mulai dalam keadaan siap.
+    if (document.querySelector('[data-login-server-errors]')) {
+        const email = document.querySelector('[data-login-field="email"]');
+        document.querySelector('[data-login-server-errors]').classList.add('has-server-error');
+        email?.focus();
+    }
+
+    const setLoading = (button, label) => {
+        if (!button || button.disabled) return;
+        button.dataset.originalMarkup = button.innerHTML;
+        button.disabled = true;
+        button.classList.add('is-loading');
+        const spinner = document.createElement('span');
+        spinner.className = 'loading-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('span');
+        text.textContent = label;
+        button.replaceChildren(spinner, text);
+    };
+
+    document.querySelectorAll('form[data-submit-feedback]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+            form.setAttribute('aria-busy', 'true');
+
+            const isLogout = form.matches('[data-logout-form]');
+            const button = isLogout
+                ? document.querySelector('[data-logout-confirm]')
+                : (event.submitter || form.querySelector('button[type="submit"], input[type="submit"]'));
+            if (button) {
+                if (isLogout) {
+                    button.dataset.originalMarkup = button.innerHTML;
+                    button.classList.add('is-loading');
+                    const spinner = document.createElement('span');
+                    spinner.className = 'loading-spinner';
+                    spinner.setAttribute('aria-hidden', 'true');
+                    const label = document.createElement('span');
+                    label.setAttribute('data-logout-confirm-label', '');
+                    label.textContent = 'Memproses…';
+                    button.replaceChildren(spinner, label);
+                    button.disabled = true;
+                } else {
+                    setLoading(button, 'Menyimpan…');
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll('form[data-unsaved-form]').forEach((form) => {
+        form.addEventListener('input', () => { form.dataset.dirty = 'true'; });
+        form.addEventListener('change', () => { form.dataset.dirty = 'true'; });
+        form.addEventListener('reset', () => { delete form.dataset.dirty; });
+        form.addEventListener('submit', () => { form.dataset.submitting = 'true'; });
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+        const dirty = document.querySelector('form[data-unsaved-form][data-dirty="true"]:not([data-submitting="true"])');
+        if (!dirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
+
+    const dismissToast = (toast) => {
+        if (toast.dataset.dismissed === 'true') return;
+        toast.dataset.dismissed = 'true';
+        toast.classList.add('toast-dismissed');
+        window.setTimeout(() => toast.remove(), reducedMotion ? 0 : 180);
+    };
+
+    document.querySelectorAll('[data-flash-toast]').forEach((toast) => {
+        let remaining = 5000;
+        let startedAt = Date.now();
+        let timer = null;
+        const resume = () => {
+            if (timer || toast.matches(':hover') || toast.contains(document.activeElement)) return;
+            startedAt = Date.now();
+            timer = window.setTimeout(() => dismissToast(toast), remaining);
+        };
+        const pause = () => {
+            if (!timer) return;
+            window.clearTimeout(timer);
+            timer = null;
+            remaining = Math.max(0, remaining - (Date.now() - startedAt));
+        };
+        toast.addEventListener('pointerenter', pause);
+        toast.addEventListener('pointerleave', resume);
+        toast.addEventListener('focusin', pause);
+        toast.addEventListener('focusout', () => requestAnimationFrame(resume));
+        toast.querySelector('[data-toast-close]')?.addEventListener('click', () => dismissToast(toast));
+        resume();
+    });
+
+    // Fokus/scroll ke galat server pertama; ringkasan galat tetap dirender oleh Blade.
+    const invalidControl = document.querySelector('form[data-submit-feedback] [aria-invalid="true"]');
+    if (invalidControl && !document.querySelector('[data-login-server-errors]')) {
+        invalidControl.scrollIntoView({ block: 'center', behavior: 'auto' });
+        invalidControl.focus({ preventScroll: true });
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+        if (!toggle || reducedMotion) return;
+        const root = document.documentElement;
+        root.classList.add('theme-transition');
+        window.setTimeout(() => root.classList.remove('theme-transition'), 200);
+    }, true);
+
+    document.querySelectorAll('[data-device-key-copy]').forEach((button) => {
+        button.setAttribute('aria-live', 'polite');
+    });
+
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-submit-feedback], form[data-login-form]').forEach((form) => {
+            delete form.dataset.submitting;
+            form.removeAttribute('aria-busy');
+            form.querySelectorAll('[data-submit-preserved]').forEach((input) => input.remove());
+            form.querySelectorAll('button.is-loading, input.is-loading').forEach((button) => {
+                if (button.dataset.originalMarkup) button.innerHTML = button.dataset.originalMarkup;
+                delete button.dataset.originalMarkup;
+                button.disabled = false;
+                button.classList.remove('is-loading');
+            });
+            form.querySelectorAll('[data-login-disabled="true"]').forEach((field) => {
+                if (field.dataset.loginDisabled === 'true') {
+                    field.disabled = false;
+                    delete field.dataset.loginDisabled;
+                }
+            });
+        });
+        document.querySelectorAll('[data-google-login]').forEach((link) => {
+            link.removeAttribute('aria-disabled');
+            link.removeAttribute('tabindex');
+            link.classList.remove('is-busy');
+            const label = link.querySelector('[data-google-login-label]');
+            if (label) label.textContent = 'Masuk dengan Google';
+        });
+        const logoutConfirm = document.querySelector('[data-logout-confirm]');
+        if (logoutConfirm) {
+            if (logoutConfirm.dataset.originalMarkup) {
+                logoutConfirm.innerHTML = logoutConfirm.dataset.originalMarkup;
+                delete logoutConfirm.dataset.originalMarkup;
+            }
+            logoutConfirm.classList.remove('is-loading');
+            logoutConfirm.disabled = false;
+            const label = logoutConfirm.querySelector('[data-logout-confirm-label]');
+            if (label) label.textContent = 'Keluar';
+        }
+    });
+})();

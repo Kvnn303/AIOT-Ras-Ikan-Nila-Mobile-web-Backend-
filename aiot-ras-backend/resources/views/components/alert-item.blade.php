@@ -58,7 +58,7 @@ $borderClass = match($level) {
     <!-- Aksi -->
     <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
         @if(!$isRead)
-            <form action="{{ route('web.alerts.read', $alert->id) }}" method="POST">
+            <form action="{{ route('web.alerts.read', $alert->id) }}" method="POST" data-submit-feedback aria-busy="false">
                 @csrf
                 <button type="submit" class="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium rounded-xl text-primary-contrast bg-primary hover:opacity-90 transition focus:outline-none focus:ring-2 focus:ring-primary">
                     <x-icon name="check-circle" size="w-4 h-4" />
